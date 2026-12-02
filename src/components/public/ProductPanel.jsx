@@ -2,7 +2,7 @@ import Image from "next/image";
 import {publicSite} from "@/lib/public-site/config.mjs";
 export default function ProductPanel(){
  const product=publicSite.product;
- const price=product.packagePriceUyu===null?"A confirmar":new Intl.NumberFormat("es-UY",{style:"currency",currency:"UYU",minimumFractionDigits:0,maximumFractionDigits:2}).format(product.packagePriceUyu);
+ const price=product.packagePriceUyu===null?"A confirmar":new Intl.NumberFormat("es-UY",{style:"currency",currency:"UYU",minimumFractionDigits:0,maximumFractionDigits:0}).format(product.packagePriceUyu);
  const weight=product.approximateWeightGrams===null?"En desarrollo":product.approximateWeightGrams+" g";
  return <section id="el-provo-lt" className={"public-panel public-product"+(product.packagedPhoto?" has-product-photo":"")} aria-labelledby="product-title" data-public-vertical-scroll>
   <div className="public-product-art">

@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 export async function proxy(request) {
   let response = NextResponse.next({ request });
   response.headers.set("Cache-Control", "private, no-store");
-  response.headers.set("Referrer-Policy", "no-referrer");
+  response.headers.set("Referrer-Policy", "same-origin");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return response;
@@ -16,7 +16,7 @@ export async function proxy(request) {
         response = NextResponse.next({ request });
         values.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         response.headers.set("Cache-Control", "private, no-store");
-        response.headers.set("Referrer-Policy", "no-referrer");
+        response.headers.set("Referrer-Policy", "same-origin");
       },
     },
   });

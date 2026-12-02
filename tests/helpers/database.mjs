@@ -4,7 +4,8 @@ import { PGlite } from "@electric-sql/pglite";
 export const ids = { admin: "00000000-0000-4000-8000-000000000001", reparto: "00000000-0000-4000-8000-000000000002", cobranzas: "00000000-0000-4000-8000-000000000003" };
 export const sessionId = id => id.replace("00000000-", "10000000-");
 
-export async function database({ through } = {}) {
+// Las suites historicas reproducen el modelo anterior. Las del nuevo modelo eligen su migracion explicitamente.
+export async function database({ through = '202611300005_dashboard_monthly.sql' } = {}) {
   const db = new PGlite();
   try {
     await db.exec(`

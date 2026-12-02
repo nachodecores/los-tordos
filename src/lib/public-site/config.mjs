@@ -1,5 +1,5 @@
 import heroAdjustments from './hero-adjustments.json';
-import {cleanAdjustments} from './hero-editing.mjs';
+import {cleanAdjustments} from './hero-photo.mjs';
 // Configuracion exclusiva de la web publica. No consulta ni modifica el sistema privado.
 export const publicSite = {
   product: {

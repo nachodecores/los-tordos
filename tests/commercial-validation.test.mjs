@@ -8,8 +8,8 @@ test("los precios aceptan coma decimal sin redondear ni confundir separadores de
   assert.equal(money(""), null);
   for (const value of ["-1","0","10.001","1.000,00","1e3","Infinity"]) assert.throws(() => money(value));
 });
-test("los importes grandes se presentan sin perder centavos", () => {
-  assert.equal(formatMoney("1234567890123456.78"), "UYU 1.234.567.890.123.456,78");
+test("los importes grandes se presentan sin decimales con redondeo exacto", () => {
+  assert.equal(formatMoney("1234567890123456.78"), "UYU 1.234.567.890.123.457");
   assert.equal(formatMoney(null), "Sin definir");
 });
 test("teléfonos se normalizan sin inventar el país", () => {

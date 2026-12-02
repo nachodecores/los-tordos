@@ -8,6 +8,8 @@ Se llevan paquetes enteros por producto. Una corrección indica el saldo real y 
 
 ## Activación y prueba manual
 
+Interfaz actual: administracion ve una unica fila por repartidor, incluso sin movimientos (saldo cero). Se trabaja con un producto por vez; si hay varios cargados, se elige arriba, sin sumar saldos de productos reales y ficticios. Editar abre el formulario dentro de la misma fila, con repartidor y producto seleccionados. Permite entradas y correcciones; estas ultimas exigen motivo. El historial y la consulta propia de Reparto se conservan. No requiere una nueva migracion.
+
 Después de la migración 006, aplicar una sola vez supabase/migrations/202611130007_courier_stock.sql en Supabase SQL Editor. No se ejecutó remotamente durante el desarrollo. No requiere claves ni servicios adicionales. No precarga repartidores, cantidades o movimientos.
 
 1. Recargar el panel y abrir Stock.

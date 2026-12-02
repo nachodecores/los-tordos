@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { heroPhotos, heroSlideshow } from "@/lib/public-site/config.mjs";
-import {cleanAdjustments, heroEditorStorageKey, heroPhotoStyle} from "@/lib/public-site/hero-editing.mjs";
+import {heroPhotoStyle} from "@/lib/public-site/hero-photo.mjs";
 
 function subscribeMotion(callback) {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -26,32 +26,10 @@ export default function HeroPanel() {
   const [slide, setSlide] = useState({ active: 0, previous: null });
   const [ready, setReady] = useState({});
   const [visible, setVisible] = useState(true);
-  const [editor, setEditor] = useState(null);
-  const photos = heroPhotos.map(photo => ({...photo,...editor?.adjustments?.[photo.id]}));
   const reduced = useSyncExternalStore(subscribeMotion, reducedMotion, () => true);
   const tabVisible = useSyncExternalStore(subscribeVisibility, documentVisible, () => true);
   const multiple = heroPhotos.length > 1;
   const next = (slide.active + 1) % heroPhotos.length;
-
-  useEffect(() => {
-    if (process.env.NODE_ENV !== 'development' || !new URLSearchParams(window.location.search).has('hero-editor')) return;
-    function receive(event) {
-      if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'hero-editor') return;
-      const index = heroPhotos.findIndex(photo => photo.id === event.data.photoId);
-      if (index < 0) return;
-      setEditor({index, adjustments: cleanAdjustments(event.data.adjustments, heroPhotos)});
-    }
-    function restore() {
-      try {
-        const data = JSON.parse(localStorage.getItem(heroEditorStorageKey) || '{}');
-        setEditor({index: 0, adjustments: cleanAdjustments(data, heroPhotos)});
-      } catch { setEditor({index: 0, adjustments: {}}); }
-    }
-    restore();
-    window.addEventListener('message', receive);
-    window.parent.postMessage({type: 'hero-editor-ready'}, window.location.origin);
-    return () => window.removeEventListener('message', receive);
-  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
@@ -62,12 +40,12 @@ export default function HeroPanel() {
   }, []);
 
   useEffect(() => {
-    if (editor || !multiple || reduced || !visible || !tabVisible || !ready[slide.active] || !ready[next]) return;
+    if (!multiple || reduced || !visible || !tabVisible || !ready[slide.active] || !ready[next]) return;
     const timer = setTimeout(() => {
       setSlide(current => ({ active: (current.active + 1) % heroPhotos.length, previous: current.active }));
     }, heroSlideshow.intervalMs);
     return () => clearTimeout(timer);
-  }, [editor, multiple, reduced, visible, tabVisible, ready, slide.active, next]);
+  }, [multiple, reduced, visible, tabVisible, ready, slide.active, next]);
 
   useEffect(() => {
     if (slide.previous === null) return;
@@ -82,12 +60,12 @@ export default function HeroPanel() {
     ref={section}
     className="public-panel public-hero"
     aria-label="Inicio"
-    data-hero-active={editor?.index ?? slide.active}
+    data-hero-active={slide.active}
     style={{ "--public-hero-fade": heroSlideshow.crossfadeMs + "ms" }}
   >
     <h1 className="public-sr-only">Los Tordos. Tenés queso.</h1>
     <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}>
-      <defs>{photos.map(photo => {
+      <defs>{heroPhotos.map(photo => {
         const amount = photo.sharpness ?? 0;
         return <filter key={photo.id} id={'hero-sharp-'+photo.id} colorInterpolationFilters="sRGB">
           <feConvolveMatrix order="3" kernelMatrix={`0 ${-amount} 0 ${-amount} ${1+4*amount} ${-amount} 0 ${-amount} 0`} preserveAlpha="true" edgeMode="duplicate"/>
@@ -95,10 +73,10 @@ export default function HeroPanel() {
       })}</defs>
     </svg>
     <div className="public-photo-frame public-hero-frame">
-      {photos.map((photo, index) => <div
+      {heroPhotos.map((photo, index) => <div
         key={photo.id}
-        className={"public-hero-slide" + (index === (editor?.index ?? slide.active) ? " is-active" : !editor && index === slide.previous ? " is-previous" : "")}
-        aria-hidden={index !== (editor?.index ?? slide.active)}
+        className={"public-hero-slide" + (index === slide.active ? " is-active" : index === slide.previous ? " is-previous" : "")}
+        aria-hidden={index !== slide.active}
         style={heroPhotoStyle(photo)}
       >
         <Image

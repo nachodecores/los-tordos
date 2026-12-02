@@ -1,19 +1,23 @@
-import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
 import { requireActor } from "@/lib/auth/access";
 import { listingParams } from "@/lib/commercial/search.mjs";
-import { PageHeading, LoadError, EmptyState } from "@/components/commercial/CommercePage";
+import { PageHeading, LoadError } from "@/components/commercial/CommercePage";
+import CustomerTable from "@/components/commercial/CustomerTable";
 import { SearchForm, Pagination } from "@/components/commercial/ListingControls";
+import { notFound } from "next/navigation";
+import { SELLER_CUSTOMERS_ENABLED } from "@/lib/admin/features.mjs";
 export default async function CustomersPage({ searchParams }) {
-  const { profile, supabase } = await requireActor({ permission: "customers.manage" });
+  if (!SELLER_CUSTOMERS_ENABLED) notFound();
+  const { profile, supabase } = await requireActor({ permission: "seller_clients.manage" });
   const { q, page, from, to } = listingParams(await searchParams);
-  let query = supabase.from("commercial_customers").select("id,name,phone", { count: "exact" }).order("created_at", { ascending: false }).range(from, to);
-  if (q) query = query.ilike("name", `%${q}%`);
+  let query = supabase.from("commercial_customers").select("id,name,phone,created_by,version,commercial_addresses(address_text,notes,version)", { count: "exact" }).order("created_at", { ascending: false }).order("id").range(from, to);
+  if(q)query=/^[+0-9\s()-]+$/.test(q)?query.ilike('phone',`%${q.replace(/[\s()-]/g,'')}%`):query.ilike('name',`%${q}%`);
   const { data, error, count } = await query;
   if (error) return <LoadError profile={profile} error={error} />;
-  return <AdminShell profile={profile}><PageHeading eyebrow="Clientes" title="Clientes" description="Nombre, teléfono y direcciones de entrega. Sin registro del consumidor." href="/admin/customers/new" actionLabel="Crear cliente" />
-    <SearchForm q={q} />{!data.length ? <EmptyState>{q ? "No encontramos clientes con ese nombre." : "Todavía no hay clientes registrados."}</EmptyState> :
-      <div className="commerce-table-wrap"><table className="commerce-table"><caption className="commerce-visually-hidden">Clientes registrados</caption><thead><tr><th>Nombre</th><th>Teléfono</th><th>Ficha</th></tr></thead><tbody>{data.map((customer) => <tr key={customer.id}><td>{customer.name}</td><td>{customer.phone}</td><td><Link href={`/admin/customers/${customer.id}`}>Ver cliente</Link></td></tr>)}</tbody></table></div>}
+  const {data:authors,error:authorsError}=await supabase.rpc('seller_customer_authors');
+  if(authorsError)return <LoadError profile={profile} error={authorsError}/>;
+  return <AdminShell profile={profile}><PageHeading eyebrow="Venta por vendedores" title="Clientes" description="Base compartida de compradores: nombre, teléfono y dirección de entrega." />
+    <SearchForm q={q} placeholder="Buscar nombre o teléfono"/><CustomerTable key={`${q}:${page}`} customers={data} searching={Boolean(q)} authors={authors} currentUser={{id:profile.id,name:profile.name}}/>
     <Pagination base="/admin/customers" page={page} q={q} count={count} />
   </AdminShell>;
 }

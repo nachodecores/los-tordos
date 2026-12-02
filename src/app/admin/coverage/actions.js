@@ -1,4 +1,5 @@
 "use server";
+import {LEGACY_DELIVERIES_ENABLED} from "@/lib/admin/features.mjs";
 import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import {requireActor} from "@/lib/auth/access";
@@ -6,6 +7,7 @@ import {positiveInteger} from "@/lib/commercial/validation.mjs";
 import {saveError} from "@/lib/commercial/errors.mjs";
 import {validateBoundary} from "@/lib/geo/geometry.mjs";
 export async function saveCoverage(_previous,form){
+ if(!LEGACY_DELIVERIES_ENABLED)return {error:"El circuito anterior de mapas y reparto fue retirado."};
  const {supabase}=await requireActor({permission:"customers.manage"});
  let args;
  try {

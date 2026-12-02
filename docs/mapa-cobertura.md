@@ -1,5 +1,27 @@
 # Ubicación y cobertura
 
+Ubicacion vigente del mapa operativo (2026-11-25): al comienzo de Pedidos, encima de la tabla. Se retiro de Inicio. Se mantienen la separacion de Cobertura y las reglas de permisos y ubicaciones descritas abajo.
+
+## Actualizacion 2026-11-20: busqueda de direcciones y mapa de pedidos
+
+Esta entrega reemplaza los campos numericos de coordenadas por Buscar direccion, opciones de resultado, previsualizacion y Confirmar esta ubicacion. Luego hay que guardar la ficha. Se conserva el ajuste visual sobre el mapa y los puntos ya guardados. Cobertura tambien deja de ofrecer entradas numericas de coordenadas.
+
+La busqueda autenticada usa la API publica de IDE Uruguay desde el servidor: identifica calles en Montevideo y consulta el numero de puerta mediante `find`. No acepta centroides de calles ni localidades como puntos de entrega, ni puertas/departamentos distintos. Aproximaciones y estados desconocidos se senalan para revision. Toda seleccion requiere confirmacion visual; no se geocodifican clientes masivamente ni se envian nombre, telefono u observaciones al proveedor. No se guardan respuestas completas ni se registran direcciones en logs. La proteccion contra rafagas es local al proceso, no una cuota distribuida.
+
+No requiere claves ni migraciones nuevas. Reutiliza columnas, RPC de guardado y RLS existentes. Los resultados solo se guardan tras la confirmacion del administrador y Guardar cliente. Editar la direccion sigue invalidando el punto anterior. Si falla IDE o no encuentra la puerta, se permite dejar pendiente o ajustar visualmente.
+
+Cobertura queda exclusivamente para que administracion defina el perimetro: sin marcadores ni listados de clientes. Inicio muestra pedidos disponibles y reservados mediante las RPC existentes y sus permisos. Administracion ve todos los pendientes; Reparto ve disponibles y reservas propias; Cobranzas no obtiene acceso al mapa por ese rol.
+
+Cada punto usa la direccion y coordenadas del pedido confirmado. Editar la ficha de un cliente no mueve pedidos previos. Los pedidos ficticios conservan sus puntos simulados. Los marcadores abren el detalle de pedido y distinguen disponibles/reservados por texto y color. Si varios pedidos coinciden, se agrupan sin modificar coordenadas y cada uno tiene su enlace. Se pueden filtrar estados y encuadrar todos los puntos. Los popups se crean como texto DOM, sin interpretar HTML de nombres o direcciones. No se transmiten telefonos ni importes al componente del mapa.
+
+La carga recorre paginas de disponibles y reservados, con limite de 500 por grupo y aviso explicito si se supera. Los pedidos sin ubicacion valida se avisan en lugar de dibujar puntos inventados. El mapa no geocodifica clientes ni modifica datos al abrir Inicio. No requiere nuevas migraciones.
+
+Probado con respuestas simuladas para coincidencias, ambiguedad, datos invalidos y marcadores. Comprobacion remota con direcciones publicas, sin usar clientes reales. El circuito autenticado completo queda para probar en el navegador del usuario.
+
+Fuente del servicio: https://www.gub.uy/infraestructura-datos-espaciales/tramites-y-servicios/servicios/servicio-direcciones-geograficas . Documentacion: https://direcciones.ide.uy/swagger-ui.html . La disponibilidad y precision del servicio externo pueden variar.
+
+## Antecedente de la primera entrega
+
 Primera entrega local: una zona comercial general editable y una ubicación manual por cliente. Solo administración puede consultar y modificar esta configuración. No implementa pedidos, reservas, mensajes ni asignaciones a repartidores.
 
 ## Activación

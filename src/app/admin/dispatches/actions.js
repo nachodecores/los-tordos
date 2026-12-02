@@ -1,0 +1,38 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { requireActor } from "@/lib/auth/access";
+import { uuid, positiveInteger } from "@/lib/commercial/validation.mjs";
+import { dispatchData } from "@/lib/production/dispatch-validation.mjs";
+import { historyCursor } from "@/lib/production/dispatch-history.mjs";
+import { saveError } from "@/lib/commercial/errors.mjs";
+export async function saveDispatch(_previous,form){
+ const {supabase}=await requireActor({permission:"production.manage"});let args;
+ try{args={p_id:uuid(form.get("id")),p_version:positiveInteger(form.get("version")),p_key:uuid(form.get("request_key"),true),p_data:dispatchData(form)};}catch(error){return {error:error.message};}
+ const {data:id,error}=await supabase.rpc("save_dairy_dispatch",args);
+ if(error)return {error:saveError(error)};
+ revalidatePath("/admin/dispatches");revalidatePath(`/admin/dispatches/${id}`);redirect("/admin/dispatches?saved=1");
+}
+export async function saveDispatchRow(form){
+ const {supabase}=await requireActor({permission:"production.manage"});let args;
+ try{args={p_id:uuid(form.get("id")),p_version:positiveInteger(form.get("version")),p_key:uuid(form.get("request_key"),true),p_data:dispatchData(form)};}catch(error){return {error:error.message};}
+ const {data:id,error}=await supabase.rpc("save_dairy_dispatch",args);
+ if(error)return {error:saveError(error)};
+ const {data:record,error:readError}=await supabase.from("dairy_dispatches").select("*").eq("id",id).single();
+ if(readError)return {error:"El despacho se guardó, pero no pudimos actualizar la fila. Recargá antes de editarlo nuevamente.",reloadRequired:true};
+ return {record};
+}
+export async function deleteDispatch(date,expected){
+ const {supabase}=await requireActor({permission:"production.manage"});
+ const normalized=historyCursor(date);
+ if(!normalized||!Array.isArray(expected))return {error:"No pudimos identificar el despacho."};
+ const {error}=await supabase.rpc("delete_dairy_dispatch",{p_date:normalized,p_expected:expected});
+ if(error)return {error:saveError(error)};
+ return {success:true};
+}
+export async function deleteDispatchRow(id,version){
+ const {supabase}=await requireActor({permission:"production.manage"});let args;
+ try{args={p_id:uuid(id,true),p_version:positiveInteger(version,true)};}catch(error){return {error:error.message};}
+ const {error}=await supabase.rpc("delete_dairy_dispatch_row",args);
+ return error?{error:saveError(error)}:{success:true};
+}
