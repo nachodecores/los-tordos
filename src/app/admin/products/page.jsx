@@ -9,7 +9,7 @@ export default async function ProductsPage({ searchParams }) {
   const { profile, supabase } = await requireActor({ permission: "catalog.manage" });
   const params = await searchParams;
   const { page, from, to } = listingParams(params);
-  const query = supabase.from("commercial_products").select("id,sku,name,nominal_weight_grams,unit_price,active,version", { count: "exact" }).order("created_at", { ascending: false }).order("id").range(from, to);
+  const query = supabase.from("commercial_products").select("id,sku,name,nominal_weight_grams,price_per_kg,unit_price,version", { count: "exact" }).order("created_at", { ascending: false }).order("id").range(from, to);
   const { data, error, count } = await query;
   if (error) return <LoadError profile={profile} error={error} />;
   return <AdminShell profile={profile}>

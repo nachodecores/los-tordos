@@ -1,4 +1,13 @@
 import {historyCursor} from '../production/dispatch-history.mjs';
+export function incomePeriod(params={},now=new Date()){
+ return rankingPeriod({ranking_month:params.month??params.income_month??params.ranking_month},now);
+}
+export function shiftMonth(month,delta){
+ const [year,index]=month.split('-').map(Number);
+ const absolute=year*12+index-1+delta,nextYear=Math.floor(absolute/12);
+ if(nextYear<1||nextYear>9999)return null;
+ return `${String(nextYear).padStart(4,'0')}-${String(absolute%12+1).padStart(2,'0')}`;
+}
 export function rankingPeriod(params={},now=new Date()){
  const fallback=dashboardPeriod({period:'month'},now).start.slice(0,7);
  const requested=typeof params.ranking_month==='string'?params.ranking_month:'';

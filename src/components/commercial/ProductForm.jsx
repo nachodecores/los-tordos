@@ -9,10 +9,9 @@ export default function ProductForm({ product }) {
     <label>Código interno<input name="sku" defaultValue={product?.sku || ""} required maxLength={60} /></label>
     <label>Nombre<input name="name" defaultValue={product?.name || ""} required maxLength={160} /></label>
     <div className="commerce-form-row">
-      <label>Peso nominal en gramos<input name="nominal_weight_grams" type="number" min="1" step="1" defaultValue={product?.nominal_weight_grams ?? ""} /></label>
-      <label>Precio por paquete en pesos<DecimalInput decimals={0} name="unit_price" inputMode="decimal" placeholder="Sin definir" defaultValue={product?.unit_price ?? ""} /></label>
+      <label>Peso por paquete (kg)<DecimalInput decimals={3} name="reference_weight_kg" defaultValue={product?product.nominal_weight_grams==null?'':String(product.nominal_weight_grams/1000):'0.450'} /></label>
+      <label>Precio por kg (UYU)<DecimalInput decimals={0} name="price_per_kg" defaultValue={product?product.price_per_kg??'':'1000'} /></label>
     </div>
-    <label className="access-checkbox"><input name="active" type="checkbox" defaultChecked={product?.active || false} />Producto habilitado</label>
-    <p className="panel-muted">Podés dejar peso y precio sin definir mientras el producto esté deshabilitado.</p>
+    <p className="panel-muted">El precio por paquete se calcula como peso × precio por kg al guardar.</p>
   </AuthForm>;
 }

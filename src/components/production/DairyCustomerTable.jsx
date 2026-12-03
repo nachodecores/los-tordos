@@ -12,7 +12,6 @@ const priceColumns = [
 function fields(customer) {
   return {
     name: customer?.name ?? "",
-    active: customer?.active ?? true,
     ...Object.fromEntries(priceColumns.map(([key]) => [key, customer?.[key] ?? ""])),
   };
 }
@@ -61,7 +60,6 @@ function CustomerRow({ initial, onRemove }) {
   return <tr className={message?.error ? "dispatch-row-error" : ""} aria-busy={pending}>
     <td><input aria-label="Nombre del cliente" form={formId} name="name" required maxLength={160} value={values.name} disabled={disabled} onChange={event => change("name", event.target.value)} /></td>
     {priceColumns.map(([key, label]) => <td key={key}><DecimalInput decimals={0} aria-label={`${label} en pesos uruguayos`} form={formId} name={key} inputMode="decimal" placeholder="Sin definir" value={values[key]} disabled={disabled} onChange={event => change(key, event.target.value)} /></td>)}
-    <td><label className="dairy-customer-active"><input aria-label="Cliente activo" form={formId} name="active" type="checkbox" checked={values.active} disabled={disabled} onChange={event => change("active", event.target.checked)} />{values.active ? "Activo" : "Inactivo"}</label></td>
     <td className="dispatch-row-actions">
       <form id={formId} className="dispatch-row-buttons" onSubmit={submit}>
         <input type="hidden" name="id" value={record?.id ?? ""} /><input type="hidden" name="version" value={record?.version ?? ""} />
@@ -80,7 +78,7 @@ export default function DairyCustomerTable({ customers, searching }) {
     <div className="dispatch-toolbar"><button type="button" onClick={() => { const key = ++sequence.current; setDrafts(previous => [...previous, key]); }}>Crear cliente</button><p>Precios en pesos uruguayos. Usá Editar para modificar una fila guardada.</p></div>
     <div className="commerce-table-wrap dispatch-sheet dairy-customer-sheet" role="region" aria-label="Tabla editable de clientes por mayor" tabIndex={0}>
       <table className="commerce-table"><caption className="commerce-visually-hidden">Clientes por mayor y precios en pesos uruguayos</caption>
-        <thead><tr><th scope="col">Cliente</th>{priceColumns.map(([key, label]) => <th key={key} scope="col">{label}</th>)}<th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+        <thead><tr><th scope="col">Cliente</th>{priceColumns.map(([key, label]) => <th key={key} scope="col">{label}</th>)}<th scope="col">Acciones</th></tr></thead>
         <tbody>{drafts.map(key => <CustomerRow key={`new-${key}`} onRemove={() => setDrafts(previous => previous.filter(value => value !== key))} />)}{customers.map(customer => <CustomerRow key={customer.id} initial={customer} />)}</tbody>
       </table>
     </div>

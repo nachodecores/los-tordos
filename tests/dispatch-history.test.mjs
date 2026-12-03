@@ -1,28 +1,33 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import {historyCursor,loadDispatchHistory} from "../src/lib/production/dispatch-history.mjs";
-function client(rows,{fail=false}={}){
- return {from(){let filtered=[...rows],first=0,last=Infinity;
-  const query={select(){return query;},order(){return query;},is(key,value){filtered=filtered.filter(row=>(row[key]??null)===value);return query;},gte(key,value){filtered=filtered.filter(row=>row[key]>=value);return query;},lt(key,value){filtered=filtered.filter(row=>row[key]<value);return query;},range(a,b){first=a;last=b;return query;},limit(n){last=n-1;return query;},then(resolve){return Promise.resolve(fail?{error:{code:"42501"}}:{data:filtered.slice(first,last+1)}).then(resolve);}};
-  return query;
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {historyCursor,loadDispatchHistory} from '../src/lib/production/dispatch-history.mjs';
+test('validador compartido conserva fechas ISO y rechaza fechas inexistentes',()=>{
+ assert.equal(historyCursor('2026-11-27'),'2026-11-27');
+ for(const value of ['2026-02-30','invalid',['2026-11-27'],undefined])assert.equal(historyCursor(value),null);
+});
+function client(rows,{failAt=null}={}){
+ return {from(){let first=0,last=Infinity;const orders=[];
+  const query={select(){return query;},is(){return query;},order(key,{ascending=true}={}){orders.push({key,ascending});return query;},range(a,b){first=a;last=b;return query;},then(resolve){
+   const sorted=rows.filter(row=>row.deleted_at==null).sort((a,b)=>{for(const {key,ascending} of orders){const comparison=String(a[key]??'').localeCompare(String(b[key]??''));if(comparison)return ascending?comparison:-comparison;}return 0;});
+   return Promise.resolve(first===failAt?{error:{code:'42501'}}:{data:sorted.slice(first,last+1)}).then(resolve);
+  }};return query;
  }};
 }
-test("historico incluye toda la fecha de corte y siguiente pagina sin repetir fechas",async()=>{
- const rows=[...Array.from({length:15},(_,id)=>({id,dispatch_date:"2026-11-27"})),...Array.from({length:20},(_,id)=>({id:id+15,dispatch_date:"2026-11-20"})),{id:99,dispatch_date:"2026-11-13"}];
- const first=await loadDispatchHistory(client(rows));assert.equal(first.data.length,35);assert.equal(first.nextBefore,"2026-11-20");
- const second=await loadDispatchHistory(client(rows),first.nextBefore);assert.deepEqual(second.data,[rows.at(-1)]);assert.equal(second.nextBefore,null);
+test('lista todas las fechas de mas reciente a antigua, sin cortar el historico',async()=>{
+ const rows=[{id:'3',dispatch_date:'2026-11-13'},{id:'2',dispatch_date:'2026-11-20'},{id:'1',dispatch_date:'2026-11-27'}];
+ const result=await loadDispatchHistory(client(rows));assert.deepEqual(result.data.map(row=>row.id),['1','2','3']);
 });
-test("una tabla grande se carga completa aun superando el limite por consulta",async()=>{
- const rows=Array.from({length:701},(_,id)=>({id,dispatch_date:"2026-11-27"}));
- assert.equal((await loadDispatchHistory(client(rows))).data.length,701);
+test('recupera mas de mil filas y mantiene juntas las fechas completas sin duplicados',async()=>{
+ const rows=Array.from({length:1201},(_,id)=>({id:String(id).padStart(5,'0'),dispatch_date:id<701?'2026-11-27':'2026-11-20'}));
+ const result=await loadDispatchHistory(client(rows));assert.equal(result.data.length,1201);assert.equal(new Set(result.data.map(row=>row.id)).size,1201);
+ assert.equal(result.data.filter(row=>row.dispatch_date==='2026-11-27').length,701);
 });
-test("historico vacio, errores y fechas invalidas no se confunden",async()=>{
- assert.deepEqual(await loadDispatchHistory(client([])),{data:[],nextBefore:null});
- assert.equal((await loadDispatchHistory(client([],{fail:true}))).error.code,"42501");
- assert.equal(historyCursor("2026-11-27"),"2026-11-27");
- for(const value of ["2026-02-30","invalid",["2026-11-27"],undefined])assert.equal(historyCursor(value),null);
+test('errores de paginas posteriores no muestran un historico parcial como completo',async()=>{
+ const rows=Array.from({length:600},(_,id)=>({id,dispatch_date:'2026-11-27'}));
+ const result=await loadDispatchHistory(client(rows,{failAt:500}));assert.equal(result.error.code,'42501');assert.equal(result.data,undefined);
+ assert.deepEqual(await loadDispatchHistory(client([])),{data:[]});
 });
-test("los despachos eliminados no aparecen ni generan una pagina anterior vacia",async()=>{
- const rows=[{id:1,dispatch_date:"2026-11-27",deleted_at:null},{id:2,dispatch_date:"2026-11-20",deleted_at:"2026-11-27"}];
- const result=await loadDispatchHistory(client(rows));assert.deepEqual(result.data,[rows[0]]);assert.equal(result.nextBefore,null);
+test('excluye los despachos eliminados',async()=>{
+ const rows=[{id:1,dispatch_date:'2026-11-27',deleted_at:null},{id:2,dispatch_date:'2026-11-20',deleted_at:'2026-11-27'}];
+ assert.deepEqual((await loadDispatchHistory(client(rows))).data,[rows[0]]);
 });

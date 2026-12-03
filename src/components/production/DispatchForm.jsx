@@ -18,7 +18,7 @@ export default function DispatchForm({dispatch,customers,requestKey}){
   <label>Fecha<DateInput name="dispatch_date" required defaultValue={dispatch?.dispatch_date??""}/></label>
   <input type="hidden" name="destination" value={destination}/>
   <input type="hidden" name="customer_id" value={destination==="customer"?selection:""}/>
-  <label>Cliente<select required value={selection} onChange={event=>setSelection(event.target.value)}><option value="">Elegí un cliente</option>{customers.map(customer=><option key={customer.id} value={customer.id}>{customer.name}{!customer.active?" (inactivo)":""}</option>)}{dispatchDestinationOptions(dispatch?.destination).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+  <label>Cliente<select required value={selection} onChange={event=>setSelection(event.target.value)}><option value="">Elegí un cliente</option>{customers.map(customer=><option key={customer.id} value={customer.id}>{customer.name}</option>)}{dispatchDestinationOptions(dispatch?.destination).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
   {[["provolone","Provolone","Hormas"],["parmesan","Parmesano","Hormas"],["portion","Fraccionado","Paquetes"]].filter(([key])=>PORTIONING_ENABLED||key!=="portion").map(([key,label,unit])=><fieldset key={key}><legend>{label}</legend><div className="commerce-form-row">
    <label>{unit}<input type="number" name={`${key}_count`} min="0" max="2147483647" step="1" required defaultValue={dispatch?.[`${key}_count`]??0}/></label>
    <label>Kg<DecimalInput name={`${key}_kg`} inputMode="decimal" placeholder="Sin pesar" defaultValue={dispatch?.[`${key}_kg`]??""}/></label>

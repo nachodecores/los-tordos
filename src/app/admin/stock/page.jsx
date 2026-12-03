@@ -18,7 +18,7 @@ export default async function StockPage({searchParams}){
   supabase.rpc("commercial_stock_balances"),
   supabase.rpc("commercial_stock_history",{p_courier_id:courier,p_page:page}),
   manage?supabase.from("staff_profiles").select("id,name,active,roles").order("name"):Promise.resolve({data:[]}),
-  manage?supabase.from("commercial_products").select("id,name,sku,active").order("name"):Promise.resolve({data:[]})
+  manage?supabase.from("commercial_products").select("id,name,sku").order("name"):Promise.resolve({data:[]})
  ]);
  const failed=results.find(r=>r.error);if(failed)return <LoadError profile={profile} error={failed.error}/>;
  const [accounts,movements,staff,products]=results.map(r=>r.data);
@@ -26,7 +26,7 @@ export default async function StockPage({searchParams}){
  const total=Number(movements[0]?.total_count||0);
  const requestKey=randomUUID();
  const base="/admin/stock?"+(courier?"courier="+courier+"&":"");
- return <AdminShell profile={profile}><PageHeading eyebrow="Inventario" title={manage?"Stock histórico":"Mi stock histórico"} description="Saldos y movimientos del circuito anterior. Las nuevas asignaciones se habilitarán con el control de rendición."/>
+ return <AdminShell profile={profile}><PageHeading eyebrow="Inventario" title={manage?"Stock":"Mi stock"} description="Paquetes disponibles y movimientos de entrega por vendedor. La carga de nuevas asignaciones sigue en preparación."/>
  <SavedNotice saved={query.saved==="1"}/>
  {manage&&SELLER_STOCK_WRITES_ENABLED?<section className="commerce-section"><h2>Vendedores</h2>
  <p className="panel-muted">Editá el stock desde cada fila. Los vendedores sin movimientos aparecen con saldo cero.</p>

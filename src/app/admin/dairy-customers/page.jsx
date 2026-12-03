@@ -8,7 +8,7 @@ import { Pagination } from "@/components/commercial/ListingControls";
 export default async function DairyCustomersPage({ searchParams }) {
   const { profile, supabase } = await requireActor({ permission: "dairy_customers.manage" });
   const { page, from, to } = listingParams(await searchParams);
-  const query = supabase.from("dairy_customer_profiles").select("id,name,active,version,provolone_price_per_kg,parmesan_price_per_kg,portion_price_per_package", { count: "exact" }).order("name").order("id").range(from, to);
+  const query = supabase.from("dairy_customer_profiles").select("id,name,version,provolone_price_per_kg,parmesan_price_per_kg,portion_price_per_package", { count: "exact" }).order("name").order("id").range(from, to);
   const { data, error, count } = await query;
   if (error) return <LoadError profile={profile} error={error} />;
   return <AdminShell profile={profile}>

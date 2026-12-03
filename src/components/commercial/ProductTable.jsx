@@ -2,16 +2,18 @@
 import { useEffect, useId, useRef, useState } from "react";
 import DecimalInput from "@/components/commercial/DecimalInput";
 import PanelIcon from "@/components/admin/PanelIcon";
+import {packagePrice,kilogramsToGrams} from '@/lib/commercial/package-price.mjs';
+import {formatMoney} from '@/lib/commercial/format.mjs';
 import { saveProductRow } from "@/app/admin/commercial-actions";
 
 const columns = [
   { name: "sku", label: "Código", required: true, maxLength: 60 },
   { name: "name", label: "Producto", required: true, maxLength: 160 },
-  { name: "nominal_weight_grams", label: "Peso nominal (g)", type: "number", min: 1, max: 2147483647, step: 1 },
-  { Input: DecimalInput, decimals: 0, name: "unit_price", label: "Precio por paquete (UYU)", inputMode: "decimal", placeholder: "Sin definir" },
+  { Input: DecimalInput, decimals: 3, name: "reference_weight_kg", label: "Peso por paquete (kg)", maxLength: 12 },
+  { Input: DecimalInput, decimals: 0, name: "price_per_kg", label: "Precio por kg (UYU)", maxLength: 13 },
 ];
 function fields(product) {
-  return { sku: product?.sku ?? "", name: product?.name ?? "", nominal_weight_grams: String(product?.nominal_weight_grams ?? ""), unit_price: String(product?.unit_price ?? ""), active: product?.active ?? false };
+  return { sku: product?.sku ?? "", name: product?.name ?? "", reference_weight_kg: product?product.nominal_weight_grams==null?'':String(product.nominal_weight_grams/1000):'0.450', price_per_kg: product?String(product.price_per_kg??''):'1000' };
 }
 function ProductRow({ initial, onRemove }) {
   const formId = useId();
@@ -27,6 +29,8 @@ function ProductRow({ initial, onRemove }) {
     return () => clearTimeout(timeout);
   }, [message]);
   const disabled = !editing || pending || blocked;
+  let calculated=null;
+  try{calculated=packagePrice(kilogramsToGrams(values.reference_weight_kg),values.price_per_kg);}catch{}
   function change(key, value) {
     setValues(previous => ({ ...previous, [key]: value }));
     setMessage(null);
@@ -57,7 +61,7 @@ function ProductRow({ initial, onRemove }) {
   }
   return <tr className={message?.error ? "dispatch-row-error" : ""} aria-busy={pending}>
     {columns.map(({ name, label, Input = "input", ...attributes }) => <td key={name}><Input {...attributes} aria-label={label} form={formId} name={name} value={values[name]} disabled={disabled} onChange={event => change(name, event.target.value)} /></td>)}
-    <td><label className="dairy-customer-active"><input aria-label="Producto habilitado" form={formId} name="active" type="checkbox" checked={values.active} disabled={disabled} onChange={event => change("active", event.target.checked)} />{values.active ? "Habilitado" : "Deshabilitado"}</label></td>
+    <td><output aria-label="Precio calculado por paquete">{formatMoney(!editing&&record?record.unit_price:calculated)}</output>{record&&!record.price_per_kg&&<small>Completá el precio por kg al editar.</small>}</td>
     <td className="dispatch-row-actions"><form id={formId} className="dispatch-row-buttons" onSubmit={submit}>
       <input type="hidden" name="id" value={record?.id ?? ""} /><input type="hidden" name="version" value={record?.version ?? ""} />
       <button type="submit" className="table-icon-button" aria-label={pending ? "Guardando producto" : "Guardar producto"} title={pending ? "Guardando…" : "Guardar"} disabled={disabled}><PanelIcon name="save" /></button>
@@ -72,9 +76,9 @@ export default function ProductTable({ products, searching }) {
   const [drafts, setDrafts] = useState([]);
   const sequence = useRef(0);
   return <section aria-label="Productos del catálogo">
-    <div className="dispatch-toolbar"><button type="button" onClick={() => { const key = ++sequence.current; setDrafts(previous => [...previous, key]); }}>Crear producto</button><p>Podés dejar peso y precio sin definir mientras el producto esté deshabilitado.</p></div>
+    <div className="dispatch-toolbar"><button type="button" onClick={() => { const key = ++sequence.current; setDrafts(previous => [...previous, key]); }}>Crear producto</button><p>El precio por paquete se calcula con el peso y el precio por kg.</p></div>
     <div className="commerce-table-wrap dispatch-sheet product-sheet" role="region" aria-label="Tabla editable de productos" tabIndex={0}>
-      <table className="commerce-table"><caption className="commerce-visually-hidden">Productos y precios en pesos uruguayos</caption><thead><tr>{columns.map(column => <th key={column.name} scope="col">{column.label}</th>)}<th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+      <table className="commerce-table"><caption className="commerce-visually-hidden">Productos y precios en pesos uruguayos</caption><thead><tr>{columns.map(column => <th key={column.name} scope="col">{column.label}</th>)}<th scope="col">Precio por paquete (UYU)</th><th scope="col">Acciones</th></tr></thead>
         <tbody>{drafts.map(key => <ProductRow key={`new-${key}`} onRemove={() => setDrafts(previous => previous.filter(value => value !== key))} />)}{products.map(product => <ProductRow key={product.id} initial={product} />)}</tbody>
       </table>
     </div>

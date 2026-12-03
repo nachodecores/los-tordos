@@ -4,9 +4,9 @@ export const ROLES = Object.freeze({
   cobranzas: "Cobranzas",
 });
 const grants = {
-  admin: ["dairy_customers.manage", "production.manage", "stock.manage", "stock.read", "catalog.manage", "customers.manage", "users.manage", "seller_clients.manage", "collections.manage"],
-  reparto: ["stock.read", "seller_clients.manage"],
-  cobranzas: ["collections.manage"],
+  admin: ["dairy_customers.manage", "production.manage", "stock.manage", "stock.read", "catalog.manage", "customers.manage", "users.manage", "seller_clients.read", "seller_clients.manage", "collections.manage"],
+  reparto: ["stock.read", "seller_clients.read", "seller_clients.manage"],
+  cobranzas: ["collections.manage", "seller_clients.read"],
 };
 export function hasPermission(roles, permission) {
   return roles.some((role) => grants[role]?.includes(permission));

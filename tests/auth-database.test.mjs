@@ -15,7 +15,7 @@ async function scalar(sql, params) {
   return Object.values(result.rows[0])[0];
 }
 describe("permisos y RLS ejecutados en PostgreSQL aislado en memoria", () => {
-  before(async () => { db = await database({through:'202612020001_seller_customers.sql'}); });
+  before(async () => { db = await database({through:'202612020006_customer_collections.sql'}); });
   after(async () => { await db?.close(); });
   beforeEach(async () => { await db.exec("begin"); });
   afterEach(async () => { await db.exec("rollback; reset role"); });
@@ -61,7 +61,7 @@ describe("permisos y RLS ejecutados en PostgreSQL aislado en memoria", () => {
   test("la matriz del servidor coincide con la autorización SQL", async () => {
     for (const role of Object.keys(ids)) {
       await actor(role);
-      for (const permission of ["stock.manage","stock.read","users.manage","catalog.manage","customers.manage","seller_clients.manage","seller_clients.assign","production.manage","dairy_customers.manage","orders.read","orders.create_manual","logistics.manage","deliveries.manage","deliveries.operate","collections.manage","wholesale.own","unknown"]) {
+      for (const permission of ["stock.manage","stock.read","users.manage","catalog.manage","customers.manage","seller_clients.read","seller_clients.manage","seller_clients.assign","production.manage","dairy_customers.manage","orders.read","orders.create_manual","logistics.manage","deliveries.manage","deliveries.operate","collections.manage","wholesale.own","unknown"]) {
         assert.equal(await scalar("select private.has_access($1)", [permission]), hasPermission([role], permission), role + " " + permission);
       }
     }

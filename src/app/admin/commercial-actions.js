@@ -1,4 +1,5 @@
 "use server";
+import {randomUUID} from 'node:crypto';
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireActor } from "@/lib/auth/access";
@@ -23,7 +24,7 @@ export async function saveProductRow(form) {
   catch (error) { return { error: error.message }; }
   const { data: id, error } = await supabase.rpc("save_commercial_product", args);
   if (error) return { error: saveError(error), reloadRequired: !error.code };
-  const { data: record, error: readError } = await supabase.from("commercial_products").select("id,sku,name,nominal_weight_grams,unit_price,active,version").eq("id", id).single();
+  const { data: record, error: readError } = await supabase.from("commercial_products").select("id,sku,name,nominal_weight_grams,price_per_kg,unit_price,version").eq("id", id).single();
   if (readError) return { error: "El producto se guardó, pero no pudimos actualizar la fila. Recargá antes de editarlo nuevamente.", reloadRequired: true };
   return { record };
 }
@@ -45,6 +46,51 @@ export async function deleteCustomerRow(id, version) {
   let args;
   try{args={p_id:uuid(id),p_version:positiveInteger(version)};}catch(error){return {error:error.message};}
   const {error}=await supabase.rpc('delete_seller_customer',args);
-  if(error)return {error:saveError(error),reloadRequired:!error.code};
+  if(error)return {error:error.code==='23514'?'El cliente tiene ventas pendientes de entrega o cobro. No se puede eliminar.':saveError(error),reloadRequired:!error.code};
+  return {success:true};
+}
+export async function saleOptions(){
+  const {supabase}=await requireActor({permission:'seller_clients.manage'});
+  const {data,error}=await supabase.rpc('seller_sale_products');
+  if(error)return {error:saveError(error)};
+  return {products:data,key:randomUUID()};
+}
+export async function registerSale(form){
+  const {supabase}=await requireActor({permission:'seller_clients.manage'});
+  let args;
+  try{
+    const kg=String(form.get('total_kg')??'').trim().replace(',','.');
+    if(!/^[0-9]{1,9}(\.[0-9]{1,3})?$/.test(kg)||Number(kg)<=0)throw new Error('Revisá los kg totales.');
+    args={p_key:uuid(form.get('request_key'),true),p_customer:uuid(form.get('customer_id'),true),p_product:uuid(form.get('product_id'),true),p_product_version:positiveInteger(form.get('product_version'),true),p_count:positiveInteger(form.get('package_count'),true),p_kg:kg};
+  }catch(error){return {error:error.message};}
+  const {data:id,error}=await supabase.rpc('register_seller_sale',args);
+  if(error)return {error:saveError(error),reloadRequired:error.code==='40001'};
+  const {data:record,error:readError}=await supabase.from('seller_sales').select('id,number,total_amount,total_kg,package_count').eq('id',id).single();
+  if(readError)return {error:'La venta se registró. Recargá antes de cargar otra para evitar duplicarla.',reloadRequired:true};
+  return {record};
+}
+export async function customerBalances(ids){
+  const {supabase}=await requireActor({permission:'seller_clients.read'});
+  const {data,error}=await supabase.rpc('customer_sale_balances',{p_customers:ids});
+  return error?{error:saveError(error)}:{balances:data};
+}
+export async function customerHistory(id,offset=0,pendingDeliveries=false){
+  const {supabase}=await requireActor({permission:'seller_clients.read'});
+  try{uuid(id,true);if(!Number.isSafeInteger(offset)||offset<0)throw new Error();}catch{return {error:'Cliente o página no válidos.'};}
+  const {data,error}=await supabase.rpc(pendingDeliveries?'customer_pending_deliveries':'customer_sale_history',{p_customer:id,p_offset:offset});
+  return error?{error:saveError(error)}:{sales:data};
+}
+export async function confirmSalePayment(id,reference){
+  const {supabase}=await requireActor({permission:'collections.manage'});
+  let args;try{args={p_sale:uuid(id,true),p_reference:text(reference,'la referencia del pago',200)};}catch(error){return {error:error.message};}
+  const {error}=await supabase.rpc('confirm_seller_sale_payment',args);
+  return error?{error:saveError(error)}:{success:true};
+}
+export async function deliverSale(id){
+  const {supabase}=await requireActor({permission:'seller_clients.manage'});
+  try{uuid(id,true);}catch(error){return {error:error.message};}
+  const {error}=await supabase.rpc('deliver_seller_sale',{p_sale:id});
+  if(error)return {error:error.code==='23514'?'No hay stock disponible suficiente del vendedor para esta entrega. Revisá el saldo de stock.':saveError(error)};
+  revalidatePath('/admin/stock');
   return {success:true};
 }

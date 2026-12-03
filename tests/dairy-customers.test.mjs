@@ -46,7 +46,7 @@ test("permisos se revocan por desactivacion, onboarding o sesion eliminada",asyn
  }
 });
 test("formulario normaliza coma decimal y mantiene precios opcionales",()=>{
- const data=dairyCustomerData(new Map([["name"," Cliente "],["active","on"],["provolone_price_per_kg","395,25"]]));assert.equal(data.name,"Cliente");assert.equal(data.provolone_price_per_kg,"395.25");assert.equal(data.parmesan_price_per_kg,null);assert.equal(data.active,true);
+ const data=dairyCustomerData(new Map([["name"," Cliente "],["provolone_price_per_kg","395,25"]]));assert.equal(data.name,"Cliente");assert.equal(data.provolone_price_per_kg,"395.25");assert.equal(data.parmesan_price_per_kg,null);assert.equal(Object.hasOwn(data,'active'),false);
  for(const value of ["0","-3","1.234","NaN"])assert.throws(()=>dairyCustomerData(new Map([["name","Cliente"],["provolone_price_per_kg",value]])));
  assert.ok(getPanelContent(["admin"]).navigation.some(item=>item.href==="/admin/dairy-customers"));
  for(const role of ["reparto","cobranzas"])assert.equal(getPanelContent([role]).navigation.some(item=>item.href==="/admin/dairy-customers"),false);

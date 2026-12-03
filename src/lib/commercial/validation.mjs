@@ -1,3 +1,4 @@
+import {kilogramsToGrams} from './package-price.mjs';
 export function text(value, label, max = 200, required = true) {
   const result = String(value ?? "").trim();
   if ((required && !result) || result.length > max) throw new Error(`Revisá ${label}.`);
@@ -33,10 +34,9 @@ export function productData(form) {
   const data = {
     sku: text(form.get("sku"), "el código interno", 60).toUpperCase(),
     name: text(form.get("name"), "el nombre", 160),
-    nominal_weight_grams: positiveInteger(form.get("nominal_weight_grams")),
-    unit_price: money(form.get("unit_price")),
-    active: form.get("active") === "on",
+    nominal_weight_grams: kilogramsToGrams(form.get("reference_weight_kg")),
+    price_per_kg: money(form.get("price_per_kg")),
   };
-  if (data.active && (!data.nominal_weight_grams || !data.unit_price)) throw new Error("Para habilitar el producto, completá peso y precio.");
+  if (!data.nominal_weight_grams || !data.price_per_kg) throw new Error("Completá peso y precio por kg.");
   return data;
 }

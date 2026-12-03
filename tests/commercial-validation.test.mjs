@@ -16,13 +16,12 @@ test("teléfonos se normalizan sin inventar el país", () => {
   assert.equal(phone("+598 (99) 123-456"), "+59899123456");
   assert.throws(() => phone("099123456"));
 });
-test("producto incompleto no se puede habilitar", () => {
+test("producto requiere peso y precio y no tiene estado de habilitacion", () => {
   const form = new FormData();
   form.set("sku", " p-1 "); form.set("name", "Provolone");
-  assert.equal(productData(form).active, false);
-  form.set("active", "on");
   assert.throws(() => productData(form));
-  form.set("nominal_weight_grams", "450"); form.set("unit_price", "390");
-  assert.equal(productData(form).active, true);
+  form.set("reference_weight_kg", "0,450"); form.set("price_per_kg", "1000");
+  assert.equal(productData(form).nominal_weight_grams, 450);
+  assert.equal(Object.hasOwn(productData(form), "active"), false);
   assert.equal(Object.hasOwn(productData(form), "currency"), false);
 });

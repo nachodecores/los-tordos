@@ -1,4 +1,13 @@
 function exact(value,places){const [whole,fraction='']=value.split('.');return BigInt(whole)*10n**BigInt(places)+BigInt(fraction.padEnd(places,'0'));}
+export function customerTotals(rows){
+ function sum(key,places){
+  const known=rows.filter(row=>row[key]!==null);
+  if(rows.length&&!known.length)return null;
+  const factor=10n**BigInt(places),value=known.reduce((total,row)=>total+exact(row[key],places),0n);
+  return `${value/factor}.${String(value%factor).padStart(places,'0')}`;
+ }
+ return {kg:sum('kg',3),amount:sum('amount',2),pendingWeights:rows.some(row=>row.pending_weights!=='0'),pendingValues:rows.some(row=>row.pending_values!=='0')};
+}
 export function customerShares(rows){
  const total=rows.reduce((sum,row)=>sum+(row.amount===null?0n:exact(row.amount,2)),0n);
  return new Map(rows.map(row=>{

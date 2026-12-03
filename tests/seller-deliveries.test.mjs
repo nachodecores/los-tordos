@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {database,actor,ids} from './helpers/database.mjs';
+test('entrega propia descuenta stock una vez, conserva cobro y filtra pendientes antes de paginar',async()=>{
+ const db=await database({through:'202612020007_seller_deliveries.sql'});
+ try{
+  await actor(db,'admin');
+  const product=(await db.query('select save_commercial_product(null,null,$1) id',[{sku:'P450',name:'Provo',nominal_weight_grams:450,price_per_kg:'1000'}])).rows[0].id;
+  const customer=(await db.query('select save_seller_customer(null,null,null,$1) id',[{name:'Cliente',phone:'+59899123456',address_text:'Calle 123'}])).rows[0].id;
+  const foreign=(await db.query('select register_seller_sale(gen_random_uuid(),$1,$2,1,1,null) id',[customer,product])).rows[0].id;
+  await actor(db,'reparto');
+  const sale=(await db.query('select register_seller_sale(gen_random_uuid(),$1,$2,1,2,null) id',[customer,product])).rows[0].id;
+  const another=(await db.query('select register_seller_sale(gen_random_uuid(),$1,$2,1,2,null) id',[customer,product])).rows[0].id;
+  await assert.rejects(()=>db.query('select deliver_seller_sale($1)',[foreign]),e=>e.code==='42501');
+  await assert.rejects(()=>db.query('select deliver_seller_sale($1)',[sale]),e=>e.code==='23514');
+  assert.equal((await db.query('select delivered_at from seller_sales where id=$1',[sale])).rows[0].delivered_at,null);
+  await db.exec('reset role');
+  await db.query('insert into commercial_stock_accounts(courier_id,product_id,balance) values($1,$2,3)',[ids.reparto,product]);
+  await actor(db,'reparto');
+  await db.query('select deliver_seller_sale($1)',[sale]);
+  await db.query('select deliver_seller_sale($1)',[sale]);
+  assert.equal((await db.query('select balance from commercial_stock_accounts')).rows[0].balance,1);
+  assert.equal((await db.query('select * from commercial_stock_movements')).rows.length,1);
+  assert.equal((await db.query('select payment_status from seller_sales where id=$1',[sale])).rows[0].payment_status,'pending');
+  await assert.rejects(()=>db.query('select deliver_seller_sale($1)',[another]),e=>e.code==='23514');
+  const pending=(await db.query('select customer_pending_deliveries($1) h',[customer])).rows[0].h;
+  assert.equal(pending.length,2);assert.ok(!pending.some(s=>s.id===sale));
+  assert.equal(pending.find(s=>s.id===foreign).can_deliver,false);
+  const balance=(await db.query('select * from customer_sale_balances($1)',[[customer]])).rows[0];
+  assert.equal(balance.pending_delivery_count,2);assert.equal(balance.pending_count,3);
+  await actor(db,'cobranzas');
+  await assert.rejects(()=>db.query('select deliver_seller_sale($1)',[another]),e=>e.code==='42501');
+  await db.query('select confirm_seller_sale_payment($1,$2)',[another,'Banco 123']);
+  assert.ok((await db.query('select customer_pending_deliveries($1) h',[customer])).rows[0].h.some(s=>s.id===another&&s.payment_status==='paid'));
+  await actor(db,'admin');
+  const history=(await db.query('select customer_sale_history($1) h',[customer])).rows[0].h;
+  assert.ok(history.find(s=>s.id===sale).delivered_at);
+  assert.equal((await db.query("select * from access_audit where action='seller_sale.delivered'")).rows.length,1);
+  await assert.rejects(()=>db.query('select delete_seller_customer($1,1)',[customer]),e=>e.code==='23514');
+ }finally{await db.close();}
+});

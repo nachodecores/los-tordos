@@ -4,7 +4,7 @@ import StockMovementForm from "./StockMovementForm";
 
 export default function StockTable({couriers,products,accounts,requestKey}){
  const [editing,setEditing]=useState(null);
- const initialProduct=products.find(product=>product.active&&!product.sku.startsWith('LT-DEMO-'))||products.find(product=>!product.sku.startsWith('LT-DEMO-'))||products[0];
+ const initialProduct=products.find(product=>!product.sku.startsWith('LT-DEMO-'))||products[0];
  const [productId,setProductId]=useState(initialProduct?.id||'');
  const product=products.find(item=>item.id===productId);
  return <>
