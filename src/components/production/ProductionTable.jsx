@@ -3,19 +3,19 @@ import { useEffect, useId, useRef, useState } from "react";
 import PanelIcon from "@/components/admin/PanelIcon";
 import DateInput from "@/components/commercial/DateInput";
 import { formatDateOnly } from "@/lib/commercial/format.mjs";
-import { saveProductionRow, deleteProductionRow } from "@/app/admin/production/actions";
+import { saveProductionRow, deleteProductionRow,productionSuggestion } from "@/app/admin/production/actions";
 
 function fields(record) {
-  return { elaboration_date: record?.elaboration_date ?? "", milk_liters: String(record?.milk_liters ?? ""), provolone_count: String(record?.provolone_count ?? 0), parmesan_count: String(record?.parmesan_count ?? 0) };
+  return { elaboration_date: record?.elaboration_date ?? "", milk_liters: String(record?.milk_liters ?? ""), provolone_count: String(record?.provolone_count ?? 0), parmesan_count: String(record?.parmesan_count ?? 0), comment:record?.comment??'' };
 }
-function ProductionModal({ record, onClose, onSaved, onDeleted }) {
+function ProductionModal({ record,defaults, onClose, onSaved, onDeleted }) {
   const dialog = useRef(null);
   const titleId = useId();
-  const [values, setValues] = useState(() => fields(record));
+  const [values, setValues] = useState(() => fields(record??defaults));
   const [pending, setPending] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [error, setError] = useState("");
-  const dirty = JSON.stringify(values) !== JSON.stringify(fields(record));
+  const dirty = JSON.stringify(values) !== JSON.stringify(fields(record??defaults));
   useEffect(() => {
     const element = dialog.current;
     const previousFocus = document.activeElement;
@@ -78,6 +78,7 @@ function ProductionModal({ record, onClose, onSaved, onDeleted }) {
           <label>Provo<input name="provolone_count" type="text" inputMode="numeric" pattern="[0-9]+" maxLength={10} required value={values.provolone_count} onChange={event => change("provolone_count", event.target.value)} /></label>
           <label>Parme<input name="parmesan_count" type="text" inputMode="numeric" pattern="[0-9]+" maxLength={10} required value={values.parmesan_count} onChange={event => change("parmesan_count", event.target.value)} /></label>
         </div></fieldset>
+        <label>Comentario<textarea className="production-comment-input" name="comment" rows={3} maxLength={1000} value={values.comment} onChange={event=>change('comment',event.target.value)}/></label>
       </fieldset>
       {error && <p role="alert" className="access-error">{error}</p>}
       <div className="production-modal-actions"><button type="submit" disabled={pending || blocked}><PanelIcon name="save" />{pending ? "Procesando…" : "Guardar"}</button>{record && <button type="button" className="production-modal-delete" disabled={pending || blocked} onClick={remove}><PanelIcon name="delete" />Eliminar</button>}</div>
@@ -88,6 +89,8 @@ export default function ProductionTable({ batches }) {
   const [rows, setRows] = useState(batches);
   const [modal, setModal] = useState(null);
   const [notice, setNotice] = useState("");
+  const [preparing,setPreparing]=useState(false),[prepareError,setPrepareError]=useState('');
+  async function create(){if(preparing)return;setPreparing(true);setPrepareError('');setNotice('');try{const result=await productionSuggestion();if(result.error)setPrepareError(result.error);else setModal({record:null,defaults:result.defaults});}catch{setPrepareError('No pudimos preparar la elaboración. Volvé a intentar.');}finally{setPreparing(false);}}
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(""), 2500);
@@ -104,15 +107,16 @@ export default function ProductionTable({ batches }) {
     setModal(null); setNotice("Registro eliminado");
   }
   return <section aria-label="Planilla de elaboraciones">
-    <div className="dispatch-toolbar"><button type="button" onClick={() => { setNotice(""); setModal({ record: null }); }}>Registrar elaboración</button></div>
+    <div className="dispatch-toolbar"><button type="button" disabled={preparing} onClick={create}>{preparing?'Preparando…':'Registrar elaboración'}</button></div>
+    {prepareError&&<p role="alert" className="access-error">{prepareError}</p>}
     {notice && <p role="status" className="production-notice">{notice}</p>}
     <div className="commerce-table-wrap dispatch-sheet production-sheet" role="region" aria-label="Tabla de elaboraciones" tabIndex={0}>
-      <table className="commerce-table"><caption className="commerce-visually-hidden">Elaboraciones diarias</caption><colgroup><col className="production-date-column" /><col className="production-liters-column" /><col /><col /><col className="production-action-column" /></colgroup>
-        <thead><tr><th rowSpan={2} scope="col">Fecha</th><th rowSpan={2} scope="col">Litros</th><th colSpan={2} scope="colgroup">Hormas</th><th rowSpan={2} scope="col"><span className="commerce-visually-hidden">Acciones</span></th></tr><tr><th scope="col">Provo</th><th scope="col">Parme</th></tr></thead>
-        <tbody>{ordered.map(record => <tr key={record.id}><td>{formatDateOnly(record.elaboration_date)}</td><td>{number(record.milk_liters)}</td><td>{number(record.provolone_count)}</td><td>{number(record.parmesan_count)}</td><td className="production-edit-cell"><button type="button" className="production-edit-button" aria-label={`Editar elaboración del ${formatDateOnly(record.elaboration_date)}`} title="Editar" onClick={() => { setNotice(""); setModal({ record }); }}><PanelIcon name="edit" /></button></td></tr>)}</tbody>
+      <table className="commerce-table"><caption className="commerce-visually-hidden">Elaboraciones diarias</caption><colgroup><col className="production-date-column" /><col className="production-liters-column" /><col /><col /><col className="production-comment-column"/><col className="production-action-column" /></colgroup>
+        <thead><tr><th rowSpan={2} scope="col">Fecha</th><th rowSpan={2} scope="col">Litros</th><th colSpan={2} scope="colgroup">Hormas</th><th rowSpan={2} scope="col">Comentario</th><th rowSpan={2} scope="col"><span className="commerce-visually-hidden">Acciones</span></th></tr><tr><th scope="col">Provo</th><th scope="col">Parme</th></tr></thead>
+        <tbody>{ordered.map(record => <tr key={record.id}><td>{formatDateOnly(record.elaboration_date)}</td><td>{number(record.milk_liters)}</td><td>{number(record.provolone_count)}</td><td>{number(record.parmesan_count)}</td><td className="production-comment-cell">{record.comment||'—'}</td><td className="production-edit-cell"><button type="button" className="production-edit-button" aria-label={`Editar elaboración del ${formatDateOnly(record.elaboration_date)}`} title="Editar" onClick={() => { setNotice(""); setModal({ record }); }}><PanelIcon name="edit" /></button></td></tr>)}</tbody>
       </table>
     </div>
     {!rows.length && <p className="commerce-empty">Todavía no hay elaboraciones registradas.</p>}
-    {modal && <ProductionModal key={modal.record?.id ?? "new"} record={modal.record} onClose={() => setModal(null)} onSaved={saved} onDeleted={deleted} />}
+    {modal && <ProductionModal key={modal.record?.id ?? "new"} record={modal.record} defaults={modal.defaults} onClose={() => setModal(null)} onSaved={saved} onDeleted={deleted} />}
   </section>;
 }

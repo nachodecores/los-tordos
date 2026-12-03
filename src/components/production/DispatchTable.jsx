@@ -103,6 +103,13 @@ function DispatchGroup({date,dispatches,customers,onDeleted}){
  const [removedRows,setRemovedRows]=useState([]);
  const [totalRows,setTotalRows]=useState(dispatches);
  const totals=dispatchTotals(totalRows);
+ const currentRows=new Map(totalRows.map(row=>[row.request_key??row.id,row]));
+ const orderedRows=[...dispatches.filter(record=>!removedRows.includes(record.id)).map(record=>({key:record.request_key??record.id,initial:record})),...drafts.map(key=>({key}))].sort((a,b)=>{
+  const first=(currentRows.get(a.key)??a.initial)?.provolone_kg,second=(currentRows.get(b.key)??b.initial)?.provolone_kg;
+  const firstMissing=first==null||first==='',secondMissing=second==null||second==='';
+  if(firstMissing!==secondMissing)return firstMissing?1:-1;
+  return firstMissing?0:Number(second)-Number(first);
+ });
  const onRowDeleted=id=>{saved.current.delete(id);setRemovedRows(previous=>[...previous,id]);setTotalRows(previous=>previous.filter(row=>row.id!==id));};
  const onSaved=row=>{saved.current.set(row.id,{id:row.id,version:row.version});setTotalRows(previous=>[...previous.filter(value=>value.id!==row.id),row]);};
  async function remove(){
@@ -118,8 +125,8 @@ function DispatchGroup({date,dispatches,customers,onDeleted}){
  return <section className="dispatch-group" aria-label={`Despacho del ${formatDateOnly(date)}`}>
   <div className="dispatch-group-heading"><h2>Despacho · {formatDateOnly(date)}</h2><div className="dispatch-group-buttons"><button type="button" disabled={deleting} onClick={()=>setDrafts(previous=>[...previous,requestKey()])}>Agregar fila</button><button type="button" className="dispatch-delete" disabled={deleting||pendingRows>0} onClick={remove}>{deleting?"Eliminando…":"Eliminar despacho"}</button></div></div>
   {error&&<p role="alert" className="access-error">{error}</p>}
-  <div className="commerce-table-wrap dispatch-sheet dispatch-compact-sheet" inert={deleting?true:undefined} role="region" aria-label={`Planilla del ${formatDateOnly(date)}`} tabIndex={0}><table className="commerce-table"><caption className="commerce-visually-hidden">Despacho del {date}</caption><thead><tr><th rowSpan="2" scope="col">Cliente</th>{products.map(([key,label])=><th key={key} colSpan="2" scope="colgroup">{label}</th>)}<th rowSpan="2" scope="col"><span className="commerce-visually-hidden">Acciones</span></th></tr><tr>{products.map(([key])=><ProductHeaders key={key} portion={key==="portion"}/>)}</tr></thead>
-  <tbody>{dispatches.filter(record=>!removedRows.includes(record.id)).map(record=><DispatchRow key={record.id} initial={record} requestKey={record.request_key} customers={customers} onSaved={onSaved} onDeleted={onRowDeleted} onPending={delta=>setPendingRows(value=>value+delta)}/>)}{drafts.map(key=><DispatchRow key={key} requestKey={key} defaultDate={date} customers={customers} onSaved={onSaved} onDeleted={onRowDeleted} onPending={delta=>setPendingRows(value=>value+delta)} onRemove={()=>setDrafts(previous=>previous.filter(value=>value!==key))}/>)}</tbody>
+  <div className="commerce-table-wrap dispatch-sheet dispatch-compact-sheet" inert={deleting?true:undefined} role="region" aria-label={`Planilla del ${formatDateOnly(date)}`} tabIndex={0}><table className="commerce-table"><caption className="commerce-visually-hidden">Despacho del {date}</caption><thead><tr><th rowSpan="2" scope="col">Cliente</th>{products.map(([key,label])=><th key={key} colSpan="2" scope="colgroup">{label}</th>)}<th rowSpan="2" scope="col"><span className="commerce-visually-hidden">Acciones</span></th></tr><tr>{products.map(([key])=><ProductHeaders key={key} portion={key==="portion"} sorted={key==="provolone"}/>)}</tr></thead>
+  <tbody>{orderedRows.map(({key,initial})=><DispatchRow key={key} initial={initial} requestKey={key} defaultDate={date} customers={customers} onSaved={onSaved} onDeleted={onRowDeleted} onPending={delta=>setPendingRows(value=>value+delta)} onRemove={initial?undefined:()=>setDrafts(previous=>previous.filter(value=>value!==key))}/>)}</tbody>
   <tfoot><tr><th scope="row">Totales</th>{products.map(([key,label])=><TotalCells key={key} total={totals[key]} label={label}/>)}<td/></tr></tfoot></table></div>
   {products.some(([key])=>totals[key].pending)&&<p className="panel-muted">* Hay pesos pendientes. Se suman solo los kilos cargados.</p>}
  </section>;
@@ -145,5 +152,5 @@ export default function DispatchTable({dispatches,customers}){
   {!dates.length&&<p className="commerce-empty">Todavía no hay despachos. Creá el primero para comenzar.</p>}
  </section>;
 }
-function ProductHeaders({portion}){return <><th scope="col">{portion?"paq.":"un."}</th><th scope="col">Kg</th></>;}
+function ProductHeaders({portion,sorted}){return <><th scope="col">{portion?"paq.":"un."}</th><th scope="col" aria-sort={sorted?'descending':undefined}>Kg</th></>;}
 function TotalCells({total,label}){return <><td aria-label={`Total ${label}: unidades`}>{total.count}</td><td aria-label={`Total ${label}: kilos${total.pending?", con pesos pendientes":""}`}>{total.kg}{total.pending?" *":""}</td></>;}

@@ -1,3 +1,12 @@
+## Elaboraciones: comentario y valores sugeridos (2026-12-03)
+
+Comentario opcional (hasta 1000 caracteres) en tabla y formularios, con ajuste de texto en mobile. Migracion PENDIENTE 202612030001_production_comment.sql: agrega columna y actualiza RPC conservando auditoria, versiones, bajas y comentarios cuando un cliente antiguo omite el campo.
+
+Altas sugieren 1000 litros, 18 Provo y 4 Parme, todos editables. Al abrir alta se consulta la mayor fecha vigente de toda la base (independiente de pagina) y se sugiere el dia siguiente; sin registros, hoy en Montevideo. Edicion conserva valores originales. No se imponen cantidades estandar en DB. Pruebas de migracion, permisos, auditoria, validacion y cambios de mes/anio aprobadas. No se ejecuta SQL remoto.
+
+## Orden de filas de Despachos por kg de Provo (2026-12-03)
+
+Cada tabla de despacho ordena filas de mayor a menor provolone_kg. Pesos nulos/vacios al final, empates conservan orden. Usa registros guardados actuales para reordenar tras editar y tras guardar filas nuevas, con claves estables para conservar estado del modal; sin ordenar durante tipeo. Totales y orden cronologico de tablas no cambian. Encabezado Kg de Provo expone aria-sort descending. Verificado ESLint y navegador con acciones simuladas: orden inicial20/10/null, editar10a30 mueve fila, alta40 se ubica primera. No SQL.
 ## Acceso interno discreto en web publica (2026-12-03)
 
 Usuario aprueba candado pequeno siempre abajo derecha de ultima seccion Compra. BuyPanel agrega Link /auth/login, aria-label/title Acceso interno, sin precarga. Posicion absoluta respecto de esa seccion, icono18px en area tactil44px, respeta safe-area. Dorado discreto sobre oscuro y morado cuando se invierten colores al final; foco visible por teclado. No flota sobre otras secciones ni cambia WhatsApp. ESLint aprobado. Sin SQL.

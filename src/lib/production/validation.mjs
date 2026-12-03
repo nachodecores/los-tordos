@@ -10,5 +10,7 @@ export function productionData(form) {
     counts[key] = Number(value);
   }
   if (!counts.provolone_count && !counts.parmesan_count) throw new Error("Registrá al menos una horma elaborada.");
-  return { elaboration_date: date, milk_liters: liters, ...counts };
+  const comment=String(form.get('comment')??'').trim();
+  if(comment.length>1000)throw new Error('El comentario admite hasta 1000 caracteres.');
+  return { elaboration_date: date, milk_liters: liters, ...counts, comment:comment||null };
 }

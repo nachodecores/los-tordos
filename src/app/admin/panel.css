@@ -196,12 +196,16 @@
 .access-root .dispatch-row-actions .table-icon-button { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:10px; }
 .dairy-customer-sheet .commerce-table { min-width:950px; }
 .production-sheet .commerce-table { min-width:0; table-layout:fixed; }
-.production-date-column { width:28%; }
-.production-liters-column { width:24%; }
+.production-date-column { width:20%; }
+.production-liters-column { width:17%; }
+.production-comment-column { width:28%; }
 .production-action-column { width:56px; }
 .production-sheet .commerce-table th { white-space:normal; vertical-align:middle; }
 .production-sheet .commerce-table td { vertical-align:middle; font-variant-numeric:tabular-nums; }
 .production-sheet .commerce-table td { text-align:center; }
+.production-sheet .commerce-table .production-comment-cell { text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; }
+.access-root .production-comment-input { width:100%; min-width:0; padding:10px 12px; border:1px solid #b9aeb5; border-radius:6px; font:inherit; font-size:16px; background:#fff; color:#33252f; resize:vertical; }
+
 .production-sheet .commerce-table .production-edit-cell { padding:0; text-align:center; }
 .access-root .production-edit-button { display:inline-flex; align-items:center; justify-content:center; width:44px; min-height:44px; height:44px; padding:8px; border:0; border-radius:6px; background:transparent; color:#56354b; }
 .access-root .production-edit-button:hover { background:#f5e6ae; }
@@ -394,3 +398,5 @@
 .access-root .income-month-selector button { flex-shrink:0; min-width:44px; min-height:44px; padding:0 10px; font-size:26px; }
 .customer-ranking tfoot th,.customer-ranking tfoot td { background:#f5e6ae; color:#33252f; font-weight:700; border-top:2px solid #d8c8a5; }
 .panel-nav-divider { border:0; border-top:1px solid #ffffff30; margin:8px 14px; }
+
+@media(max-width:450px){ .production-sheet .commerce-table td,.production-sheet .commerce-table th { font-size:12px; }.production-sheet .production-action-column { width:44px; } }

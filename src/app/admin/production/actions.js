@@ -5,6 +5,14 @@ import { requireActor } from "@/lib/auth/access";
 import { uuid, positiveInteger } from "@/lib/commercial/validation.mjs";
 import { productionData } from "@/lib/production/validation.mjs";
 import { saveError } from "@/lib/commercial/errors.mjs";
+import {standardProduction,nextProductionDate} from '@/lib/production/defaults.mjs';
+
+export async function productionSuggestion(){
+ const {supabase}=await requireActor({permission:'production.manage'});
+ const {data,error}=await supabase.from('production_batches').select('elaboration_date').is('deleted_at',null).order('elaboration_date',{ascending:false}).limit(1).maybeSingle();
+ if(error)return {error:'No pudimos consultar la última elaboración. Volvé a intentar.'};
+ return {defaults:standardProduction(nextProductionDate(data?.elaboration_date))};
+}
 
 export async function saveProduction(_previous, form) {
   const { supabase } = await requireActor({ permission: "production.manage" });
