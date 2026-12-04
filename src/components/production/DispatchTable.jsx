@@ -4,7 +4,7 @@ import { formatDateOnly } from "@/lib/commercial/format.mjs";
 import DecimalInput from "@/components/commercial/DecimalInput";
 import DateInput from "@/components/commercial/DateInput";
 
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useId,useRef,useState} from "react";
 import PanelIcon from "@/components/admin/PanelIcon";
 import {saveDispatchRow,deleteDispatch,deleteDispatchRow} from "@/app/admin/dispatches/actions";
 import {DESTINATIONS,dispatchDestinationOptions} from "@/lib/production/dispatch-validation.mjs";
@@ -54,7 +54,7 @@ function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,
   try{
    const result=await deleteDispatchRow(record.id,record.version);
    if(result.error)setMessage({error:true,text:result.error});
-   else{onDeleted(record.id);onRemove?.();}
+   else{onDeleted(record.id,result.stockWarning);onRemove?.();}
   }catch{setMessage({error:true,text:"No pudimos confirmar la eliminación. Recargá para comprobar su estado."});}
   finally{setPending(false);onPending?.(-1);}
  }
@@ -67,7 +67,7 @@ function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,
   try{
    const result=await saveDispatchRow(form);
    if(result.error){setMessage({error:true,text:result.error});setBlocked(Boolean(result.reloadRequired));}
-   else{setRecord(result.record);setValues(fields(result.record));setEditing(false);setMessage({text:"Guardado"});onSaved?.(result.record);}
+   else{setRecord(result.record);setValues(fields(result.record));setEditing(false);setMessage({text:"Guardado"});onSaved?.(result.record,result.stockWarning);}
   }catch{setMessage({error:true,text:"No pudimos confirmar el guardado. Intentá nuevamente; se conserva lo escrito."});}
   finally{setPending(false);onPending?.(-1);}
  }
@@ -94,7 +94,9 @@ function ReadCells({record,product}){
  const number=value=>value==null||value===""?"":formatKg(value);
  return <><td>{record?.[product+"_count"]||""}</td><td>{number(record?.[product+"_kg"])}</td></>;
 }
-function DispatchGroup({date,dispatches,customers,onDeleted}){
+function DispatchGroup({date,dispatches,customers,onDeleted,expanded,onToggle}){
+ const contentId=useId();
+ const dateLabel=formatDateOnly(date);
  const [drafts,setDrafts]=useState(()=>dispatches.length?[]:[requestKey()]);
  const saved=useRef(new Map(dispatches.map(row=>[row.id,{id:row.id,version:row.version}])));
  const [pendingRows,setPendingRows]=useState(0);
@@ -102,6 +104,7 @@ function DispatchGroup({date,dispatches,customers,onDeleted}){
  const [error,setError]=useState("");
  const [removedRows,setRemovedRows]=useState([]);
  const [totalRows,setTotalRows]=useState(dispatches);
+ const [stockWarning,setStockWarning]=useState('');
  const totals=dispatchTotals(totalRows);
  const currentRows=new Map(totalRows.map(row=>[row.request_key??row.id,row]));
  const orderedRows=[...dispatches.filter(record=>!removedRows.includes(record.id)).map(record=>({key:record.request_key??record.id,initial:record})),...drafts.map(key=>({key}))].sort((a,b)=>{
@@ -110,30 +113,35 @@ function DispatchGroup({date,dispatches,customers,onDeleted}){
   if(firstMissing!==secondMissing)return firstMissing?1:-1;
   return firstMissing?0:Number(second)-Number(first);
  });
- const onRowDeleted=id=>{saved.current.delete(id);setRemovedRows(previous=>[...previous,id]);setTotalRows(previous=>previous.filter(row=>row.id!==id));};
- const onSaved=row=>{saved.current.set(row.id,{id:row.id,version:row.version});setTotalRows(previous=>[...previous.filter(value=>value.id!==row.id),row]);};
+ const onRowDeleted=(id,warning)=>{setStockWarning(warning??'');saved.current.delete(id);setRemovedRows(previous=>[...previous,id]);setTotalRows(previous=>previous.filter(row=>row.id!==id));};
+ const onSaved=(row,warning)=>{setStockWarning(warning??'');saved.current.set(row.id,{id:row.id,version:row.version});setTotalRows(previous=>[...previous.filter(value=>value.id!==row.id),row]);};
  async function remove(){
   if(deleting||pendingRows)return;
   if(!window.confirm(`¿Eliminar el despacho completo del ${formatDateOnly(date)}? Se retirarán todas sus filas de la planilla.`))return;
   setDeleting(true);setError("");
   try{
    const result=await deleteDispatch(date,[...saved.current.values()]);
-   if(result.error)setError(result.error);else onDeleted();
+   if(result.error)setError(result.error);else onDeleted(result.stockWarning);
   }catch{setError("No pudimos confirmar la eliminación. Recargá la página para comprobar el estado.");}
   finally{setDeleting(false);}
  }
- return <section className="dispatch-group" aria-label={`Despacho del ${formatDateOnly(date)}`}>
-  <div className="dispatch-group-heading"><h2>Despacho · {formatDateOnly(date)}</h2><div className="dispatch-group-buttons"><button type="button" disabled={deleting} onClick={()=>setDrafts(previous=>[...previous,requestKey()])}>Agregar fila</button><button type="button" className="dispatch-delete" disabled={deleting||pendingRows>0} onClick={remove}>{deleting?"Eliminando…":"Eliminar despacho"}</button></div></div>
+ return <section className={`dispatch-group${expanded?"":" dispatch-group-collapsed"}`} aria-label={dateLabel}>
+  <div className="dispatch-group-heading"><h2><button type="button" className="dispatch-toggle" aria-expanded={expanded} aria-controls={contentId} onClick={onToggle}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="dispatch-chevron"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>{dateLabel}</button></h2><div className="dispatch-group-buttons" hidden={!expanded}><button type="button" disabled={deleting} onClick={()=>setDrafts(previous=>[...previous,requestKey()])}>Agregar fila</button><button type="button" className="dispatch-delete" disabled={deleting||pendingRows>0} onClick={remove}>{deleting?"Eliminando…":"Eliminar despacho"}</button></div></div>
+  <div id={contentId} hidden={!expanded}>
   {error&&<p role="alert" className="access-error">{error}</p>}
-  <div className="commerce-table-wrap dispatch-sheet dispatch-compact-sheet" inert={deleting?true:undefined} role="region" aria-label={`Planilla del ${formatDateOnly(date)}`} tabIndex={0}><table className="commerce-table"><caption className="commerce-visually-hidden">Despacho del {date}</caption><thead><tr><th rowSpan="2" scope="col">Cliente</th>{products.map(([key,label])=><th key={key} colSpan="2" scope="colgroup">{label}</th>)}<th rowSpan="2" scope="col"><span className="commerce-visually-hidden">Acciones</span></th></tr><tr>{products.map(([key])=><ProductHeaders key={key} portion={key==="portion"} sorted={key==="provolone"}/>)}</tr></thead>
+  {stockWarning&&<p role="alert" className="dairy-stock-warning">{stockWarning}</p>}
+  <div className="commerce-table-wrap dispatch-sheet dispatch-compact-sheet" inert={deleting?true:undefined} role="region" aria-label={`Planilla del ${formatDateOnly(date)}`} tabIndex={0}><table className="commerce-table"><caption className="commerce-visually-hidden">{dateLabel}</caption><thead><tr><th rowSpan="2" scope="col">Cliente</th>{products.map(([key,label])=><th key={key} colSpan="2" scope="colgroup">{label}</th>)}<th rowSpan="2" scope="col"><span className="commerce-visually-hidden">Acciones</span></th></tr><tr>{products.map(([key])=><ProductHeaders key={key} portion={key==="portion"} sorted={key==="provolone"}/>)}</tr></thead>
   <tbody>{orderedRows.map(({key,initial})=><DispatchRow key={key} initial={initial} requestKey={key} defaultDate={date} customers={customers} onSaved={onSaved} onDeleted={onRowDeleted} onPending={delta=>setPendingRows(value=>value+delta)} onRemove={initial?undefined:()=>setDrafts(previous=>previous.filter(value=>value!==key))}/>)}</tbody>
   <tfoot><tr><th scope="row">Totales</th>{products.map(([key,label])=><TotalCells key={key} total={totals[key]} label={label}/>)}<td/></tr></tfoot></table></div>
   {products.some(([key])=>totals[key].pending)&&<p className="panel-muted">* Hay pesos pendientes. Se suman solo los kilos cargados.</p>}
+  </div>
  </section>;
 }
 export default function DispatchTable({dispatches,customers}){
  const [dates,setDates]=useState(()=>[...new Set(dispatches.map(row=>row.dispatch_date))]);
  const [removedDates,setRemovedDates]=useState([]);
+ const [operationWarning,setOperationWarning]=useState('');
+ const [expandedDate,setExpandedDate]=useState(()=>dispatches.map(row=>row.dispatch_date).sort().at(-1)??null);
  const [batchDate,setBatchDate]=useState("");
  const [creating,setCreating]=useState(false);
  const [notice,setNotice]=useState("");
@@ -142,13 +150,15 @@ export default function DispatchTable({dispatches,customers}){
   if(!batchDate)return;
   if(dates.includes(batchDate))setNotice("Ese despacho ya está en el histórico. Podés agregar filas en su tabla.");
   else{setDates(previous=>[...previous,batchDate]);setNotice("");}
+  setExpandedDate(batchDate);
   setCreating(false);
  }
  return <section aria-label="Planilla de despachos">
-  <div className="dispatch-toolbar"><button type="button" onClick={()=>{setCreating(true);setNotice("");}}>Crear despacho</button></div>
+  <div className="dispatch-toolbar dispatch-page-heading"><div className="panel-page-heading"><p className="panel-eyebrow">Quesería</p><h1>Despachos</h1></div><button type="button" onClick={()=>{setCreating(true);setNotice("");}}>Crear despacho</button></div>
   {creating&&<form className="dispatch-toolbar" onSubmit={create}><label>Fecha del despacho<DateInput required value={batchDate} onChange={setBatchDate}/></label><button type="submit">Crear tabla</button><button type="button" onClick={()=>setCreating(false)}>Cancelar</button></form>}
   {notice&&<p role="status">{notice}</p>}
-  {[...dates].sort((a,b)=>b.localeCompare(a)).map(date=><DispatchGroup key={date} date={date} dispatches={removedDates.includes(date)?[]:dispatches.filter(row=>row.dispatch_date===date)} customers={customers} onDeleted={()=>{setDates(previous=>previous.filter(value=>value!==date));setRemovedDates(previous=>[...previous,date]);}}/>)}
+  {operationWarning&&<p role="alert" className="dairy-stock-warning">{operationWarning}</p>}
+  {[...dates].sort((a,b)=>b.localeCompare(a)).map(date=><DispatchGroup key={date} date={date} expanded={expandedDate===date} onToggle={()=>setExpandedDate(previous=>previous===date?null:date)} dispatches={removedDates.includes(date)?[]:dispatches.filter(row=>row.dispatch_date===date)} customers={customers} onDeleted={warning=>{setOperationWarning(warning??'');setDates(previous=>previous.filter(value=>value!==date));setRemovedDates(previous=>[...previous,date]);}}/>)}
   {!dates.length&&<p className="commerce-empty">Todavía no hay despachos. Creá el primero para comenzar.</p>}
  </section>;
 }

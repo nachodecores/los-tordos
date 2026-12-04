@@ -51,7 +51,7 @@ function ProductionModal({ record,defaults, onClose, onSaved, onDeleted }) {
     try {
       const result = await saveProductionRow(form);
       if (result.error) { setError(result.error); setBlocked(Boolean(result.reloadRequired)); }
-      else onSaved(result.record);
+      else onSaved(result.record,result.stockWarning);
     } catch {
       setBlocked(!record);
       setError(!record ? "No pudimos confirmar el alta. Recargá y comprobá si se creó antes de intentar nuevamente." : "No pudimos confirmar el guardado. Se conservan los datos; intentá nuevamente.");
@@ -63,7 +63,7 @@ function ProductionModal({ record,defaults, onClose, onSaved, onDeleted }) {
     setPending(true); setError("");
     try {
       const result = await deleteProductionRow(record.id, record.version);
-      if (result.error) setError(result.error); else onDeleted(record.id);
+      if (result.error) setError(result.error); else onDeleted(record.id,result.stockWarning);
     } catch { setError("No pudimos confirmar la eliminación. Recargá para comprobar su estado."); }
     finally { setPending(false); }
   }
@@ -89,6 +89,7 @@ export default function ProductionTable({ batches }) {
   const [rows, setRows] = useState(batches);
   const [modal, setModal] = useState(null);
   const [notice, setNotice] = useState("");
+  const [stockWarning,setStockWarning]=useState('');
   const [preparing,setPreparing]=useState(false),[prepareError,setPrepareError]=useState('');
   async function create(){if(preparing)return;setPreparing(true);setPrepareError('');setNotice('');try{const result=await productionSuggestion();if(result.error)setPrepareError(result.error);else setModal({record:null,defaults:result.defaults});}catch{setPrepareError('No pudimos preparar la elaboración. Volvé a intentar.');}finally{setPreparing(false);}}
   useEffect(() => {
@@ -98,11 +99,13 @@ export default function ProductionTable({ batches }) {
   }, [notice]);
   const ordered = [...rows].sort((a, b) => b.elaboration_date.localeCompare(a.elaboration_date) || b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id));
   const number = value => new Intl.NumberFormat("es-UY", { maximumFractionDigits: 3 }).format(value);
-  function saved(record) {
+  function saved(record,warning) {
+    setStockWarning(warning??'');
     setRows(previous => [...previous.filter(row => row.id !== record.id), record]);
     setModal(null); setNotice("Guardado");
   }
-  function deleted(id) {
+  function deleted(id,warning) {
+    setStockWarning(warning??'');
     setRows(previous => previous.filter(row => row.id !== id));
     setModal(null); setNotice("Registro eliminado");
   }
@@ -110,6 +113,7 @@ export default function ProductionTable({ batches }) {
     <div className="dispatch-toolbar"><button type="button" disabled={preparing} onClick={create}>{preparing?'Preparando…':'Registrar elaboración'}</button></div>
     {prepareError&&<p role="alert" className="access-error">{prepareError}</p>}
     {notice && <p role="status" className="production-notice">{notice}</p>}
+    {stockWarning&&<p role="alert" className="dairy-stock-warning">{stockWarning}</p>}
     <div className="commerce-table-wrap dispatch-sheet production-sheet" role="region" aria-label="Tabla de elaboraciones" tabIndex={0}>
       <table className="commerce-table"><caption className="commerce-visually-hidden">Elaboraciones diarias</caption><colgroup><col className="production-date-column" /><col className="production-liters-column" /><col /><col /><col className="production-comment-column"/><col className="production-action-column" /></colgroup>
         <thead><tr><th rowSpan={2} scope="col">Fecha</th><th rowSpan={2} scope="col">Litros</th><th colSpan={2} scope="colgroup">Hormas</th><th rowSpan={2} scope="col">Comentario</th><th rowSpan={2} scope="col"><span className="commerce-visually-hidden">Acciones</span></th></tr><tr><th scope="col">Provo</th><th scope="col">Parme</th></tr></thead>

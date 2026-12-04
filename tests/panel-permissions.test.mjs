@@ -5,7 +5,7 @@ import {hasPermission,ROLES} from '../src/lib/auth/permissions.mjs';
 test('administracion tiene Productos y Usuarios en el menu sin Configuracion ni reparto antiguo',()=>{
  const panel=getPanelContent(['admin']);
  assert.equal(panel.showMap,false);assert.equal(panel.showAlerts,false);assert.deepEqual(panel.summaries,[]);
- for(const path of ['/admin/production','/admin/dispatches','/admin/customers','/admin/dairy-customers','/admin/products','/admin/users'])assert.ok(panel.navigation.some(item=>item.href===path));
+ for(const path of ['/admin/dashboard','/admin/production','/admin/dispatches','/admin/dairy-stock','/admin/customers','/admin/dairy-customers','/admin/products','/admin/users'])assert.ok(panel.navigation.some(item=>item.href===path));
  for(const path of ['/admin/settings','/admin/orders','/admin/coverage','/admin/portioning'])assert.equal(panel.navigation.some(item=>item.href===path),false);
  const retail=panel.navigation.filter(item=>item.group==='retail');
  assert.deepEqual(retail.map(item=>item.label),['Clientes por menor','Stock por menor','Productos por menor']);
@@ -19,7 +19,7 @@ test('vendedor ve clientes compartidos y stock historico sin gestion financiera 
  assert.ok(panel.navigation.some(item=>item.href==='/admin/stock'));assert.equal(panel.showMap,false);assert.deepEqual(panel.upcoming,[]);
  for(const permission of ['deliveries.operate','deliveries.manage','seller_clients.assign','users.manage','collections.manage'])assert.equal(hasPermission(['reparto'],permission),false);
  assert.equal(hasPermission(['reparto'],'seller_clients.manage'),true);
- for(const path of ['/admin/products','/admin/users','/admin/settings'])assert.equal(panel.navigation.some(item=>item.href===path),false);
+ for(const path of ['/admin/dashboard','/admin/products','/admin/users','/admin/settings','/admin/dairy-stock'])assert.equal(panel.navigation.some(item=>item.href===path),false);
 });
 test('cobranzas consulta clientes e historial sin editar clientes ni acceder a produccion o mapas',()=>{
  const panel=getPanelContent(['cobranzas']);assert.deepEqual(panel.navigation.map(item=>item.href),['/admin','/admin/customers','/admin/account']);

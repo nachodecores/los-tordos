@@ -1,62 +1,65 @@
 "use client";
-import { useEffect, useId, useState } from "react";
-import PanelIcon from "./PanelIcon";
-import { ROLES } from "@/lib/auth/permissions.mjs";
-import { updateAccess } from "@/app/admin/users/actions";
+import {useEffect,useId,useRef,useState} from 'react';
+import PanelIcon from './PanelIcon';
+import {ROLES} from '@/lib/auth/permissions.mjs';
+import {updateAccess} from '@/app/admin/users/actions';
 
-function UserRow({ profile }) {
-  const formId = useId();
-  const [name, setName] = useState(profile.name);
-  const [roles, setRoles] = useState(profile.roles);
-  const [active, setActive] = useState(profile.active);
-  const [editing, setEditing] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState(null);
-  useEffect(() => {
-    if (!message || message.error) return;
-    const timeout = setTimeout(() => setMessage(null), 2500);
-    return () => clearTimeout(timeout);
-  }, [message]);
-  const disabled = !editing || pending;
-  function changeRole(role, checked) {
-    setRoles(previous => checked ? [...previous, role] : previous.filter(value => value !== role));
-    setMessage(null);
-  }
-  async function submit(event) {
-    event.preventDefault();
-    if (disabled) return;
-    const form = new FormData(event.currentTarget);
-    setPending(true);
-    setMessage(null);
-    try {
-      const result = await updateAccess({}, form);
-      if (result.error) setMessage({ error: true, text: result.error });
-      else {
-        setName(name.trim());
-        setEditing(false);
-        setMessage({ text: "Guardado" });
-      }
-    } catch {
-      setMessage({ error: true, text: "No pudimos confirmar el guardado. Revisá el estado antes de volver a intentar." });
-    } finally { setPending(false); }
-  }
-  return <tr className={message?.error ? "dispatch-row-error" : ""} aria-busy={pending}>
-    <td><input aria-label="Nombre del usuario" form={formId} name="name" required maxLength={100} value={name} disabled={disabled} onChange={event => { setName(event.target.value); setMessage(null); }} /></td>
-    <td>{profile.email}</td>
-    <td><fieldset className="users-table-roles"><legend className="commerce-visually-hidden">Roles de {profile.email}</legend>{Object.entries(ROLES).map(([role, label]) => <label key={role}><input form={formId} name="roles" type="checkbox" value={role} checked={roles.includes(role)} disabled={disabled} onChange={event => changeRole(role, event.target.checked)} />{label}</label>)}</fieldset></td>
-    <td><label className="users-table-active"><input aria-label="Acceso habilitado" form={formId} name="active" type="checkbox" checked={active} disabled={disabled} onChange={event => { setActive(event.target.checked); setMessage(null); }} />{active ? "Habilitado" : "Deshabilitado"}</label>{active && profile.onboarding_required && <small>Pendiente de activación</small>}</td>
-    <td className="dispatch-row-actions"><form id={formId} className="dispatch-row-buttons" onSubmit={submit}>
-      <input type="hidden" name="id" value={profile.id} />
-      <button type="submit" className="table-icon-button" aria-label="Guardar usuario" title={pending ? "Guardando…" : "Guardar"} disabled={disabled}><PanelIcon name="save" /></button>
-      <button type="button" className="table-icon-button" aria-label="Editar usuario" title="Editar" disabled={editing || pending} onClick={() => { setEditing(true); setMessage(null); }}><PanelIcon name="edit" /></button>
-    </form>{message && <p role={message.error ? "alert" : "status"}>{message.text}</p>}</td>
-  </tr>;
+function fields(profile){return {name:profile.name,roles:[...profile.roles].sort(),active:profile.active};}
+function UserModal({profile,onClose,onSaved}){
+ const dialog=useRef(null),titleId=useId();
+ const [values,setValues]=useState(()=>fields(profile)),[pending,setPending]=useState(false),[error,setError]=useState(''),[blocked,setBlocked]=useState(false);
+ const dirty=JSON.stringify({...values,roles:[...values.roles].sort()})!==JSON.stringify(fields(profile));
+ useEffect(()=>{
+  const element=dialog.current,focus=document.activeElement,overflow=document.body.style.overflow;
+  element.showModal();document.body.style.overflow='hidden';element.querySelector('input[name=name]')?.focus();
+  return()=>{element.close();document.body.style.overflow=overflow;if(focus?.isConnected)focus.focus();};
+ },[]);
+ function close(){if(!pending&&(!dirty||window.confirm('¿Salir sin guardar los cambios del usuario?')))onClose();}
+ function change(key,value){setValues(previous=>({...previous,[key]:value}));setError('');}
+ async function submit(event){
+  event.preventDefault();if(pending||blocked)return;
+  const form=new FormData(event.currentTarget);setPending(true);setError('');
+  try{
+   const result=await updateAccess({},form);
+   if(result.error)setError(result.error);
+   else onSaved({...profile,...values,name:values.name.trim()});
+  }catch{setBlocked(true);setError('No pudimos confirmar el guardado. Recargá la página para comprobar el estado antes de intentar nuevamente.');}
+  finally{setPending(false);}
+ }
+ return <dialog ref={dialog} className="production-modal users-modal" aria-labelledby={titleId} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{
+  if(event.target!==event.currentTarget)return;const rect=event.currentTarget.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();
+ }}>
+  <div className="production-modal-heading"><h2 id={titleId}>Editar usuario</h2><button type="button" className="production-modal-close" aria-label="Cerrar formulario" disabled={pending} onClick={close}>×</button></div>
+  <form className="access-form production-modal-form" onSubmit={submit} aria-busy={pending}>
+   <input type="hidden" name="id" value={profile.id}/>
+   <fieldset disabled={pending||blocked}>
+    <label>Nombre<input name="name" autoComplete="name" required maxLength={100} value={values.name} onChange={event=>change('name',event.target.value)}/></label>
+    <label>Correo<input type="email" value={profile.email} readOnly aria-readonly="true"/></label>
+    <fieldset className="users-modal-roles"><legend>Roles</legend>{Object.entries(ROLES).map(([role,label])=><label key={role}><input type="checkbox" name="roles" value={role} checked={values.roles.includes(role)} onChange={event=>change('roles',event.target.checked?[...values.roles,role]:values.roles.filter(value=>value!==role))}/>{label}</label>)}</fieldset>
+    <label className="users-modal-active"><input type="checkbox" name="active" checked={values.active} onChange={event=>change('active',event.target.checked)}/>Acceso habilitado</label>
+    {profile.onboarding_required&&<p className="panel-muted">Pendiente de activación de la cuenta.</p>}
+   </fieldset>
+   {error&&<p role="alert" className="access-error">{error}</p>}
+   <div className="production-modal-actions"><button type="submit" disabled={pending||blocked}><PanelIcon name="save"/>{pending?'Guardando…':'Guardar'}</button></div>
+  </form>
+ </dialog>;
 }
-export default function UsersTable({ profiles }) {
-  if (!profiles.length) return <p className="commerce-empty">Todavía no hay usuarios.</p>;
-  return <div className="commerce-table-wrap dispatch-sheet users-sheet" role="region" aria-label="Tabla editable de usuarios" tabIndex={0}>
-    <table className="commerce-table"><caption className="commerce-visually-hidden">Usuarios y permisos de acceso</caption><thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Roles</th><th scope="col">Acceso</th><th scope="col">Acciones</th></tr></thead>
-      <tbody>{profiles.map(profile => <UserRow key={profile.id} profile={profile} />)}</tbody>
-    </table>
-  </div>;
+export default function UsersTable({profiles}){
+ const [updates,setUpdates]=useState({}),[editing,setEditing]=useState(null),[notice,setNotice]=useState('');
+ // Una revalidación del servidor prevalece sobre la copia local recién guardada.
+ const rows=profiles.map(profile=>updates[profile.id]?.original===profile?updates[profile.id].record:profile);
+ useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),2500);return()=>clearTimeout(timer);},[notice]);
+ function saved(profile){setUpdates(previous=>({...previous,[profile.id]:{original:profiles.find(row=>row.id===profile.id),record:profile}}));setEditing(null);setNotice('Guardado');}
+ if(!rows.length)return <p className="commerce-empty">Todavía no hay usuarios.</p>;
+ return <section aria-label="Usuarios">
+  {notice&&<p role="status" className="production-notice">{notice}</p>}
+  <div className="commerce-table-wrap dispatch-sheet users-sheet" role="region" aria-label="Tabla de usuarios" tabIndex={0}>
+   <table className="commerce-table"><caption className="commerce-visually-hidden">Usuarios y roles</caption><colgroup><col/><col/><col/><col className="users-action-column"/></colgroup>
+    <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Roles</th><th scope="col"><span className="commerce-visually-hidden">Acciones</span></th></tr></thead>
+    <tbody>{rows.map(profile=><tr key={profile.id}><th scope="row">{profile.name}</th><td>{profile.email}</td><td>{profile.roles.map(role=>ROLES[role]??role).join(', ')}</td><td className="users-edit-cell"><button type="button" className="production-edit-button" aria-label={`Editar usuario ${profile.name}`} title="Editar" onClick={()=>{setNotice('');setEditing(profile);}}><PanelIcon name="edit"/></button></td></tr>)}</tbody>
+   </table>
+  </div>
+  {editing&&<UserModal key={editing.id} profile={editing} onClose={()=>setEditing(null)} onSaved={saved}/>}
+ </section>;
 }

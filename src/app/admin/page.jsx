@@ -1,14 +1,21 @@
-import Link from "next/link";
-import { requireActor } from "@/lib/auth/access";
-import AdminShell from "@/components/admin/AdminShell";
-import CommercialDashboard from "@/components/admin/CommercialDashboard";
-import {hasPermission} from "@/lib/auth/permissions.mjs";
+import {redirect} from 'next/navigation';
+import {requireActor} from '@/lib/auth/access';
+import {hasPermission} from '@/lib/auth/permissions.mjs';
+import {getPanelContent} from '@/lib/admin/panel.mjs';
+import AdminShell from '@/components/admin/AdminShell';
+import SectionCards from '@/components/admin/SectionCards';
 
-export default async function AdminPage({searchParams}) {
-  const { profile,supabase } = await requireActor();
-  if(hasPermission(profile.roles,'production.manage')&&hasPermission(profile.roles,'dairy_customers.manage'))return <AdminShell profile={profile}>
-    <div className="panel-page-heading"><p className="panel-eyebrow">Inicio</p><h1>Panel comercial</h1><p>Ventas de hormas de la quesería.</p></div>
-    <CommercialDashboard supabase={supabase} params={await searchParams}/>
-  </AdminShell>;
-  return <AdminShell profile={profile}><div className="panel-page-heading"><p className="panel-eyebrow">Inicio</p><h1>Mi panel</h1><p>Tu espacio de trabajo en Los Tordos.</p></div>{hasPermission(profile.roles,'seller_clients.manage')&&<section className="commerce-section"><h2>Clientes</h2><p>Registrá nombre, teléfono y dirección de entrega de los clientes.</p><Link href="/admin/customers" className="panel-primary-link">Ver clientes</Link></section>}</AdminShell>;
+export default async function AdminPage({searchParams}){
+ const {profile}=await requireActor();
+ const params=await searchParams;
+ // Conserva enlaces anteriores a meses del panel comercial.
+ if(hasPermission(profile.roles,'production.manage')&&hasPermission(profile.roles,'dairy_customers.manage')){
+  const month=params?.month??params?.income_month??params?.ranking_month;
+  if(typeof month==='string'&&/^\d{4}-\d{2}$/.test(month))redirect(`/admin/dashboard?${new URLSearchParams({month})}`);
+ }
+ const items=getPanelContent(profile.roles).navigation.filter(item=>item.href!=='/admin');
+ return <AdminShell profile={profile}>
+  <div className="panel-page-heading"><h1>Inicio</h1></div>
+  <SectionCards items={items}/>
+ </AdminShell>;
 }

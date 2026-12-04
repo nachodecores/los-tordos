@@ -10,7 +10,7 @@ export default function AdminShell({ profile, children }) {
     <a href="#panel-content" className="panel-skip">Ir al contenido</a>
     <MobileHeader items={panel.navigation} />
     <aside className="panel-sidebar">
-      <Link href="/admin" className="panel-brand" aria-label="Los Tordos, inicio del panel">
+      <Link href="/admin" className="panel-brand" aria-label="Los Tordos, inicio">
         <Image src="/logos/logochicoamarillo.svg" alt="" width={32} height={26} />
         <span>LOS TORDOS<small>Panel de gestión</small></span>
       </Link>

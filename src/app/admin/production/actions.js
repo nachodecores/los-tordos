@@ -6,6 +6,7 @@ import { uuid, positiveInteger } from "@/lib/commercial/validation.mjs";
 import { productionData } from "@/lib/production/validation.mjs";
 import { saveError } from "@/lib/commercial/errors.mjs";
 import {standardProduction,nextProductionDate} from '@/lib/production/defaults.mjs';
+import {dairyStockWarning} from '@/lib/production/stock-warning';
 
 export async function productionSuggestion(){
  const {supabase}=await requireActor({permission:'production.manage'});
@@ -35,7 +36,7 @@ export async function saveProductionRow(form) {
   if (error) return { error: saveError(error), reloadRequired: !error.code };
   const { data: record, error: readError } = await supabase.from("production_batches").select("*").eq("id", id).single();
   if (readError) return { error: "La elaboración se guardó, pero no pudimos actualizar la fila. Recargá antes de editarla nuevamente.", reloadRequired: true };
-  return { record };
+  return { record, stockWarning:await dairyStockWarning(supabase) };
 }
 export async function deleteProductionRow(id, version) {
   const { supabase } = await requireActor({ permission: "production.manage" });
@@ -43,5 +44,5 @@ export async function deleteProductionRow(id, version) {
   try { args = { p_id: uuid(id, true), p_version: positiveInteger(version, true) }; }
   catch (error) { return { error: error.message }; }
   const { error } = await supabase.rpc("delete_production_batch", args);
-  return error ? { error: saveError(error) } : { success: true };
+  return error ? { error: saveError(error) } : { success: true,stockWarning:await dairyStockWarning(supabase) };
 }

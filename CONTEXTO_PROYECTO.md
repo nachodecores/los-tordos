@@ -1,3 +1,37 @@
+## Usuarios con edicion en modal, sin columna Acceso (2026-12-04)
+
+UsersTable pasa a lectura: Nombre (negrita), Correo, Roles y unico icono Editar por fila. Fondo amarillo suave sin inputs ni checkboxes en tabla. Modal nativo permite nombre, roles y Acceso habilitado; correo solo lectura y activacion pendiente dentro del modal. Guarda con updateAccess existente; no se eliminan controles de permisos ni proteccion del ultimo administrador. No se agrega borrado fisico. Invitacion al final conserva flujo existente.
+
+Modal cierra por cruz, Escape o fuera, confirma cambios pendientes, bloquea durante guardado, conserva errores, aviso Guardado desaparece. Datos nuevos del servidor prevalecen sobre copia local; las invitaciones nuevas aparecen tras revalidacion. No SQL. Lint y 21 pruebas auth/permisos aprobadas; navegador con acciones simuladas verifica apertura, validacion/error sin cerrar, guardado, renovacion del listado y sin overflow320/390/768/1280 ni errores JS.
+
+## Inicio con tarjetas y Panel de Control separado (2026-12-04)
+
+/admin es ahora Inicio con tarjetas de secciones del mismo getPanelContent usado por sidebar, omitiendo enlace a si misma. Incluye Mi cuenta. Tres columnas desktop, dos mobile, foco accesible y colores LT. Logo desktop/mobile ya enlaza /admin y PWA mantiene ese arranque. Menu tiene Inicio y Panel de Control como accesos distintos.
+
+Panel de Control se mueve a /admin/dashboard con todos los indicadores existentes y autorizacion production.manage + dairy_customers.manage. Solo esos permisos muestran acceso a dashboard; vendedor/cobranzas ven sus tarjetas habilitadas. Flechas de mes navegan /admin/dashboard?month=...; enlaces historicos /admin?month/income_month/ranking_month redirigen al dashboard solo si usuario tiene permisos. Inicio no carga RPC comerciales.
+
+Verificado lint, build, 8 pruebas de permisos/totales/compatibilidad de mes y navegador aislado con shell/tarjetas reales: 10 tarjetas admin, 3 vendedor, 2 cobranzas; click Panel de Control y logo vuelven a destinos correctos; flechas cambian diciembre a enero en nueva ruta; sin overflow320/390/768/1280 ni errores JS. Sin SQL. Usuario confirma migracion stock aplicada; conteo inicial sigue pendiente.
+
+## Stock queseria: cuenta corriente de hormas (2026-12-04)
+
+Implementada primera etapa en /admin/dairy-stock, menu Stock queseria solo production.manage (hoy admin). No se agrega aun resumen a Inicio ni kg estimados. Usuario pasara conteo inicial de hoy antes de elaboracion; NO precargar cantidades ni asumir saldo cero. Pantalla muestra Sin conteo hasta inicializar.
+
+Migracion APLICADA (confirmada por usuario) 202612040001_dairy_stock_ledger.sql: saldo inicial unico con fecha, libro inmutable de movimientos (dos quesos por fila), clasificacion de movimientos del dia del corte. Triggers transaccionales en production_batches/dairy_dispatches registran entradas/salidas, correcciones como reversa + nuevo y bajas como reversa; solo hormas, no paquetes. Despachos incluyen todos los destinos internos. Cambios solo de kg/comentario no alteran stock. Antecedentes vigentes se copian al libro para poder elegir corte sin modificar originales. No se ejecuta SQL remoto.
+
+Regla clave: fecha de ocurrencia del origen, NUNCA created_at. Fechas anteriores al conteo no afectan saldo aunque se carguen tarde. Mismo dia requiere decision explicita Antes/Despues por registro; mientras falte, saldo provisional y movimiento no incluido. Correcciones de decision llevan version y auditoria. Futuras fechas no afectan saldo actual. Conteo inicial incluye cantidades fisicas; reintentos idempotentes. Se corrige luego con ajuste y motivo, no se pisa apertura.
+
+Movimientos manuales entrada/salida con fecha >= corte y <= hoy Montevideo, queso, hormas y motivo obligatorio; UUID idempotente sin dependencias nuevas. Se permiten negativos con advertencia. Modales guardan/cierran con confirmacion de cambios; historial en lotes50 por id de registro, fecha de ocurrencia visible. Todos los cambios almacenan fecha/hora y actor. Lectura y escritura RPC con chequeo production.manage; tablas RLS y sin permisos directos autenticados/anon. Elaboraciones y Despachos muestran aviso tras guardar o eliminar si saldo negativo o dia del corte por revisar; helper compatible con migracion aun no aplicada.
+
+Verificacion: 28 pruebas dirigidas (incluyen migracion con antecedentes, altas tardias, corte mismo dia, correccion/redatacion/baja, idempotencia, negativos, destinos internos, paginacion, fechas futuras y permisos), lint, build. Navegador aislado con acciones simuladas: apertura100/20, clasificacion suma18/4, salida150 queda -32 y aviso; sin overflow de pagina320/390/768/1280 ni errores JS. Stock por menor y operativa comercial ajena no se modifican.
+
+## Despachos plegables (2026-12-04)
+
+Al entrar solo se despliega la fecha de despacho mas reciente; encabezados anteriores llevan flecha y boton accesible aria-expanded/controls. Un despacho abierto por vez, se puede cerrar todos. Crear una fecha o seleccionar fecha existente despliega esa tabla. Tablas plegadas conservan estado de filas y totales; botones Agregar/Eliminar solo visibles desplegado. Sin SQL ni cambios en orden, datos o permisos. ESLint verificado.
+
+## PWA instalable para gestion (2026-12-04)
+
+Manifest nativo Next en src/app/manifest.js, identidad /admin y arranque /admin, standalone, scope / para mantener login /auth dentro de ventana. Iconos PNG derivados del logo SVG existente (192, 512, maskable512 con margen seguro, apple180), fondo morado. Metadata appleWebApp e icono iOS en layout raiz, idioma es-UY. No service worker ni cache offline de informacion privada; requiere conexion y conserva autenticacion actual. Manifest enlazado automaticamente por Next. Tras desplegar HTTPS: Android Chrome instalar/agregar a inicio; iOS Safari Compartir agregar a inicio y abrir como app. Sin SQL, nuevas dependencias ni notificaciones. Lint e integridad de iconos verificados.
+
 ## Elaboraciones: comentario y valores sugeridos (2026-12-03)
 
 Comentario opcional (hasta 1000 caracteres) en tabla y formularios, con ajuste de texto en mobile. Migracion PENDIENTE 202612030001_production_comment.sql: agrega columna y actualiza RPC conservando auditoria, versiones, bajas y comentarios cuando un cliente antiguo omite el campo.

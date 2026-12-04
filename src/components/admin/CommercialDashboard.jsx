@@ -1,4 +1,4 @@
-import {incomePeriod,formatQuantity} from '@/lib/admin/dashboard.mjs';
+import {incomePeriod} from '@/lib/admin/dashboard.mjs';
 import MonthlyChart from './MonthlyChart';
 import CustomerRanking from './CustomerRanking';
 import {formatKg} from '@/lib/commercial/format.mjs';
@@ -21,8 +21,7 @@ export default async function CommercialDashboard({supabase,params}){
   {ranking.error?<ReportError error={ranking.error} label="el ranking de clientes"/>:<CustomerRanking key={comparison.month} rows={ranking.data} comparison={comparison}/>}
   <h2 className="dashboard-section-title">Pesos promedio históricos</h2>
   {weights.error?<ReportError error={weights.error} label="los pesos promedio"/>:<div className="dashboard-grid dashboard-production-grid">
-   {[['provolone','Provo'],['parmesan','Parme']].map(([key,label])=><article key={key} className="dashboard-card cheese-summary"><h2>{label}</h2><dl><div><dt>Peso promedio por horma</dt><dd>{weightData[key+'_average_kg']===null?'Sin datos':formatKg(weightData[key+'_average_kg'])+' kg'}</dd></div></dl><p>Sobre {formatQuantity(weightData[key+'_weighed_count'])} hormas con peso registrado en todo el histórico de despachos.</p></article>)}
+   {[['provolone','Provo'],['parmesan','Parme']].map(([key,label])=><article key={key} className="dashboard-card cheese-summary"><h2>{label}</h2><dl><div><dt className="commerce-visually-hidden">Peso promedio por horma</dt><dd>{weightData[key+'_average_kg']===null?'Sin datos':formatKg(weightData[key+'_average_kg'])+' kg'}</dd></div></dl></article>)}
   </div>}
-  <p className="panel-muted">Gráficas y pesos promedio: histórico completo de despachos. Venta estimada y ranking: ventas de hormas a clientes del mes elegido, sin Fundición ni salidas internas.</p>
  </section>;
 }

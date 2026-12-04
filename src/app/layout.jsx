@@ -9,13 +9,15 @@ const knockout = localFont({
 });
 
 export const metadata = {
+  appleWebApp: { capable: true, title: "Los Tordos", statusBarStyle: "default" },
+  icons: { apple: "/pwa/apple-touch-icon.png?v=2" },
   title: "Los Tordos",
   description: "Los Tordos. Tenés queso.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="es-UY">
       <body
         className={`${inter.className} ${knockout.className} bg-colorpurple4 w-screen`}
       >
