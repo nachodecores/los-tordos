@@ -5,6 +5,11 @@ import DateInput from "@/components/commercial/DateInput";
 import { formatDateOnly } from "@/lib/commercial/format.mjs";
 import { saveProductionRow, deleteProductionRow,productionSuggestion } from "@/app/admin/production/actions";
 
+function CommentPreview({text}){
+ const id=useId();
+ if(!text)return <span>—</span>;
+ return <><button type="button" className="production-comment-preview" popoverTarget={id} aria-label="Ver comentario completo">{text}</button><div id={id} popover="auto" className="production-comment-popup" role="note"><button type="button" className="production-comment-close" popoverTarget={id} popoverTargetAction="hide" aria-label="Cerrar comentario">×</button><p>{text}</p></div></>;
+}
 function fields(record) {
   return { elaboration_date: record?.elaboration_date ?? "", milk_liters: String(record?.milk_liters ?? ""), provolone_count: String(record?.provolone_count ?? 0), parmesan_count: String(record?.parmesan_count ?? 0), comment:record?.comment??'' };
 }
@@ -69,6 +74,7 @@ function ProductionModal({ record,defaults, onClose, onSaved, onDeleted }) {
   }
   return <dialog ref={dialog} className="production-modal" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); requestClose(); }} onClick={outside}>
     <div className="production-modal-heading"><h2 id={titleId}>{record ? "Editar elaboración" : "Registrar elaboración"}</h2><button type="button" className="production-modal-close" aria-label="Cerrar formulario" title="Cerrar" disabled={pending} onClick={requestClose}><span aria-hidden="true">×</span></button></div>
+    {record?.creation_source==="automatic"&&<p className="panel-muted">Cargada automáticamente al cierre del día. Podés corregirla o eliminarla si no se elaboró.</p>}
     <form className="access-form production-modal-form" onSubmit={submit} aria-busy={pending}>
       <input type="hidden" name="id" value={record?.id ?? ""} /><input type="hidden" name="version" value={record?.version ?? ""} />
       <fieldset disabled={pending || blocked}>
@@ -81,7 +87,7 @@ function ProductionModal({ record,defaults, onClose, onSaved, onDeleted }) {
         <label>Comentario<textarea className="production-comment-input" name="comment" rows={3} maxLength={1000} value={values.comment} onChange={event=>change('comment',event.target.value)}/></label>
       </fieldset>
       {error && <p role="alert" className="access-error">{error}</p>}
-      <div className="production-modal-actions"><button type="submit" disabled={pending || blocked}><PanelIcon name="save" />{pending ? "Procesando…" : "Guardar"}</button>{record && <button type="button" className="production-modal-delete" disabled={pending || blocked} onClick={remove}><PanelIcon name="delete" />Eliminar</button>}</div>
+      <div className="production-modal-actions modal-edit-actions">{record && <button type="button" className="production-modal-delete" disabled={pending || blocked} onClick={remove}><PanelIcon name="delete" />Eliminar</button>}<button type="button" className="production-modal-cancel" disabled={pending} onClick={requestClose}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending || blocked}><PanelIcon name="save" />{pending ? "Procesando…" : "Guardar"}</button></div>
     </form>
   </dialog>;
 }
@@ -110,14 +116,14 @@ export default function ProductionTable({ batches }) {
     setModal(null); setNotice("Registro eliminado");
   }
   return <section aria-label="Planilla de elaboraciones">
-    <div className="dispatch-toolbar"><button type="button" disabled={preparing} onClick={create}>{preparing?'Preparando…':'Registrar elaboración'}</button></div>
+    
     {prepareError&&<p role="alert" className="access-error">{prepareError}</p>}
     {notice && <p role="status" className="production-notice">{notice}</p>}
     {stockWarning&&<p role="alert" className="dairy-stock-warning">{stockWarning}</p>}
     <div className="commerce-table-wrap dispatch-sheet production-sheet" role="region" aria-label="Tabla de elaboraciones" tabIndex={0}>
       <table className="commerce-table"><caption className="commerce-visually-hidden">Elaboraciones diarias</caption><colgroup><col className="production-date-column" /><col className="production-liters-column" /><col /><col /><col className="production-comment-column"/><col className="production-action-column" /></colgroup>
-        <thead><tr><th rowSpan={2} scope="col">Fecha</th><th rowSpan={2} scope="col">Litros</th><th colSpan={2} scope="colgroup">Hormas</th><th rowSpan={2} scope="col">Comentario</th><th rowSpan={2} scope="col"><span className="commerce-visually-hidden">Acciones</span></th></tr><tr><th scope="col">Provo</th><th scope="col">Parme</th></tr></thead>
-        <tbody>{ordered.map(record => <tr key={record.id}><td>{formatDateOnly(record.elaboration_date)}</td><td>{number(record.milk_liters)}</td><td>{number(record.provolone_count)}</td><td>{number(record.parmesan_count)}</td><td className="production-comment-cell">{record.comment||'—'}</td><td className="production-edit-cell"><button type="button" className="production-edit-button" aria-label={`Editar elaboración del ${formatDateOnly(record.elaboration_date)}`} title="Editar" onClick={() => { setNotice(""); setModal({ record }); }}><PanelIcon name="edit" /></button></td></tr>)}</tbody>
+        <thead><tr><th rowSpan={2} scope="col">Fecha</th><th rowSpan={2} scope="col">Litros</th><th colSpan={2} scope="colgroup">Hormas</th><th rowSpan={2} scope="col">Comentario</th><th rowSpan={2} scope="col" className="production-add-cell"><button type="button" className="dispatch-add-row" aria-label={preparing?"Preparando elaboración":"Registrar elaboración"} title="Registrar elaboración" disabled={preparing} onClick={create}>+</button></th></tr><tr><th scope="col">Provo</th><th scope="col">Parme</th></tr></thead>
+        <tbody>{ordered.map(record => <tr key={record.id}><td>{formatDateOnly(record.elaboration_date)}</td><td>{number(record.milk_liters)}</td><td>{number(record.provolone_count)}</td><td>{number(record.parmesan_count)}</td><td className="production-comment-cell"><CommentPreview text={record.comment}/></td><td className="production-edit-cell"><button type="button" className="production-edit-button" aria-label={`Editar elaboración del ${formatDateOnly(record.elaboration_date)}`} title="Editar" onClick={() => { setNotice(""); setModal({ record }); }}><PanelIcon name="edit" /></button></td></tr>)}</tbody>
       </table>
     </div>
     {!rows.length && <p className="commerce-empty">Todavía no hay elaboraciones registradas.</p>}

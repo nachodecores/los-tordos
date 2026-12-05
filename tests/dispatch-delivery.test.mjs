@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+import {database,actor,ids} from './helpers/database.mjs';
+const file='202612050001_dispatch_delivery_logistics.sql';
+const payload={dispatch_date:'2020-12-05',destination:'consumption',customer_id:null,provolone_count:2,provolone_kg:null,parmesan_count:1,parmesan_kg:null,portion_count:0,portion_kg:null};
+test('migracion regulariza existentes; rol, RLS, concurrencia, auditoria y stock',async()=>{
+ const db=await database({through:'202612040001_dairy_stock_ledger.sql'});
+ try{
+  await actor(db,'admin');
+  await db.query("select initialize_dairy_stock('2020-12-04',100,20,$1)",[randomUUID()]);
+  const old=(await db.query('select save_dairy_dispatch(null,null,$1,$2) id',[randomUUID(),payload])).rows[0].id;
+  await db.exec('reset role');
+  const customer=(await db.query("insert into dairy_customers(name,created_by,updated_by) values('Cliente prueba',$1,$1) returning id",[ids.admin])).rows[0].id;
+  await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+  assert.equal((await db.query('select delivered from dairy_dispatches where id=$1',[old])).rows[0].delivered,true);
+  await actor(db,'admin');
+  const id=(await db.query('select save_dairy_dispatch_with_delivery(null,null,$1,$2,false) id',[randomUUID(),payload])).rows[0].id;
+  assert.equal((await db.query('select delivered from dairy_dispatches where id=$1',[id])).rows[0].delivered,false);
+  const movements=(await db.query('select get_dairy_stock() s')).rows[0].s.movements.length;
+  await db.exec('reset role');
+  await db.query("insert into staff_invitations(email,name,roles) values('logistica@example.com','Logistica',array['logistica'])");
+  const logistics=randomUUID(),session=randomUUID();
+  await db.query("insert into auth.users(id,email,email_confirmed_at,encrypted_password) values($1,'logistica@example.com',now(),'test')",[logistics]);
+  await db.query('insert into auth.sessions(id,user_id) values($1,$2)',[session,logistics]);
+  await db.query('update staff_profiles set onboarding_required=false where id=$1',[logistics]);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims',$2,false)",[logistics,JSON.stringify({session_id:session})]);
+  await db.exec('set role authenticated');
+  assert.equal((await db.query('select id from dairy_dispatches')).rows.length,2);
+  assert.equal((await db.query('select * from dairy_dispatch_valuations')).rows.length,0);
+  await db.query('select * from dispatch_customer_options()');
+  assert.equal((await db.query('select * from dairy_customer_prices')).rows.length,0);
+  await db.query('select save_dairy_dispatch_with_delivery($1,1,$2,$3,false)',[id,randomUUID(),{...payload,destination:'customer',customer_id:customer,provolone_count:3,provolone_kg:'8.500'}]);
+  assert.equal((await db.query('select customer_id from dairy_dispatches where id=$1',[id])).rows[0].customer_id,customer);
+  assert.equal((await db.query('select provolone_kg from dairy_dispatches where id=$1',[id])).rows[0].provolone_kg,'8.500');
+  await db.query('select set_dairy_dispatch_delivery($1,2,true)',[id]);
+  assert.equal((await db.query('select delivered,version from dairy_dispatches where id=$1',[id])).rows[0].version,3);
+  await assert.rejects(()=>db.query('select set_dairy_dispatch_delivery($1,1,false)',[id]),e=>e.code==='40001');
+  await assert.rejects(()=>db.query('select save_dairy_dispatch(null,null,$1,$2)',[randomUUID(),payload]),e=>e.code==='42501');
+  await assert.rejects(()=>db.query('update dairy_dispatches set delivered=false where id=$1',[id]),e=>e.code==='42501');
+  await actor(db,'reparto');
+  assert.equal((await db.query('select * from dairy_dispatches')).rows.length,0);
+  await assert.rejects(()=>db.query('select set_dairy_dispatch_delivery($1,3,false)',[id]),e=>e.code==='42501');
+  await actor(db,'admin');
+  const stock=(await db.query('select get_dairy_stock() s')).rows[0].s;
+  assert.equal(stock.movements.length,movements+2);
+  assert.equal(stock.provolone,'95');
+  await db.query('select set_dairy_dispatch_delivery($1,3,false)',[id]);
+  await db.exec('reset role');
+  assert.equal((await db.query("select count(*)::int n from access_audit where action='dispatch.delivery_updated'")).rows[0].n,2);
+  // Invitar y editar roles nuevos funciona mediante las mismas RPC de administracion.
+  await actor(db,'admin');
+  await db.query("select reserve_staff_invitation('new-logistics@example.com','Nuevo',array['logistica'])");
+  await db.query("select update_staff_access($1,'Logistica',array['logistica'],true)",[logistics]);
+ }finally{await db.close();}
+});

@@ -41,7 +41,7 @@ function UserModal({profile,onClose,onSaved}){
     {profile.onboarding_required&&<p className="panel-muted">Pendiente de activación de la cuenta.</p>}
    </fieldset>
    {error&&<p role="alert" className="access-error">{error}</p>}
-   <div className="production-modal-actions"><button type="submit" disabled={pending||blocked}><PanelIcon name="save"/>{pending?'Guardando…':'Guardar'}</button></div>
+   <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending||blocked}><PanelIcon name="save"/>{pending?'Guardando…':'Guardar'}</button></div>
   </form>
  </dialog>;
 }

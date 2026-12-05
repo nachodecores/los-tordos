@@ -6,6 +6,7 @@ import MobileHeader from "./MobileHeader";
 
 export default function AdminShell({ profile, children }) {
   const panel = getPanelContent(profile.roles);
+  const footerDate = new Intl.DateTimeFormat("es-UY", {weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"America/Montevideo"}).format(new Date()).replace(",", "");
   return <div className="panel-shell">
     <a href="#panel-content" className="panel-skip">Ir al contenido</a>
     <MobileHeader items={panel.navigation} />
@@ -19,7 +20,7 @@ export default function AdminShell({ profile, children }) {
     </aside>
     <div className="panel-workspace">
       <div id="panel-content" className="panel-content" tabIndex={-1}>{children}</div>
-      <footer className="panel-footer">Los Tordos <span>Gestión del equipo</span></footer>
+      <footer className="panel-footer"><span>Los Tordos</span><span>{footerDate}</span></footer>
     </div>
   </div>;
 }

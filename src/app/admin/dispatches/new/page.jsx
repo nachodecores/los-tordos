@@ -7,5 +7,5 @@ export default async function NewDispatchPage(){
  const {profile,supabase}=await requireActor({permission:"production.manage"});
  const {data:customers,error}=await supabase.from("dairy_customers").select("id,name").order("name");
  if(error)return <LoadError profile={profile} error={error}/>;
- return <AdminShell profile={profile}><PageHeading eyebrow="Quesería" title="Registrar despacho"/><section className="commerce-form-card"><DispatchForm customers={customers} requestKey={randomUUID()}/></section></AdminShell>;
+ return <AdminShell profile={profile}><PageHeading title="Registrar despacho"/><section className="commerce-form-card"><DispatchForm customers={customers} requestKey={randomUUID()}/></section></AdminShell>;
 }

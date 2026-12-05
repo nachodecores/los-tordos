@@ -5,8 +5,8 @@ import {hasPermission,ROLES} from '../src/lib/auth/permissions.mjs';
 test('administracion tiene Productos y Usuarios en el menu sin Configuracion ni reparto antiguo',()=>{
  const panel=getPanelContent(['admin']);
  assert.equal(panel.showMap,false);assert.equal(panel.showAlerts,false);assert.deepEqual(panel.summaries,[]);
- for(const path of ['/admin/dashboard','/admin/production','/admin/dispatches','/admin/dairy-stock','/admin/customers','/admin/dairy-customers','/admin/products','/admin/users'])assert.ok(panel.navigation.some(item=>item.href===path));
- for(const path of ['/admin/settings','/admin/orders','/admin/coverage','/admin/portioning'])assert.equal(panel.navigation.some(item=>item.href===path),false);
+ for(const path of ['/admin/dashboard','/admin/production','/admin/dispatches','/admin/customers','/admin/dairy-customers','/admin/products','/admin/users'])assert.ok(panel.navigation.some(item=>item.href===path));
+ for(const path of ['/admin/dairy-stock','/admin/settings','/admin/orders','/admin/coverage','/admin/portioning'])assert.equal(panel.navigation.some(item=>item.href===path),false);
  const retail=panel.navigation.filter(item=>item.group==='retail');
  assert.deepEqual(retail.map(item=>item.label),['Clientes por menor','Stock por menor','Productos por menor']);
  const start=panel.navigation.indexOf(retail[0]);
@@ -31,5 +31,12 @@ test('roles combinados mantienen sus permisos sin recuperar la operativa retirad
  assert.equal(hasPermission(['admin'],'deliveries.operate'),false);
 });
 test('roles desconocidos solo conservan inicio y cuenta',()=>{
- for(const roles of [['mayorista'],['logistica'],['unknown'],[]])assert.deepEqual(getPanelContent(roles).navigation.map(item=>item.href),['/admin','/admin/account']);
+ for(const roles of [['mayorista'],['unknown'],[]])assert.deepEqual(getPanelContent(roles).navigation.map(item=>item.href),['/admin','/admin/account']);
+});
+
+test('logistica consulta y corrige despachos existentes y registra entregas',()=>{
+ assert.deepEqual(getPanelContent(['logistica']).navigation.map(item=>item.href),['/admin','/admin/dispatches','/admin/account']);
+ assert.equal(hasPermission(['logistica'],'dispatches.deliver'),true);
+ assert.equal(hasPermission(['logistica'],'dispatches.edit'),true);
+ for(const permission of ['production.manage','dairy_customers.manage','users.manage'])assert.equal(hasPermission(['logistica'],permission),false);
 });

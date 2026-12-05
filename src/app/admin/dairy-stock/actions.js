@@ -1,6 +1,7 @@
 "use server";
 import {requireActor} from '@/lib/auth/access';
 import {uuid} from '@/lib/commercial/validation.mjs';
+import {loadDairyStockData} from '@/lib/production/stock-data.mjs';
 
 function failure(error){
  if(['42P01','PGRST202'].includes(error?.code))return 'Falta habilitar Stock quesería en la base de datos.';
@@ -23,7 +24,7 @@ function date(value){
 export async function loadDairyStock(before=null){
  const {supabase}=await requireActor({permission:'production.manage'});
  if(before!==null&&!/^[1-9]\d{0,18}$/.test(String(before)))return {error:'No pudimos identificar la página de movimientos.'};
- const {data,error}=await supabase.rpc('get_dairy_stock',{p_before:before});
+ const {data,error}=await loadDairyStockData(supabase,before);
  return error?{error:failure(error)}:{data};
 }
 export async function saveDairyStock(mode,form){

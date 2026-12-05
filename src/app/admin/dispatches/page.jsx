@@ -1,15 +1,17 @@
+import {hasPermission} from "@/lib/auth/permissions.mjs";
 import AdminShell from "@/components/admin/AdminShell";
 import {requireActor} from "@/lib/auth/access";
 import {loadDispatchHistory} from "@/lib/production/dispatch-history.mjs";
 import {LoadError} from "@/components/commercial/CommercePage";
 import DispatchTable from "@/components/production/DispatchTable";
 export default async function DispatchesPage(){
- const {profile,supabase}=await requireActor({permission:"production.manage"});
+ const {profile,supabase}=await requireActor({permission:"dispatches.read"});
  const {data,error}=await loadDispatchHistory(supabase);
  if(error)return <LoadError profile={profile} error={error}/>;
- const {data:customers,error:customerError}=await supabase.from("dairy_customers").select("id,name").order("name");
+ const canManage=hasPermission(profile.roles,"production.manage"),canEdit=hasPermission(profile.roles,"dispatches.edit"),canDeliver=hasPermission(profile.roles,"dispatches.deliver");
+ const {data:customers,error:customerError}=await supabase.rpc("dispatch_customer_options");
  if(customerError)return <LoadError profile={profile} error={customerError}/>;
  return <AdminShell profile={profile}>
-  <DispatchTable dispatches={data} customers={customers}/>
+  <DispatchTable dispatches={data} customers={customers} canEdit={canEdit} canDeliver={canDeliver} canManage={canManage}/>
  </AdminShell>;
 }

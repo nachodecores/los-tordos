@@ -12,7 +12,7 @@ export default async function DairyCustomersPage({ searchParams }) {
   const { data, error, count } = await query;
   if (error) return <LoadError profile={profile} error={error} />;
   return <AdminShell profile={profile}>
-    <PageHeading eyebrow="Quesería" title="Clientes por mayor" description="Clientes de hormas y fraccionados." />
+    <PageHeading title="Clientes por mayor" />
     <DairyCustomerTable key={page} customers={data} />
     <Pagination base="/admin/dairy-customers" page={page} q="" count={count} />
   </AdminShell>;

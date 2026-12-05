@@ -1,4 +1,5 @@
 "use client";
+import PanelIcon from "@/components/admin/PanelIcon";
 import {useEffect,useId,useRef,useState} from 'react';
 import {saleOptions,registerSale} from '@/app/admin/commercial-actions';
 import {formatMoney} from '@/lib/commercial/format.mjs';
@@ -29,7 +30,7 @@ export default function SaleModal({customer,onClose,onSaved}){
    {options&&!options.products.length&&<p role="status">Primero agregá un producto en Configuración.</p>}
    {product&&!ready&&<p role="status">Completá el peso y el precio por kg de este producto en Configuración para registrar la venta.</p>}
    {error&&<p role="alert" className="access-error">{error}</p>}
-   <div className="production-modal-actions"><button type="submit" disabled={pending||blocked||!ready}>{pending?'Registrando…':'Registrar pedido'}</button></div>
+   <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending||blocked||!ready}>{pending?'Registrando…':'Registrar pedido'}</button></div>
   </form>
  </dialog>;
 }

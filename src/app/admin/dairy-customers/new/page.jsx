@@ -5,6 +5,6 @@ import { PageHeading } from "@/components/commercial/CommercePage";
 
 export default async function NewDairyCustomerPage() {
   const { profile } = await requireActor({ permission: "dairy_customers.manage" });
-  return <AdminShell profile={profile}><PageHeading eyebrow="Quesería" title="Crear cliente por mayor" />
+  return <AdminShell profile={profile}><PageHeading title="Crear cliente por mayor" />
     <section className="commerce-form-card"><DairyCustomerForm /></section></AdminShell>;
 }

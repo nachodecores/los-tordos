@@ -10,9 +10,9 @@ export default function DairyCustomerForm({ customer }) {
     <label>Nombre<input name="name" required maxLength={160} defaultValue={customer?.name ?? ""} /></label>
     <h2>Precios acordados</h2>
     <p className="panel-muted">En pesos uruguayos. Podés dejar pendientes los productos que este cliente no compra.</p>
-    <label>Provolone · $ por kg<DecimalInput decimals={0} name="provolone_price_per_kg" inputMode="decimal" placeholder="Sin definir" defaultValue={customer?.provolone_price_per_kg ?? ""} /></label>
-    <label>Parmesano · $ por kg<DecimalInput decimals={0} name="parmesan_price_per_kg" inputMode="decimal" placeholder="Sin definir" defaultValue={customer?.parmesan_price_per_kg ?? ""} /></label>
-    <label>Fraccionado · $ por paquete<DecimalInput decimals={0} name="portion_price_per_package" inputMode="decimal" placeholder="Sin definir" defaultValue={customer?.portion_price_per_package ?? ""} /></label>
+    <label>Provolone · $ por kg<DecimalInput decimals={0} name="provolone_price_per_kg" inputMode="decimal" placeholder="-" defaultValue={customer?.provolone_price_per_kg ?? ""} /></label>
+    <label>Parmesano · $ por kg<DecimalInput decimals={0} name="parmesan_price_per_kg" inputMode="decimal" placeholder="-" defaultValue={customer?.parmesan_price_per_kg ?? ""} /></label>
+    <label>Fraccionado · $ por paquete<DecimalInput decimals={0} name="portion_price_per_package" inputMode="decimal" placeholder="-" defaultValue={customer?.portion_price_per_package ?? ""} /></label>
     <Link href="/admin/dairy-customers">Volver a clientes por mayor</Link>
   </AuthForm>;
 }

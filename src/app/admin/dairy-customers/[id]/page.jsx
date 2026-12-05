@@ -13,7 +13,7 @@ export default async function DairyCustomerPage({ params, searchParams }) {
   if (error) return <LoadError profile={profile} error={error} />;
   if (!customer) notFound();
   const query = await searchParams;
-  return <AdminShell profile={profile}><PageHeading eyebrow="Quesería" title={customer.name} description="Perfil y precios de venta. Solo administración." />
+  return <AdminShell profile={profile}><PageHeading title={customer.name} description="Perfil y precios de venta. Solo administración." />
     <SavedNotice saved={query.saved === "1"} />
     <section className="commerce-form-card"><DairyCustomerForm key={customer.version} customer={customer} /></section></AdminShell>;
 }

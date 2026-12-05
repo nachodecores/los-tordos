@@ -13,7 +13,7 @@ export default async function AdminPage({searchParams}){
   const month=params?.month??params?.income_month??params?.ranking_month;
   if(typeof month==='string'&&/^\d{4}-\d{2}$/.test(month))redirect(`/admin/dashboard?${new URLSearchParams({month})}`);
  }
- const items=getPanelContent(profile.roles).navigation.filter(item=>item.href!=='/admin');
+ const items=getPanelContent(profile.roles).navigation.filter(item=>!['/admin','/admin/account'].includes(item.href));
  return <AdminShell profile={profile}>
   <div className="panel-page-heading"><h1>Inicio</h1></div>
   <SectionCards items={items}/>

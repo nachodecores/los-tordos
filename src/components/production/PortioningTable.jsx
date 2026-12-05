@@ -73,7 +73,7 @@ function PortioningModal({record,onClose,onSaved,onDeleted}){
     </fieldset>)}
    </fieldset>
    {error&&<p role="alert" className="access-error">{error}</p>}
-   <div className="production-modal-actions"><button type="submit" disabled={pending||blocked}><PanelIcon name="save"/>{pending?'Procesando…':'Guardar'}</button>{record&&<button type="button" className="production-modal-delete" disabled={pending||blocked} onClick={remove}><PanelIcon name="delete"/>Eliminar</button>}</div>
+   <div className="production-modal-actions modal-edit-actions">{record&&<button type="button" className="production-modal-delete" disabled={pending||blocked} onClick={remove}><PanelIcon name="delete"/>Eliminar</button>}<button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending||blocked}><PanelIcon name="save"/>{pending?'Procesando…':'Guardar'}</button></div>
   </form>
  </dialog>;
 }

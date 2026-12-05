@@ -12,8 +12,10 @@ export default async function ProductionPage({ searchParams }) {
   const { data, error, count } = await supabase.from("production_batches").select("*", { count: "exact" }).is("deleted_at", null).order("elaboration_date", { ascending: false }).order("created_at", { ascending: false }).order("id").range(from, to);
   if (error) return <LoadError profile={profile} error={error} />;
   return <AdminShell profile={profile}>
-    <PageHeading eyebrow="Producción" title="Elaboraciones" description="Planilla diaria de leche y hormas elaboradas." />
+
+    <PageHeading title="Elaboraciones" />
     <ProductionTable key={page} batches={data} />
     <Pagination base="/admin/production" page={page} count={count} q="" />
+
   </AdminShell>;
 }

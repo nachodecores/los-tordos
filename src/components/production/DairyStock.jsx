@@ -1,12 +1,43 @@
 "use client";
-import {useEffect,useId,useRef,useState} from 'react';
+import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import DateInput from '@/components/commercial/DateInput';
 import {formatDateOnly} from '@/lib/commercial/format.mjs';
+import IndicatorValue from '@/components/admin/IndicatorValue';
+import UserAvatar from '@/components/admin/UserAvatar';
+import PanelIcon from '@/components/admin/PanelIcon';
+import CheeseShape from './CheeseShape';
 import {saveDairyStock,loadDairyStock,classifyDairyStock} from '@/app/admin/dairy-stock/actions';
 
-const origins={production:'Elaboración',dispatch:'Despacho',manual:'Manual'};
-const statuses={included:'Aplicado',before:'Incluido en conteo inicial',pending:'Revisar corte',future:'Fecha futura'};
+const origins={production:'Elaboración',dispatch:'Despacho',manual:'Manual',opening:'Conteo inicial'};
 function units(value,signed=false){return new Intl.NumberFormat('es-UY',{signDisplay:signed?'exceptZero':'auto'}).format(BigInt(value));}
+const initialCountNote='Conteo inicial hecho por Lucas el viernes 4/12/26. Parme 179 y provo 67, de los cuales 6 eran para fundición o consumo. La elaboración de ese mismo día no está incluída.';
+function MovementInfo({text,label,cutoff,pending,onClassify,triggerLabel}){
+ const [open,setOpen]=useState(false),[position,setPosition]=useState({top:0,left:0});
+ const container=useRef(null),popup=useRef(null),id=useId();
+ useLayoutEffect(()=>{
+  if(!open)return;
+  const rect=container.current.getBoundingClientRect(),box=popup.current.getBoundingClientRect();
+  const left=Math.max(12,Math.min(window.innerWidth-box.width-12,rect.left));
+  const below=rect.bottom+8;
+  const top=below+box.height<=window.innerHeight-12?below:Math.max(12,rect.top-box.height-8);
+  setPosition({top,left});
+  popup.current.focus({preventScroll:true});
+  function outside(event){if(!container.current?.contains(event.target)&&!popup.current?.contains(event.target))setOpen(false);}
+  function escape(event){if(event.key==='Escape'){setOpen(false);container.current?.querySelector('button')?.focus();}}
+  function scroll(event){if(!popup.current?.contains(event.target))setOpen(false);}
+  function resize(){setOpen(false);}
+  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);document.addEventListener('scroll',scroll,true);window.addEventListener('resize',resize);
+  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);document.removeEventListener('scroll',scroll,true);window.removeEventListener('resize',resize);};
+ },[open]);
+ return <span className="stock-movement-info" ref={container}>
+  <button type="button" className={triggerLabel?'stock-review-button':'stock-info-button'} aria-label={triggerLabel??`Información: ${label}`} aria-expanded={open} aria-controls={id} onClick={()=>setOpen(value=>!value)}>{triggerLabel??<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7" r=".8" fill="currentColor" stroke="none"/></svg>}</button>
+  {open&&createPortal(<div id={id} ref={popup} className="stock-info-popup" role="note" tabIndex={-1} style={position}>
+   {text&&<p>{text}</p>}
+   {cutoff&&<div className="stock-info-cutoff"><p>Movimiento del día del conteo. ¿Ocurrió antes o después?</p><div className="dairy-stock-decisions"><button type="button" aria-pressed={cutoff.after_count===false} disabled={pending} onClick={()=>onClassify(cutoff,false)}>Antes del conteo</button><button type="button" aria-pressed={cutoff.after_count===true} disabled={pending} onClick={()=>onClassify(cutoff,true)}>Después del conteo</button></div></div>}
+  </div>,document.body)}
+ </span>;
+}
 function requestKey(){
  const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
  const hex=Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');
@@ -49,7 +80,7 @@ function StockModal({mode,today,onClose,onSaved}){
     </>}
    </fieldset>
    {error&&<p role="alert" className="access-error">{error}</p>}
-   <button type="submit" disabled={pending||blocked}>{pending?'Guardando…':'Guardar'}</button>
+   <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><span aria-hidden="true">×</span>Cancelar</button><button type="submit" disabled={pending||blocked}>{pending?'Guardando…':'Guardar'}</button></div>
   </form>
  </dialog>;
 }
@@ -57,12 +88,16 @@ function StockModal({mode,today,onClose,onSaved}){
 export default function DairyStock({initial,today}){
  const [data,setData]=useState(initial),[history,setHistory]=useState(initial.movements),[hasMore,setHasMore]=useState(initial.movements.length===50);
  const [modal,setModal]=useState(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [historyOpen,setHistoryOpen]=useState(false),historyId=useId();
  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),2500);return()=>clearTimeout(timer);},[notice]);
  function apply(next){setData(next);setHistory(next.movements);setHasMore(next.movements.length===50);}
- async function refresh(more=false){
-  if(pending)return;setPending(true);setError('');
-  try{const result=await loadDairyStock(more?history.at(-1)?.id:null);if(result.error)setError(result.error);else if(more){setData(result.data);setHistory(previous=>[...previous,...result.data.movements.filter(row=>!previous.some(item=>item.id===row.id))]);setHasMore(result.data.movements.length===50);}else apply(result.data);}
-  catch{setError('No pudimos actualizar el stock. Volvé a intentar.');}finally{setPending(false);}
+ async function loadEarlier(){
+  if(pending||!hasMore)return;setPending(true);setError('');
+  try{
+   const result=await loadDairyStock(history.at(-1)?.id);
+   if(result.error)setError(result.error);
+   else{setData(result.data);setHistory(previous=>[...previous,...result.data.movements.filter(row=>!previous.some(item=>item.id===row.id))]);setHasMore(result.data.movements.length===50);}
+  }catch{setError('No pudimos cargar los movimientos anteriores. Volvé a intentar.');}finally{setPending(false);}
  }
  async function classify(row,after){
   if(pending||row.after_count===after)return;
@@ -72,24 +107,34 @@ export default function DairyStock({initial,today}){
   catch{setError('No pudimos confirmar el cambio. Actualizá la pantalla.');}finally{setPending(false);}
  }
  const negative=data.opening&&(BigInt(data.provolone)<0n||BigInt(data.parmesan)<0n);
- return <section aria-label="Cuenta corriente de stock quesería">
-  <div className="dispatch-toolbar dispatch-page-heading"><div className="panel-page-heading"><h1>Stock quesería</h1></div><button type="button" disabled={pending} onClick={()=>setModal(data.opening?'adjustment':'opening')}>{data.opening?'Agregar movimiento':'Cargar conteo inicial'}</button></div>
-  <div className="dairy-stock-summary">{[['provolone','Provo'],['parmesan','Parme']].map(([key,label])=><article className="dashboard-card" key={key}><h2>{label}</h2><strong>{data[key]===null?'Sin conteo':units(data[key])}</strong><p>Hormas{data.pending_count>0?' · saldo provisional':''}</p></article>)}</div>
+ // La apertura ya forma parte del saldo. Esta fila solo la representa en el historial,
+ // y aparece una única vez, al terminar de cargar los movimientos anteriores.
+ const openingRow=data.opening?{id:'opening',effective_date:data.opening.date,source_type:'opening',provolone_delta:String(data.opening.provolone),parmesan_delta:String(data.opening.parmesan),reason:'Stock al inicio del registro',actor_name:null,inclusion:'opening'}:null;
+ const movements=openingRow&&!hasMore?[...history,openingRow]:history;
+ return <section id="stock" aria-label="Cuenta corriente de stock quesería">
+  <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="stock"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="400" y="100" textAnchor="end" fontSize="120">stock</text></svg></h1></div>{!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
+  <div className="dairy-stock-visuals">{[['provolone','Provo'],['parmesan','Parme']].map(([key,label])=><article className="dairy-stock-product" key={key} aria-label={label}>
+   <h2 className="commerce-visually-hidden">{label}</h2>
+   <CheeseShape product={key}/>
+   <div className="dairy-stock-quantity"><strong><IndicatorValue value={data[key]===null?null:units(data[key])} fallback="Sin conteo"/></strong>{data.pending_count>0&&<span className="dairy-stock-provisional">Saldo provisional</span>}</div>
+  </article>)}
+  {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={()=>setHistoryOpen(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Detalle Movimientos</span></button></h2><div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div></div>}
+  {data.opening&&<>
+   <div id={historyId} hidden={!historyOpen}>{historyOpen&&<>
+   <div className="commerce-table-wrap dairy-stock-history"><table className="commerce-table"><colgroup><col className="stock-date-column"/><col className="stock-origin-column"/><col className="stock-count-column"/><col className="stock-count-column"/><col className="stock-actor-column"/></colgroup><thead><tr><th scope="col">Fecha</th><th scope="col">Origen / motivo</th><th scope="col">Provo</th><th scope="col">Parme</th><th scope="col" className="stock-actor-cell"><span className="commerce-visually-hidden">Responsable</span><PanelIcon name="account"/></th></tr></thead><tbody><tr className="stock-current-total"><th scope="row" colSpan={2}>Stock teórico actual</th><td>{units(data.provolone)}</td><td>{units(data.parmesan)}</td><td>—</td></tr>{movements.map(row=>{
+    const cutoff=row.effective_date===data.opening.date&&row.leg!=='reversal'?data.cutoff.find(item=>item.source_type===row.source_type&&item.source_id===row.source_id):null;
+    const label=origins[row.source_type]+(row.destination?` · ${row.destination}`:'');
+    const comment=row.source_type==='opening'?initialCountNote:row.source_type==='production'&&row.leg!=='reversal'?row.comment??null:row.comment!==undefined?row.comment:row.reason;
+    return <tr key={row.id} className={row.inclusion==='opening'?'dairy-stock-opening':row.inclusion==='included'?'':'dairy-stock-excluded'}><td>{formatDateOnly(row.effective_date)}</td><td><div className="stock-movement-label"><strong>{label}</strong>{comment!=null&&String(comment).trim()!==''&&<MovementInfo text={comment} label={`${label} del ${formatDateOnly(row.effective_date)}`} cutoff={cutoff} pending={pending} onClassify={classify}/>}</div></td><td>{units(row.provolone_delta,true)}</td><td>{units(row.parmesan_delta,true)}</td><td className="stock-actor-cell"><UserAvatar name={row.actor_name}/></td></tr>;
+   })}</tbody></table></div>
+   {hasMore&&<button type="button" disabled={pending} onClick={loadEarlier}>Ver movimientos anteriores</button>}
+   </>}</div>
+  </>}
+  </div>
   {!data.opening&&<p className="dairy-stock-warning">Falta el conteo inicial. Las elaboraciones y los despachos se registran, pero todavía no hay un saldo de cámara calculado.</p>}
   {negative&&<p role="alert" className="dairy-stock-warning">Hay stock negativo. El movimiento se registró; revisá entradas pendientes o cargá el ajuste correspondiente.</p>}
-  {data.pending_count>0&&<p role="alert" className="dairy-stock-warning">Hay {data.pending_count} movimiento(s) del día del conteo por revisar. Indicá si ocurrieron antes o después. Hasta entonces no se incluyen en el saldo.</p>}
-  {data.opening&&<p className="panel-muted">Conteo inicial del {formatDateOnly(data.opening.date)}: Provo {units(data.opening.provolone)} · Parme {units(data.opening.parmesan)}. Las fechas anteriores no afectan el saldo, aunque se carguen después.</p>}
+  {data.pending_count>0&&<div className="dairy-stock-warning"><p role="alert">Hay {data.pending_count} movimiento(s) del día del conteo por revisar. Hasta entonces no se incluyen en el saldo.</p><div className="stock-cutoff-review">{data.cutoff.filter(row=>row.after_count===null).map((row,index)=><MovementInfo key={row.source_type+row.source_id} triggerLabel={`Revisar ${origins[row.source_type].toLowerCase()} ${index+1}`} cutoff={row} pending={pending} onClassify={classify}/>)}</div></div>}
   {error&&<p role="alert" className="access-error">{error}</p>}{notice&&<p role="status">{notice}</p>}
-  {data.cutoff.length>0&&<details className="dairy-stock-cutoff" open={data.pending_count>0}><summary>Movimientos del día del conteo</summary><ul>{data.cutoff.map(row=><li key={row.source_type+row.source_id}>
-   <div><strong>{origins[row.source_type]}{row.destination?` · ${row.destination}`:''}</strong><p>Provo {units(row.provolone_delta,true)} · Parme {units(row.parmesan_delta,true)}</p></div>
-   <div className="dairy-stock-decisions"><button type="button" aria-pressed={row.after_count===false} disabled={pending} onClick={()=>classify(row,false)}>Antes del conteo</button><button type="button" aria-pressed={row.after_count===true} disabled={pending} onClick={()=>classify(row,true)}>Después del conteo</button></div>
-  </li>)}</ul></details>}
-  {data.opening&&<><div className="dispatch-toolbar dairy-stock-history-heading"><h2>Movimientos</h2><button type="button" disabled={pending} onClick={()=>refresh()}>Actualizar</button></div>
-   <div className="commerce-table-wrap dairy-stock-history"><table className="commerce-table"><thead><tr><th scope="col">Fecha</th><th scope="col">Origen / motivo</th><th scope="col">Provo</th><th scope="col">Parme</th><th scope="col">Responsable</th><th scope="col">Estado</th></tr></thead><tbody>{history.map(row=><tr key={row.id} className={row.inclusion==='included'?'':'dairy-stock-excluded'}><td>{formatDateOnly(row.effective_date)}</td><td><strong>{origins[row.source_type]}{row.destination?` · ${row.destination}`:''}</strong><div>{row.reason}</div></td><td>{units(row.provolone_delta,true)}</td><td>{units(row.parmesan_delta,true)}</td><td>{row.actor_name??'—'}</td><td>{statuses[row.inclusion]??'Pendiente'}</td></tr>)}</tbody></table></div>
-   {!history.length&&<p>No hay movimientos desde el conteo inicial.</p>}
-   {hasMore&&<button type="button" disabled={pending} onClick={()=>refresh(true)}>Ver movimientos anteriores</button>}
-   <p className="panel-muted">Las correcciones quedan como reversión y nuevo movimiento. Los ajustes manuales se rectifican con otro movimiento y su motivo.</p>
-  </>}
-  {modal&&<StockModal mode={modal} today={today} onClose={()=>setModal(null)} onSaved={next=>{apply(next);setModal(null);setNotice('Guardado');}}/>}
+  {modal&&<StockModal mode={modal} today={today} onClose={()=>setModal(null)} onSaved={next=>{apply(next);setHistoryOpen(true);setModal(null);setNotice('Guardado');}}/>}
  </section>;
 }

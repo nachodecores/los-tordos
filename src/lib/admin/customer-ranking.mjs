@@ -1,4 +1,12 @@
 function exact(value,places){const [whole,fraction='']=value.split('.');return BigInt(whole)*10n**BigInt(places)+BigInt(fraction.padEnd(places,'0'));}
+export function roundedSalesTotals(totals){
+ function round(value,places,multiple){
+  if(value===null)return null;
+  const quantum=BigInt(multiple)*10n**BigInt(places);
+  return String((exact(value,places)+quantum/2n)/quantum*BigInt(multiple));
+ }
+ return {kg:round(totals.kg,3,50),amount:round(totals.amount,2,1000)};
+}
 export function customerTotals(rows){
  function sum(key,places){
   const known=rows.filter(row=>row[key]!==null);

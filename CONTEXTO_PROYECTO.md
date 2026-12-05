@@ -1,3 +1,67 @@
+## Stock dentro del Panel de Control (2026-12-05)
+
+CommercialDashboard integra DairyStock inmediatamente despues de Ventas y antes de graficas, con mismo cliente autenticado y loadDairyStockData en paralelo a reportes. Conserva detalle plegable, apertura, ajustes, comentarios y avisos; stock actual no depende de mes de ventas. id stock con scroll-margin permite enlaces directos.
+
+Se retira /admin/dairy-stock de getPanelContent: desaparece de sidebar y tarjetas Inicio, sin tocar Stock por menor. Pagina antigua reemplazada por redirect /admin/dashboard#stock, no mantiene segunda interfaz. Acciones servidor permanecen en carpeta existente y siguen verificando production.manage; dashboard verifica tambien dairy_customers.manage como antes. Sin SQL ni cambios de datos.
+
+Verificacion: 7 pruebas permisos/comentarios, lint y build aprobados. Navegador con dashboard real y RPC simuladas comprueba orden Ventas-Stock-Graficas, valores85/183, tabla teorica y modal Agregar movimiento, sin overflow320/390/768/1280 ni errores JS.
+
+## Detalle de movimientos dentro de card Stock (2026-12-04)
+
+Boton pasa a Detalle Movimientos y despliega tabla dentro del panel violeta, debajo de la barra de acciones. Valores y etiquetas centrados. Primera fila resaltada Stock teorico actual toma saldos data.provolone/parmesan, no suma del historial ni nuevo movimiento; conserva fila de apertura al final. Pendientes/corte y avisos se mantienen. Barra adaptable en mobile con texto del toggle en dos lineas sin separar botones. Sin SQL. Lint y navegador con acciones simuladas verifican toggle, tabla dentro de card, primera fila118/24 de fixture, todos los td centrados, sin scrollhorizontal320/390 ni errores JS.
+
+## Titulo stock apoyado en panel (2026-12-04)
+
+stock en minuscula, Titan One (next/font solo admin), considerablemente mas grande y a derecha. Titulo h1 accesible con lettering SVG decorativo y baseline y100 en viewBox400x100: evita hueco de metricas tipograficas entre texto y panel. Fuente hereda --font-stock-title. Ancho responsive280..560, margen interior derecho16 por esquina redondeada. Lint/build y navegador con WOFF2 real verificados: gap0 entre SVG y card320/390/1280, sin overflow; captura390 inspeccionada y letras efectivamente apoyadas.
+
+## Acciones de stock al pie del panel violeta (2026-12-04)
+
+Se retira refresh manual. Debajo del dibujo Parme, dentro del panel violeta, linea igual a separacion de productos y barra con Movimientos (flecha desplegable) y Agregar movimiento. Tabla sigue debajo del panel, plegada por defecto y abierta al guardar. Conteo inicial pendiente conserva boton en cabecera hasta cargarlo. Se elimina rama de refresco completo; loadEarlier mantiene paginacion de movimientos. Sin SQL. Lint y navegador confirman ausencia refresh, alternancia tabla y botones en misma linea sin overflow320/390/1280.
+
+## Comentario real de elaboracion en tooltip stock (2026-12-04)
+
+Usuario pide quitar texto de elaboracion4/12 porque comentario debe ser null. Origen del texto era reason automatico Elaboracion del libro, no production_batches.comment. loadDairyStockData ahora consulta comentarios reales de elaboraciones de pagina en una consulta in(ids) con cliente autenticado, usada por pagina y acciones. Agrega campo comment nullable a payload, conserva reason del libro como auditoria. Tooltip de entrada productiva usa solo comment real; null no produce info. Reversiones y manuales conservan motivo. No se borra comentario real ni se modifica DB por esta correccion de lectura.
+
+Como puede haber corte pendiente sin comentario, aviso provisional ofrece botones Revisar elaboracion/despacho que abren controles Antes/Despues aparte del icono info (que sigue limitado a notas no nulas). No reaparece bloque permanente ni columna Estado. Dos pruebas helper, lint y navegador verifican null sin icono y revision de corte operable sin comentario. Sin SQL.
+
+## Tabla stock mobile y avatar de responsable (2026-12-04)
+
+Boton info de fila solo si comentario no es null/undefined ni vacio; ya no aparece por la sola presencia de clasificacion de corte. Comentario inicial conserva nota aportada. Responsable muestra UserAvatar de iniciales con nombre completo en title/aria-label; no existen fotos de perfil ni tabla/campo avatar verificados en repo, no se inventan. Sin responsable usa avatar generico, incluido conteo inicial cuya RPC no expone actor.
+
+Tabla con cinco columnas fijas y anchos responsivos, sin min-width que fuerce scroll. Cabecera Responsable usa icono con nombre accesible, textos largos se ajustan. Verificado navegador real con acciones simuladas, comentario null sin boton, avatares, popup, clasificacion y tabla sin scroll horizontal en320(278/278),390(348/348),768 y1280; sin errores JS. Lint aprobado, no SQL.
+
+## Stock: comentarios por fila, sin columna Estado (2026-12-04)
+
+Se elimina columna Estado y texto secundario de Origen/motivo. Cada fila muestra origen/destino y boton info con reason del libro existente (se conserva DB). Conteo inicial usa nota de Lucas aportada por usuario, antes en info del titulo; se retira boton de cabecera. Sin nueva migracion ni cambios de saldos.
+
+MovementInfo usa portal a body y posicion fija medida, limitada al viewport, para no recortarse por scroll de tabla. Cierra fuera, Escape o al desplazar tabla/pagina; foco accesible. Clase popup con border-box explicito porque portal no hereda box-sizing de admin-root. Control Antes/Despues que aun sea necesario se conserva dentro de info de las filas del dia del corte, no en columna ni bloque separado. Se retiran etiquetas y CSS antiguos de Estado/stock-row-cutoff; inclusion interna se mantiene por calculo de saldo y pendientes.
+
+Lint y navegador con acciones simuladas: conteo, clasificacion desde popup, ajuste negativo, apertura una sola vez, nota inicial visible, sin Estado ni boton en cabecera. Popups completos en320/390px (bordes12..308 y38..378), sin overflow en320/390/768/1280 ni errores JS.
+
+## Apertura visible en libro de stock y corte integrado (2026-12-04)
+
+Se retira bloque separado Movimientos del dia del conteo. Clasificacion Antes/Despues permanece en columna Estado de las filas correspondientes, desplegable, para no perder control de cargas tardias. Advertencia pendiente remite a esa columna.
+
+Historial incorpora fila visual Conteo inicial / Saldo inicial con fecha y cantidades de apertura ya almacenadas. Se agrega una sola vez al final cuando se termina de paginar historico; nunca se inserta movimiento adicional ni se suma otra vez al saldo. Cursor sigue tomando id de movimientos reales. Responsable de esta fila se deja sin dato porque RPC actual no expone actor de apertura, no se inventa. Datos de autor siguen en registro DB e info Lucas aportada por usuario. Sin SQL. Lint y navegador verifican apertura unica, clasificacion desde tabla, ajustes y responsive sin errores.
+
+## Titulo Stock e informacion del conteo (2026-12-04)
+
+Titulo de /admin/dairy-stock es Stock, menu sigue Stock queseria para distinguir minorista. Se retira unidad hormas de indicadores y parrafo generico del conteo debajo. Boton info junto al titulo abre nota textual solicitada: Conteo inicial hecho por Lucas el viernes 4/12/26. Parme179 y provo67, de los cuales6 para fundicion o consumo. Elaboracion de mismo dia no incluida. Es texto de referencia aportado por usuario; este cambio NO inserta ni reemplaza el saldo inicial en DB ni descuenta esas6. Conserva alertas negativas/provisionales y logica de corte existentes. Popup abre con click/tap y cierra con boton, fuera o Escape. Lint y navegador responsive/teclado verificados; sin SQL.
+
+## Stock queseria con siluetas de hormas (2026-12-04)
+
+Resumen cambia a panel violeta con dos filas verticales: Provo primero y Parme debajo, cifras alineadas en misma columna junto a dibujo SVG. CheeseShape dibuja cilindro largo/angosto de Provo y horma ancha/baja de Parme segun referencia fisica del usuario (12diam x30largo; 30diam x18alto). Dibujos vectoriales dorados con sombras, sin assets externos ni dependencias. Nombres de queso solo accesibles, unidad hormas visible. Conserva Sin conteo, saldo provisional y advertencias/acciones/libro sin cambios. Lint aprobado; navegador con acciones simuladas verifica flujo conteo, clasificacion y negativos; filas Provo arriba de Parme, sin overflow320/390/768/1280 ni errores. Inspeccion visual screenshot390px aprobada. No SQL.
+
+## Numeros de indicadores y unidades separadas (2026-12-04)
+
+Vigente: Roboto Flex variable con peso1000 y GRAD150 para cifras, reemplaza Archivo Black. next/font solo layout admin. IndicatorValue separa .indicator-number de .indicator-unit (Arial, peso300, 55% del tamano), mantiene kg despues y UYU antes. Sin datos/Sin conteo/Sin valorar usan fuente normal. Aplicado a resumen Ventas, pesos medios y cantidades stock; tablas y graficas mantienen formato anterior. Redondeos y cifras subyacentes no cambian. Lint y build aprobados; sin SQL.
+
+## Ventas resumidas y tipografia de indicadores (2026-12-04)
+
+Panel de Control comienza con card Ventas (antes Clientes), fondo violeta, totales de kg/facturacion visibles y detalle por cliente plegado. Mes con flechas, pill Parcial/Completo a su derecha. Estado es calendario Uruguay: mes anterior Completo, actual/futuro Parcial; no implica cierre contable ni completitud de cargas, cuyos avisos siguen separados. salesPeriodStatus se calcula en servidor y pasa como prop para evitar diferencias de hidratacion. Totales conservan calculo exacto, precios historicos y UYU sin decimales/kg dos decimales. Detalle tiene padding horizontal8px.
+
+Indicadores numericos usan Archivo Black, next/font/google solo en layout admin mediante variable CSS --font-indicator; no cambia tipografia publica ni numeros de tablas. Dos tarjetas de totales de Ventas violetas con numeros amarillos, segunda alineada derecha. Pesos promedio y stock tambien usan fuente nueva para sus indicadores. Sin SQL. Pruebas de totales y cierre mensual incluido cambio de anio/midnight Montevideo, navegador con detalle plegado/desplegable y responsive aprobados. Lint y compilacion revisados.
+
 ## Usuarios con edicion en modal, sin columna Acceso (2026-12-04)
 
 UsersTable pasa a lectura: Nombre (negrita), Correo, Roles y unico icono Editar por fila. Fondo amarillo suave sin inputs ni checkboxes en tabla. Modal nativo permite nombre, roles y Acceso habilitado; correo solo lectura y activacion pendiente dentro del modal. Guarda con updateAccess existente; no se eliminan controles de permisos ni proteccion del ultimo administrador. No se agrega borrado fisico. Invitacion al final conserva flujo existente.
@@ -432,3 +496,15 @@ Validacion:14 pruebas de ranking/panel aprobadas, lint/build aprobados; navegado
 ### Cards por queso y rendimiento conjunto separado (2026-11-30)
 
 El usuario pidio inicialmente rendimiento por Provo y Parme. Al aclarar confirma que NO se separan litros por queso, y luego decide mantener el rendimiento como indicador aparte. Estado definitivo: dos cards Provo/Parme con peso promedio propio y cantidad de hormas pesadas; debajo una card de rendimiento quesero CONJUNTO estimado con litros totales y kg elaborados estimados. No se asigna leche proporcionalmente ni se inventan rendimientos individuales. Se conserva calculo RPC0004, formato kg2 decimales, sin SQL nuevo. Reemplaza el armado transitorio con rendimientos individuales Sin datos.
+
+### 05/12/26 — Logística y entrega por fila de Despachos
+- Nuevo rol `logistica`: consulta Despachos, corrige cliente/cantidades/pesos de filas existentes y marca/desmarca Entregado desde el modal. No accede a precios ni crea/elimina despachos.
+- Administración conserva creación y eliminación. Tabla: entregados verde pálido; checkbox únicamente dentro del modal.
+- Migración pendiente de ejecución manual: `202612050001_dispatch_delivery_logistics.sql`. Marca TODOS los registros existentes entregados; los nuevos tienen default false. La fecha de regularización no se presenta como fecha real de entrega.
+- Cambiar solo Entregado no mueve stock. RPC de guardado con estado es transaccional; control de versión, RLS y auditoría conservados. Selector de clientes por RPC solo id/nombre.
+
+### 05/12/26 — Elaboracion estandar automatica (pendiente activar)
+- Al cerrar cada dia habil sin registro: 1000 litros, 18 Provo, 4 Parme. Sabados/domingos solo manual. No hay calendario de feriados: se corrige/elimina la carga si no se elaboro.
+- `202612050002_automatic_production.sql` prepara estructura/funcion privada y queda deshabilitado. Luego ejecutar `supabase/manual/enable-automatic-production.sql` para activar Supabase pg_cron cada hora al minuto 5 (primera pasada 00:05 Uruguay).
+- Empieza desde la activacion sin rellenar antecedentes. Recupera cierres omitidos desde ese inicio. No recrea bajas intencionales ni duplica registros manuales; si ya existe una carga automatica se edita esa fila.
+- Origen automatico explicito, autores null solo en cargas del sistema, eventos y auditoria. No agrega usuarios tecnicos. Stock usa los triggers existentes y se revierte al corregir/eliminar. Modal identifica cargas automaticas.

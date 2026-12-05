@@ -255,9 +255,10 @@
 .chart-data th:first-child { text-align:left; }
 .monthly-chart .dashboard-pending { color:#895014; font-size:12px; }
 .dashboard-income { margin:24px 0; max-width:520px; }
-.customer-ranking { margin:24px 0; padding:20px; background:#fff5cf; border:1px solid #e7dbb5; border-radius:10px; min-width:0; }
+.customer-ranking { margin:24px 0; padding:20px; background:#331b30; color:#f6f0e2; border:1px solid #331b30; border-radius:10px; min-width:0; }
 .ranking-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:16px; }
 .access-root .ranking-heading h2 { margin:0; font-size:18px; color:#331b30; }
+.access-root .customer-ranking .ranking-heading h2 { font-size:30px; }
 .ranking-heading label { display:grid; gap:6px; font-size:13px; }
 .ranking-month-filter { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; }
 .access-root .ranking-month-filter input[type=month] { min-height:44px; padding:8px; font-size:16px; border:1px solid #c8bfc5; border-radius:6px; background:#fffdf6; color:#331b30; }
@@ -421,26 +422,18 @@
 .chart-kg-tooltip rect { fill:#f5e6ae; stroke:#63345d; stroke-width:1; }
 .chart-kg-tooltip text { fill:#331b30; font-size:13px; font-weight:600; }
 
-.dairy-stock-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
 .dairy-stock-warning { padding:12px 14px; margin:14px 0; background:#fff0c0; border-left:4px solid #986b09; color:#604315; font-size:14px; }
 .dairy-stock-form fieldset { display:grid; gap:16px; min-width:0; }
 .access-root .dairy-stock-form fieldset label { display:grid; gap:6px; padding:0; }
 .dairy-stock-form select { width:100%; min-height:44px; padding:10px; border:1px solid #999; border-radius:6px; background:#fff; font:inherit; color:#33252f; }
-.dairy-stock-cutoff { margin:24px 0; }
-.dairy-stock-cutoff summary { cursor:pointer; font-weight:700; padding:10px 0; }
-.dairy-stock-cutoff ul { list-style:none; margin:0; padding:0; }
-.dairy-stock-cutoff li { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:14px 0; border-bottom:1px solid #e7dbb5; }
-.dairy-stock-cutoff p { font-size:13px; margin:5px 0 0; }
 .dairy-stock-decisions { display:flex; flex-wrap:wrap; gap:8px; }
 .access-root .dairy-stock-decisions button { background:#eee8eb; color:#56354b; font-size:12px; padding:8px 10px; }
 .access-root .dairy-stock-decisions button[aria-pressed=true] { background:#56354b; color:#fff; }
 .dairy-stock-history-heading { margin-top:28px; justify-content:space-between; }
 .dairy-stock-history-heading h2 { margin:0; }
-.dairy-stock-history .commerce-table { min-width:680px; }
 .dairy-stock-history td:nth-child(3),.dairy-stock-history td:nth-child(4) { text-align:right; font-variant-numeric:tabular-nums; }
 .dairy-stock-history td:nth-child(2) { white-space:normal; overflow-wrap:anywhere; }
 .dairy-stock-excluded { color:#77716e; }
-@media(max-width:450px) { .dairy-stock-summary .dashboard-card { padding:14px 10px; } }
 .panel-section-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; list-style:none; padding:0; margin:0; }
 .panel-section-cards li { min-width:0; }
 .access-root .panel-section-card { display:flex; align-items:center; gap:14px; min-height:128px; height:100%; padding:22px 18px; background:#fff5cf; border:1px solid #e7dbb5; border-radius:12px; color:#331b30; text-decoration:none; }
@@ -466,3 +459,207 @@
 .users-modal-active { margin-top:16px; }
 .users-modal input[type=checkbox] { width:20px; height:20px; min-height:20px; flex-shrink:0; }
 @media(max-width:450px) { .users-sheet .commerce-table td,.users-sheet .commerce-table th { padding:8px 4px; font-size:12px; } }
+.sales-title { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.sales-period-status { display:inline-block; padding:4px 9px; border-radius:20px; font-size:12px; font-weight:700; }
+.sales-period-status.is-partial { background:#f5e6ae; color:#73500b; }
+.sales-period-status.is-complete { background:#e3ebda; color:#405637; }
+.sales-totals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:0 0 18px; }
+.sales-totals > div { min-width:0; padding:14px; border:1px solid #e7dbb5; border-radius:8px; background:#f5e6ae; }
+.sales-totals dt { font-size:13px; color:#604754; }
+.sales-totals dd { margin:8px 0 0; font-size:clamp(20px,2.2vw,28px); font-weight:800; color:#331b30; overflow-wrap:anywhere; }
+.sales-client-details summary { cursor:pointer; min-height:44px; padding:10px 0; font-weight:600; color:#56354b; }
+.sales-client-details .chart-data-scroll { margin-top:8px; }
+@media(max-width:450px) { .sales-totals { gap:10px; } .sales-totals > div { padding:12px 8px; } .sales-totals dt { font-size:12px; } }
+.sales-period-controls { display:flex; align-items:center; gap:10px; max-width:100%; }
+.sales-period-controls .income-month-selector { margin:0; min-width:0; }
+.sales-period-controls .sales-period-status { flex-shrink:0; }
+
+.access-root .customer-ranking .ranking-heading h2,.customer-ranking .sales-client-details summary { color:#f3db7e; }
+.customer-ranking .income-month-label { color:#f6f0e2; }
+.access-root .customer-ranking .income-month-selector button { background:#56354b; color:#f3db7e; }
+.customer-ranking .income-month-selector button:focus-visible,.customer-ranking .sales-client-details summary:focus-visible { outline:2px solid #f3db7e; outline-offset:3px; }
+.customer-ranking table { background:#fff5cf; color:#33252f; }
+.customer-ranking .dashboard-pending { color:#f3db7e; }
+.customer-ranking .commerce-empty { background:transparent; color:#f6f0e2; }
+.sales-client-details .chart-data-scroll { padding-inline:8px; }
+
+.sales-totals > div { background:#48243f; border-color:#6f4a60; }
+.sales-totals dt { color:#e5d8e1; }
+.sales-totals dd { color:#f3db7e; }
+.sales-totals > div:nth-child(2) { text-align:right; }
+.income-month-label { font-size:22px; font-weight:700; line-height:1.2; }
+@media(max-width:450px) { .income-month-label { font-size:20px; } }
+
+.indicator-value { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:.12em .18em; max-width:100%; }
+.indicator-number { min-width:0; max-width:100%; font-family:var(--font-indicator,'Arial Black'),sans-serif; font-weight:1000; font-variation-settings:'wght' 1000,'GRAD' 150; font-variant-numeric:tabular-nums; letter-spacing:-.035em; overflow-wrap:anywhere; }
+.indicator-unit { font-family:Arial,sans-serif; font-weight:300; font-size:.55em; letter-spacing:0; }
+.indicator-empty { font-family:Arial,sans-serif; font-weight:400; }
+.sales-totals dd { margin:0; font-size:clamp(28px,4vw,48px); }
+.sales-tax-note { display:block; margin-top:6px; color:#e5d8e1; font-family:Arial,sans-serif; font-size:12px; font-weight:300; letter-spacing:0; }
+
+.sales-totals dd { font-size:clamp(34px,4.8vw,60px); line-height:1; }
+.sales-totals .indicator-value { padding-top:.15em; }
+.sales-totals .indicator-number { display:inline-block; transform:scaleY(1.15); transform-origin:center bottom; }
+.sales-tax-note { margin-top:1px; line-height:1.1; }
+.sales-totals > div,.sales-totals > div:nth-child(2) { text-align:center; }
+.sales-totals dd { font-size:clamp(38px,5.5vw,72px); }
+.sales-totals .indicator-value { justify-content:center; width:100%; }
+.sales-totals .indicator-number { transform:scale(1.08,1.2); transform-origin:center bottom; margin-inline:.04em; }
+.sales-totals .sales-tax-note { text-align:center; }
+.sales-totals > div:first-child dd { font-size:clamp(46px,6.5vw,86px); }
+.sales-totals > div:first-child .indicator-number { font-family:var(--font-calculator),monospace; font-weight:700; font-variation-settings:normal; letter-spacing:-.045em; transform:scaleY(1.08); margin-inline:0; }
+.dairy-stock-visuals { padding:0 28px; margin:0 0 24px; border:1px solid #56354b; border-radius:16px; background:radial-gradient(ellipse at 10% 30%,#56354b55,transparent 70%),#331b30; color:#f3db7e; }
+.dairy-stock-product { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:24px; padding:20px 0; }
+.dairy-stock-product + .dairy-stock-product { border-top:1px solid #f3db7e26; }
+.dairy-cheese-shape { display:block; width:100%; max-width:340px; height:auto; justify-self:center; }
+.dairy-stock-quantity { display:flex; flex-direction:column; align-items:center; min-width:0; text-align:center; gap:4px; }
+.dairy-stock-quantity strong { display:block; max-width:100%; font-size:clamp(48px,7vw,88px); line-height:1.1; }
+.dairy-stock-quantity .indicator-value { justify-content:center; }
+.dairy-stock-quantity .indicator-empty { font-size:clamp(18px,3vw,28px); color:#e5d8e1; }
+.dairy-stock-unit { color:#e5d8e1; font-size:15px; font-weight:300; letter-spacing:.08em; }
+.dairy-stock-provisional { color:#e6c25e; font-size:12px; }
+@media(max-width:550px) { .dairy-stock-visuals { padding:0 12px; } .dairy-stock-product { gap:12px; padding:18px 0; } .dairy-stock-quantity strong { font-size:clamp(40px,12vw,64px); } .dairy-stock-unit { font-size:12px; } }
+.stock-info-button:focus-visible { outline:2px solid #63345d; outline-offset:2px; }
+.dairy-stock-history .dairy-stock-opening td { background:#f5e6ae; color:#331b30; font-weight:700; border-top:2px solid #d8c8a5; }
+.stock-row-cutoff .dairy-stock-decisions { margin-top:8px; }
+.stock-movement-label { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.stock-movement-info { display:inline-flex; align-items:center; }
+.access-root .stock-movement-info .stock-info-button { display:grid; place-items:center; width:36px; min-height:36px; padding:0; border:0; background:transparent; color:#63345d; }
+.stock-info-popup { box-sizing:border-box; position:fixed; z-index:1000; width:min(340px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; padding:16px; border:1px solid #e6c25e; border-radius:10px; background:#331b30; color:#fff5cf; box-shadow:0 8px 24px #331b3026; font-family:Arial,sans-serif; font-size:14px; line-height:1.6; font-weight:400; }
+.stock-info-popup p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.stock-info-cutoff { margin-top:14px; padding-top:12px; border-top:1px solid #f3db7e40; }
+.stock-info-cutoff .dairy-stock-decisions { margin-top:10px; }
+.stock-info-cutoff button { min-height:40px; padding:8px 10px; border:1px solid #e6c25e; border-radius:6px; background:#56354b; color:#fff5cf; font:inherit; font-size:12px; cursor:pointer; }
+.stock-info-cutoff button[aria-pressed=true] { background:#f3db7e; color:#331b30; }
+.stock-info-cutoff button:disabled { opacity:.55; cursor:wait; }
+.stock-info-cutoff button:focus-visible { outline:2px solid #f3db7e; outline-offset:2px; }
+.dairy-stock-history .commerce-table { min-width:560px; }
+.user-avatar { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; flex-shrink:0; border-radius:50%; background:#63345d; color:#fff5cf; font-family:Arial,sans-serif; font-size:12px; font-weight:700; line-height:1; }
+.user-avatar-unknown { background:#e8dfda; color:#786775; }
+.user-avatar svg { width:22px; height:22px; }
+.dairy-stock-history .commerce-table { width:100%; min-width:0; table-layout:fixed; }
+.stock-date-column { width:18%; }
+.stock-origin-column { width:43%; }
+.stock-count-column { width:13%; }
+.stock-actor-column { width:13%; }
+.dairy-stock-history .commerce-table td,.dairy-stock-history .commerce-table th { white-space:normal; overflow-wrap:anywhere; vertical-align:middle; }
+.dairy-stock-history .commerce-table .stock-actor-cell { text-align:center; }
+.stock-movement-label { flex-wrap:nowrap; gap:4px; }
+.stock-movement-label strong { min-width:0; }
+.stock-movement-info { flex-shrink:0; }
+@media(max-width:550px) {
+ .stock-date-column { width:21%; }
+ .stock-origin-column { width:38%; }
+ .stock-count-column { width:14%; }
+ .stock-actor-column { width:13%; }
+ .dairy-stock-history .commerce-table td,.dairy-stock-history .commerce-table th { padding:8px 3px; font-size:11px; }
+ .dairy-stock-history .user-avatar { width:28px; height:28px; font-size:10px; }
+ .access-root .stock-movement-info .stock-info-button { width:28px; min-height:36px; }
+}
+.dairy-stock-history-actions { display:flex; align-items:center; gap:8px; margin-left:auto; }
+
+.stock-cutoff-review { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.access-root .stock-cutoff-review .stock-review-button { min-height:36px; padding:8px 10px; font-size:12px; }
+.stock-info-cutoff:first-child { margin:0; padding:0; border-top:0; }
+
+.access-root .dairy-stock-history-heading .stock-history-toggle { display:flex; align-items:center; gap:8px; min-height:44px; padding:0; background:transparent; color:#331b30; font:inherit; text-align:left; }
+.stock-history-toggle[aria-expanded=true] svg { transform:rotate(90deg); }
+.stock-history-toggle:focus-visible { outline:2px solid #63345d; outline-offset:3px; }
+.dairy-stock-visuals .dairy-stock-history-heading { margin:0; padding:16px 0; border-top:1px solid #f3db7e26; gap:10px; }
+.dairy-stock-visuals .dairy-stock-history-heading h2 { font-size:16px; }
+.access-root .dairy-stock-visuals .stock-history-toggle { color:#f3db7e; }
+.access-root .dairy-stock-visuals .stock-history-toggle:focus-visible { outline-color:#f3db7e; }
+.access-root .dairy-stock-visuals .dairy-stock-history-actions button { background:#f3db7e; color:#331b30; padding:9px 12px; font-size:13px; }
+@media(max-width:550px) { .dairy-stock-visuals .dairy-stock-history-heading h2 { font-size:14px; } .access-root .dairy-stock-visuals .dairy-stock-history-actions button { padding:8px; font-size:12px; } }
+@media(max-width:350px) { .dairy-stock-visuals .dairy-stock-history-heading { gap:6px; } .dairy-stock-visuals .dairy-stock-history-heading h2 { font-size:13px; } .access-root .dairy-stock-visuals .stock-history-toggle { gap:6px; } }
+
+.stock-section-heading { justify-content:flex-end; align-items:flex-end; margin-bottom:0; }
+.stock-section-heading .panel-page-heading { margin-left:auto; text-align:right; }
+.stock-section-heading > button { order:-1; }
+.stock-section-heading .panel-page-heading { width:clamp(280px,42vw,560px); min-width:0; max-width:100%; padding-right:16px; }
+.access-root .stock-section-heading .panel-page-heading h1 { margin:0; padding:0; line-height:0; font-family:var(--font-stock-title,'Arial Black'),sans-serif; font-weight:400; letter-spacing:-.035em; }
+.stock-title-lettering { display:block; width:min(100%,clamp(280px,42vw,560px)); height:auto; overflow:visible; fill:#331b30; }
+.dairy-stock-visuals .dairy-stock-history { margin-bottom:18px; color:#331b30; }
+.dairy-stock-history .commerce-table td,.dairy-stock-history .commerce-table th { text-align:center; }
+.dairy-stock-history .stock-movement-label { justify-content:center; }
+.dairy-stock-history .stock-current-total th,.dairy-stock-history .stock-current-total td { background:#f3db7e; color:#331b30; font-weight:800; border-bottom:2px solid #c4a550; }
+.dairy-stock-visuals .dairy-stock-history-heading h2 { flex:1; min-width:0; }
+.stock-history-toggle svg { flex-shrink:0; }
+.stock-history-toggle span { min-width:0; }
+@media(max-width:550px) { .dairy-stock-visuals .dairy-stock-history-heading h2 { font-size:13px; } .access-root .dairy-stock-visuals .stock-history-toggle { gap:6px; } }
+#stock { scroll-margin-top:88px; }
+
+.income-month-caption { display:flex; flex-direction:column; flex:1; min-width:0; gap:4px; }
+.income-month-label { font-size:26px; }
+.income-month-caption .sales-period-status { align-self:flex-end; padding:2px 6px; font-size:10px; line-height:1.2; }
+@media(max-width:450px) { .income-month-label { font-size:24px; } }
+
+.dispatch-group .dispatch-compact-sheet .commerce-table tfoot th,
+.dispatch-group .dispatch-compact-sheet .commerce-table tfoot td { height:52px; padding:12px 2px; font-weight:800; }
+.dispatch-group .dispatch-compact-sheet .commerce-table tfoot .dispatch-add-cell { padding:0; }
+.access-root .dispatch-add-row { display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; padding:0; border:0; border-radius:0; background:transparent; color:#56354b; font-size:28px; font-weight:700; line-height:1; cursor:pointer; }
+.access-root .dispatch-add-row:hover { background:#e9d48e; }
+.access-root .dispatch-add-row:focus-visible { outline:2px solid #56354b; outline-offset:-3px; }
+.dispatch-group .dispatch-compact-sheet .commerce-table tfoot .dispatch-add-cell { background:#56354b; }
+.access-root .dispatch-add-row { background:#56354b; color:#f3db7e; font-size:42px; }
+.access-root .dispatch-add-row:hover { background:#6a405c; }
+.access-root .dispatch-add-row:focus-visible { outline-color:#f3db7e; }
+.access-root .dispatch-delete-icon { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:10px; border:0; background:transparent; color:#8a302c; cursor:pointer; }
+.access-root .dispatch-delete-icon:disabled { opacity:.5; cursor:wait; }
+.dispatch-group .dispatch-compact-sheet .commerce-table thead .dispatch-delete-cell { padding:0; background:#a83436; }
+.access-root .dispatch-delete-cell .dispatch-delete-icon { width:100%; min-height:44px; color:#fff; }
+.access-root .dispatch-delete-cell .dispatch-delete-icon:hover { background:#8c2528; }
+.access-root .dispatch-history-toggle { display:flex; align-items:center; gap:8px; margin:12px 0 18px; padding:10px 0; border:0; background:transparent; color:#56354b; font:inherit; font-weight:700; cursor:pointer; min-height:44px; }
+
+.dairy-customer-sheet .commerce-table { min-width:0; width:100%; table-layout:fixed; }
+.dairy-customer-sheet .commerce-table th:first-child { width:32%; }
+.dairy-customer-sheet .commerce-table th:last-child { width:16%; }
+.access-root .dairy-customer-sheet input[name=name],
+.access-root .dairy-customer-sheet input[inputmode=decimal] { min-width:0; max-width:100%; }
+.dairy-customer-sheet .dispatch-row-actions { min-width:0; max-width:none; }
+.dairy-customer-sheet .dispatch-row-buttons { justify-content:center; }
+@media(max-width:600px) {
+ .dairy-customer-sheet .commerce-table th,.dairy-customer-sheet .commerce-table td { padding:7px 2px; font-size:11px; vertical-align:middle; overflow-wrap:anywhere; }
+ .access-root .dairy-customer-sheet input { padding:6px 2px; font-size:12px; }
+ .dairy-customer-sheet .dispatch-row-buttons { gap:2px; margin:0; }
+ .access-root .dairy-customer-sheet .dispatch-remove { padding:6px 2px; font-size:10px; max-width:100%; }
+ .panel-footer { flex-wrap:wrap; }
+}
+
+.dispatch-create-form { display:flex; flex-wrap:nowrap; align-items:flex-end; gap:8px; }
+.dispatch-create-form label { flex:1; min-width:0; }
+.access-root .dispatch-create-form input { width:100%; min-width:0; box-sizing:border-box; }
+.access-root .dispatch-create-form button { flex:none; min-height:40px; white-space:nowrap; }
+@media(max-width:450px) {
+ .dispatch-create-form { gap:6px; }
+ .dispatch-create-form label { font-size:11px; }
+ .access-root .dispatch-create-form button { padding:9px 7px; font-size:12px; }
+ .access-root .dispatch-create-form input { padding:8px 4px; }
+}
+
+.dispatch-modal .production-modal-heading { justify-content:flex-end; }
+.dispatch-modal .production-modal-counts .commerce-form-row { gap:10px; }
+.access-root .dispatch-modal .production-modal-counts label { display:flex; min-width:0; gap:6px; white-space:nowrap; font-size:14px; }
+.access-root .dispatch-modal .production-modal-counts input { flex:1; width:0; min-width:0; max-width:80px; box-sizing:border-box; padding:8px 5px; }
+.access-root .dispatch-modal .production-modal-form > fieldset > label { display:grid; min-width:0; }
+.access-root .dispatch-modal select { box-sizing:border-box; max-width:100%; }
+
+.modal-edit-actions { display:flex; flex-wrap:nowrap; justify-content:space-between; gap:8px; }
+.modal-edit-actions button { flex:1; min-width:0; padding:10px 7px; font-size:13px; }
+.access-root .production-modal-cancel { background:#eee8df; color:#56354b; }
+@media(max-width:400px) { .modal-edit-actions { gap:5px; } .modal-edit-actions button { gap:4px; font-size:12px; padding:10px 4px; } .modal-edit-actions button svg { width:18px; height:18px; flex-shrink:0; } }
+
+.dispatch-sheet .commerce-table tr.dispatch-delivered td { background:#e2efdc; }
+.access-root .dispatch-delivery-check { display:flex; align-items:center; gap:10px; padding:12px 0; }
+.access-root .dispatch-modal .dispatch-delivery-check input[type=checkbox] { width:20px; height:20px; min-height:20px; padding:0; flex:none; accent-color:#56354b; }
+
+.production-sheet .commerce-table thead .production-add-cell { padding:0; background:#56354b; }
+.access-root .production-add-cell .dispatch-add-row { min-height:60px; height:100%; }
+.access-root .production-add-cell .dispatch-add-row:disabled { opacity:.55; cursor:wait; }
+
+
+.production-sheet .commerce-table .production-comment-cell { white-space:nowrap; overflow:hidden; }
+.access-root .production-comment-preview { display:block; width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:10px 0; border:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.production-comment-popup { position:fixed; inset:0; margin:auto; width:min(360px,calc(100vw - 40px)); max-height:60dvh; box-sizing:border-box; overflow:auto; padding:20px; border:1px solid #78566d; border-radius:10px; background:#56354b; color:#fff5cf; box-shadow:0 8px 30px #24122040; font:14px/1.5 Arial,sans-serif; text-align:left; white-space:normal; overflow-wrap:anywhere; }
+.production-comment-popup p { margin:0; white-space:pre-wrap; }
+.access-root .production-comment-close { float:right; width:30px; height:30px; margin:-12px -12px 0 8px; padding:0; border:0; background:transparent; color:#f3db7e; font-size:24px; cursor:pointer; }
