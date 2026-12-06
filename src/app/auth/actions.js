@@ -15,7 +15,7 @@ export async function login(_previous, form) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: "No pudimos iniciar sesión. Revisá tus datos o intentá nuevamente más tarde." };
-  redirect("/admin");
+  redirect("/admin/dashboard");
 }
 export async function logout() {
   if (isAuthConfigured()) {
@@ -54,5 +54,5 @@ export async function setPassword(_previous, form) {
   if (error) return { error: "No pudimos cambiar la contraseña. Verificá los requisitos e intentá nuevamente." };
   const { error: onboardingError } = await supabase.rpc("complete_staff_onboarding");
   if (onboardingError) return { error: "La contraseña cambió, pero falta habilitar tu acceso. Intentá ingresar nuevamente o consultá a un administrador." };
-  redirect("/admin");
+  redirect("/admin/dashboard");
 }

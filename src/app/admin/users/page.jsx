@@ -3,7 +3,7 @@ import { requireActor } from "@/lib/auth/access";
 import { ROLES } from "@/lib/auth/permissions.mjs";
 import AuthForm from "@/components/auth/AuthForm";
 import { inviteUser } from "./actions";
-import InviteUserSection from "@/components/admin/InviteUserSection";
+
 import UsersTable from "@/components/admin/UsersTable";
 
 function RoleFields({ selected = [], prefix }) {
@@ -17,14 +17,13 @@ export default async function UsersPage() {
   if (profilesResult.error) return <AdminShell profile={profile}><h1>Usuarios</h1><p role="alert">No pudimos cargar los accesos. Intentá nuevamente más tarde.</p></AdminShell>;
   const profiles = profilesResult.data;
   return <AdminShell profile={profile}><div className="panel-users-page"><h1>Usuarios</h1>
-    <p>Cada persona usa su propio correo y contraseña.</p>
-    <UsersTable profiles={profiles} />
-    <InviteUserSection>
+
+    <UsersTable profiles={profiles} invitationForm={
       <AuthForm action={inviteUser} submitLabel="Enviar invitación">
         <label>Nombre<input name="name" autoComplete="name" required maxLength={100} /></label>
         <label>Correo<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
         <RoleFields prefix="invite-" />
       </AuthForm>
-    </InviteUserSection>
+    }/>
     </div></AdminShell>;
 }

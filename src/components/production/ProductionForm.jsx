@@ -1,7 +1,7 @@
 import DateInput from "@/components/commercial/DateInput";
 import Link from "next/link";
 import AuthForm from "@/components/auth/AuthForm";
-import { FormIds } from "@/components/commercial/CommercePage";
+import { FormIds } from "@/components/commercial/FormIds";
 import { saveProduction } from "@/app/admin/production/actions";
 import {standardProduction} from '@/lib/production/defaults.mjs';
 

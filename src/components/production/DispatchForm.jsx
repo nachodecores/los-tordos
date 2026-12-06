@@ -5,7 +5,7 @@ import DecimalInput from "@/components/commercial/DecimalInput";
 import { useState } from "react";
 import Link from "next/link";
 import AuthForm from "@/components/auth/AuthForm";
-import { FormIds } from "@/components/commercial/CommercePage";
+import { FormIds } from "@/components/commercial/FormIds";
 import { saveDispatch } from "@/app/admin/dispatches/actions";
 import { DESTINATIONS, dispatchDestinationOptions } from "@/lib/production/dispatch-validation.mjs";
 import {PORTIONING_ENABLED} from "@/lib/production/features.mjs";

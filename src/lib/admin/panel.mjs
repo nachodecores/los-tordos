@@ -10,16 +10,14 @@ export function getPanelContent(roles) {
   const stockManage = hasPermission(roles, "stock.manage");
 
   const navigation = [
-    { href: "/admin", label: "Inicio", icon: "home" },
-    ...(hasPermission(roles,"production.manage")&&hasPermission(roles,"dairy_customers.manage") ? [{href:"/admin/dashboard",label:"Panel de Control",icon:"chart"}] : []),
+    {href:"/admin/dashboard",label:"Panel de Control",icon:"chart"},
     ...(hasPermission(roles, "production.manage") ? [{ href: "/admin/production", label: "Elaboraciones", icon: "orders" }] : []),
     ...(PORTIONING_ENABLED && hasPermission(roles, "production.manage") ? [{ href: "/admin/portioning", label: "Fraccionamiento", icon: "stock" }] : []),
     ...(hasPermission(roles, "dispatches.read") ? [{ href: "/admin/dispatches", label: "Despachos", icon: "delivery" }] : []),
     ...(hasPermission(roles, "dairy_customers.manage") ? [{ href: "/admin/dairy-customers", label: "Clientes por mayor", icon: "users" }] : []),
-    ...(customers ? [{ href: "/admin/customers", label: "Clientes por menor", icon: "users", group: "retail" }] : []),
-    ...(stock ? [{ href: "/admin/stock", label: "Stock por menor", icon: "stock", group: "retail" }] : []),
+    ...(customers ? [{ href: "/admin/customers", label: "Clientes particulares", icon: "users", group: "retail" }] : []),
+    ...(stock ? [{ href: "/admin/stock", label: "Inventario", icon: "stock", group: "retail" }] : []),
     ...(catalog ? [{ href: "/admin/products", label: "Productos por menor", icon: "stock", group: "retail" }] : []),
-    ...(manageUsers ? [{ href: "/admin/users", label: "Usuarios", icon: "users" }] : []),
     { href: "/admin/account", label: "Mi cuenta", icon: "account" },
   ];
 

@@ -508,3 +508,28 @@ El usuario pidio inicialmente rendimiento por Provo y Parme. Al aclarar confirma
 - `202612050002_automatic_production.sql` prepara estructura/funcion privada y queda deshabilitado. Luego ejecutar `supabase/manual/enable-automatic-production.sql` para activar Supabase pg_cron cada hora al minuto 5 (primera pasada 00:05 Uruguay).
 - Empieza desde la activacion sin rellenar antecedentes. Recupera cierres omitidos desde ese inicio. No recrea bajas intencionales ni duplica registros manuales; si ya existe una carga automatica se edita esa fila.
 - Origen automatico explicito, autores null solo en cargas del sistema, eventos y auditoria. No agrega usuarios tecnicos. Stock usa los triggers existentes y se revierte al corregir/eliminar. Modal identifica cargas automaticas.
+
+### 05/12/26 — Panel de Control como entrada unica
+- Se retiro Inicio: `/admin` queda solo como redireccion compatible a `/admin/dashboard`, conservando parametros mensuales antiguos.
+- Logo desktop/mobile, login y arranque PWA llevan al Panel de Control. Se conserva el id de la PWA para instalaciones existentes.
+- El panel incluye accesos a Elaboraciones, Clientes por mayor, Usuarios y el desplegable Ventas Particulares. Pedidos / Despachos mantiene su tarjeta con foto dentro del panel.
+- Todos los roles pueden abrir el panel; los indicadores comerciales y stock de queseria se consultan/renderizan solo con production.manage + dairy_customers.manage. Los botones siguen filtrados por permisos. Mi cuenta permanece solo en menus.
+
+### 05/12/26 — Precios de venta ponderados en header
+- Se quitaron del panel las cards de pesos historicos y su consulta RPC (la funcion historica se conserva).
+- Header mobile: indicadores rotativos cada 6 s desde la derecha, total / Provo / Parme, UYU/kg sin decimales; pulsar pasa al siguiente. Pausa por foco/hover y no rota con movimiento reducido.
+- Mes actual por defecto; en Panel de Control sigue el mes seleccionado en Ventas, en otras pantallas usa el actual.
+- Solo Administracion (production.manage + dairy_customers.manage), protegido tambien en SQL. No revela precios a Logistica, vendedores o cobranzas.
+- Pendiente ejecutar `202612050003_weighted_sale_prices.sql`: suma kg*precio historico / suma kg sobre las mismas lineas validas de ventas a clientes, excluye internos, bajas, fraccionados y datos faltantes. Datos faltantes indican parcial; sin datos no inventa cero.
+
+### 06/12/26 — Prueba estetica Ventas (reversible)
+- Diseno abierto sobre fondo claro, sin cards ni marco violeta; indicadores violetas, titulo grande, separadores finos en detalle y clientes por mayor. Interacciones y calculos conservados.
+- Estilos aislados en `src/app/admin/sales-editorial.css`, importados desde layout. Se activan SOLO con clase `sales-editorial` en CustomerRanking.
+- Para volver al diseno anterior basta quitar `sales-editorial` de ese componente (y opcionalmente el import/archivo CSS). No revertir todo panel.css ni tocar otros cambios.
+- Copia previa de CustomerRanking y layout en TEMP `lostordos-ventas-antes-editorial-20261206-014828`.
+
+### 06/12/26 — Ventas en renglones desplegables
+- Los indicadores ahora son tres renglones separados por lineas: kg, facturacion y promedio semanal. Kg y promedio semanal despliegan su grafica inmediatamente debajo del renglon, con transicion; facturacion no simula tener contenido anidado.
+- Se conserva Detalle por cliente y acceso a Clientes por mayor debajo. Calculos y permisos no cambian.
+- Respaldo anterior inmediato: TEMP `lostordos-ventas-antes-renglones-20261206-015353` (CustomerRanking.jsx y sales-editorial.css).
+- IMPORTANTE: tras cambiar tambien el marcado JSX, para restaurar las cards originales ya no basta quitar la clase editorial: recuperar CustomerRanking del respaldo `lostordos-ventas-antes-editorial-20261206-014828` y retirar import de sales-editorial.css; aplicar solo si el usuario lo pide y preservando cambios posteriores.

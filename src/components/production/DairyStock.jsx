@@ -6,7 +6,7 @@ import {formatDateOnly} from '@/lib/commercial/format.mjs';
 import IndicatorValue from '@/components/admin/IndicatorValue';
 import UserAvatar from '@/components/admin/UserAvatar';
 import PanelIcon from '@/components/admin/PanelIcon';
-import CheeseShape from './CheeseShape';
+import CheeseImage from './CheeseImage';
 import {saveDairyStock,loadDairyStock,classifyDairyStock} from '@/app/admin/dairy-stock/actions';
 
 const origins={production:'Elaboración',dispatch:'Despacho',manual:'Manual',opening:'Conteo inicial'};
@@ -113,12 +113,12 @@ export default function DairyStock({initial,today}){
  const movements=openingRow&&!hasMore?[...history,openingRow]:history;
  return <section id="stock" aria-label="Cuenta corriente de stock quesería">
   <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="stock"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="400" y="100" textAnchor="end" fontSize="120">stock</text></svg></h1></div>{!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
-  <div className="dairy-stock-visuals">{[['provolone','Provo'],['parmesan','Parme']].map(([key,label])=><article className="dairy-stock-product" key={key} aria-label={label}>
-   <h2 className="commerce-visually-hidden">{label}</h2>
-   <CheeseShape product={key}/>
-   <div className="dairy-stock-quantity"><strong><IndicatorValue value={data[key]===null?null:units(data[key])} fallback="Sin conteo"/></strong>{data.pending_count>0&&<span className="dairy-stock-provisional">Saldo provisional</span>}</div>
+  <div className="dairy-stock-visuals">{[['provolone','Provolone'],['parmesan','Parmesano']].map(([key,label])=><article className="dairy-stock-product" key={key} aria-label={label}>
+
+   <CheeseImage product={key}/>
+   <div className="dairy-stock-quantity"><h2 className="dairy-stock-product-name">{label}</h2><strong><IndicatorValue value={data[key]===null?null:units(data[key])} fallback="Sin conteo"/></strong>{data.pending_count>0&&<span className="dairy-stock-provisional">Saldo provisional</span>}</div>
   </article>)}
-  {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={()=>setHistoryOpen(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Detalle Movimientos</span></button></h2><div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div></div>}
+  {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={()=>setHistoryOpen(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Últimos movimientos de stock</span></button></h2>{historyOpen&&<div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div>}</div>}
   {data.opening&&<>
    <div id={historyId} hidden={!historyOpen}>{historyOpen&&<>
    <div className="commerce-table-wrap dairy-stock-history"><table className="commerce-table"><colgroup><col className="stock-date-column"/><col className="stock-origin-column"/><col className="stock-count-column"/><col className="stock-count-column"/><col className="stock-actor-column"/></colgroup><thead><tr><th scope="col">Fecha</th><th scope="col">Origen / motivo</th><th scope="col">Provo</th><th scope="col">Parme</th><th scope="col" className="stock-actor-cell"><span className="commerce-visually-hidden">Responsable</span><PanelIcon name="account"/></th></tr></thead><tbody><tr className="stock-current-total"><th scope="row" colSpan={2}>Stock teórico actual</th><td>{units(data.provolone)}</td><td>{units(data.parmesan)}</td><td>—</td></tr>{movements.map(row=>{

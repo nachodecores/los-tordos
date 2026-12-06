@@ -5,7 +5,7 @@ export default function manifest() {
     short_name: 'Los Tordos',
     description: 'Gestión de Los Tordos',
     lang: 'es-UY',
-    start_url: '/admin',
+    start_url: '/admin/dashboard',
     scope: '/',
     display: 'standalone',
     background_color: '#351c35',

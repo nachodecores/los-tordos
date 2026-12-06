@@ -1,0 +1,11 @@
+"use client";
+import {useEffect,useState} from 'react';
+export default function HeaderPriceTicker({items,month,partial}){
+ const [index,setIndex]=useState(0),[paused,setPaused]=useState(false),[reduced,setReduced]=useState(false);
+ useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const changed=()=>setReduced(media.matches);changed();media.addEventListener('change',changed);return()=>media.removeEventListener('change',changed);},[]);
+ useEffect(()=>{if(paused||reduced||items.length<2)return;const timer=setInterval(()=>setIndex(value=>(value+1)%items.length),6000);return()=>clearInterval(timer);},[paused,reduced,items.length]);
+ const current=items[index%items.length];
+ return <button type="button" className="header-price-ticker" onClick={()=>setIndex(value=>(value+1)%items.length)} onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)} aria-label={`${current.label}: ${current.value}. ${month}${partial?'. Datos incompletos':''}. Ver siguiente indicador`}>
+  <span className="header-price-slide" key={index}><strong>{current.value}</strong><span className="header-price-period">Promedio <b>{current.label.replace(/^Promedio /,'')}</b></span></span>
+ </button>;
+}

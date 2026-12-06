@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useId,useRef,useState} from 'react';
+import InviteUserSection from "./InviteUserSection";
 import PanelIcon from './PanelIcon';
 import {ROLES} from '@/lib/auth/permissions.mjs';
 import {updateAccess} from '@/app/admin/users/actions';
@@ -45,21 +46,22 @@ function UserModal({profile,onClose,onSaved}){
   </form>
  </dialog>;
 }
-export default function UsersTable({profiles}){
+export default function UsersTable({profiles,invitationForm}){
+ const [inviteOpen,setInviteOpen]=useState(false),inviteId=useId();
  const [updates,setUpdates]=useState({}),[editing,setEditing]=useState(null),[notice,setNotice]=useState('');
  // Una revalidación del servidor prevalece sobre la copia local recién guardada.
  const rows=profiles.map(profile=>updates[profile.id]?.original===profile?updates[profile.id].record:profile);
  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),2500);return()=>clearTimeout(timer);},[notice]);
  function saved(profile){setUpdates(previous=>({...previous,[profile.id]:{original:profiles.find(row=>row.id===profile.id),record:profile}}));setEditing(null);setNotice('Guardado');}
- if(!rows.length)return <p className="commerce-empty">Todavía no hay usuarios.</p>;
  return <section aria-label="Usuarios">
   {notice&&<p role="status" className="production-notice">{notice}</p>}
   <div className="commerce-table-wrap dispatch-sheet users-sheet" role="region" aria-label="Tabla de usuarios" tabIndex={0}>
    <table className="commerce-table"><caption className="commerce-visually-hidden">Usuarios y roles</caption><colgroup><col/><col/><col/><col className="users-action-column"/></colgroup>
-    <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Roles</th><th scope="col"><span className="commerce-visually-hidden">Acciones</span></th></tr></thead>
+    <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Roles</th><th scope="col" className="users-invite-cell"><button type="button" className="dispatch-add-row" aria-label="Invitar usuario" title="Invitar usuario" aria-expanded={inviteOpen} aria-controls={inviteId} onClick={()=>setInviteOpen(previous=>!previous)}>+</button></th></tr></thead>
     <tbody>{rows.map(profile=><tr key={profile.id}><th scope="row">{profile.name}</th><td>{profile.email}</td><td>{profile.roles.map(role=>ROLES[role]??role).join(', ')}</td><td className="users-edit-cell"><button type="button" className="production-edit-button" aria-label={`Editar usuario ${profile.name}`} title="Editar" onClick={()=>{setNotice('');setEditing(profile);}}><PanelIcon name="edit"/></button></td></tr>)}</tbody>
    </table>
   </div>
+  <InviteUserSection open={inviteOpen} id={inviteId}>{invitationForm}</InviteUserSection>
   {editing&&<UserModal key={editing.id} profile={editing} onClose={()=>setEditing(null)} onSaved={saved}/>}
  </section>;
 }

@@ -1,7 +1,7 @@
 import AuthForm from "@/components/auth/AuthForm";
 import DecimalInput from "@/components/commercial/DecimalInput";
 import { saveProduct } from "@/app/admin/commercial-actions";
-import { FormIds } from "./CommercePage";
+import { FormIds } from "./FormIds";
 
 export default function ProductForm({ product }) {
   return <AuthForm action={saveProduct} submitLabel={product ? "Guardar producto" : "Crear producto"}>

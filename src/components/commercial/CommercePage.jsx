@@ -16,6 +16,4 @@ export function SavedNotice({ saved }) {
   return saved ? <p className="commerce-saved" role="status">Cambios guardados.</p> : null;
 }
 export function EmptyState({ children }) { return <div className="commerce-empty">{children}</div>; }
-export function FormIds({ record }) {
-  return <><input name="id" type="hidden" value={record?.id || ""} /><input name="version" type="hidden" value={record?.version || ""} /></>;
-}
+export {FormIds} from "./FormIds";

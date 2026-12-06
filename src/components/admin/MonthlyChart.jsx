@@ -32,7 +32,7 @@ export default function MonthlyChart({rows,kind,frequency='month',chartType='lin
  const width=fixedWeekly?Math.max(containerWidth,72+Math.max(0,rows.length-1)*72):containerWidth;
  useEffect(()=>{if(fixedWeekly&&container.current)container.current.scrollLeft=container.current.scrollWidth;},[fixedWeekly,width]);
  useEffect(()=>{if(stacked&&tooltip&&kgTooltip.current){const lengths=[...kgTooltip.current.querySelectorAll('text')].map(text=>text.getComputedTextLength());setTooltipWidth(Math.min(width-8,Math.ceil(Math.max(0,...lengths))+24));}},[stacked,tooltip,width]);
- const height=fixedWeekly||stacked?340:260;
+ const height=fixedWeekly?(containerWidth<=600?280:310):stacked?(containerWidth<=600?220:310):240;
  const left=54,right=18,top=16,bottom=height-44,plotWidth=width-left-right;
  const x=index=>stacked?left+(index+0.5)*plotWidth/rows.length:rows.length===1?left+plotWidth/2:left+index*plotWidth/(rows.length-1);
  const barWidth=Math.min(56,plotWidth/Math.max(1,rows.length)*0.65);
@@ -45,10 +45,10 @@ export default function MonthlyChart({rows,kind,frequency='month',chartType='lin
  const tooltipRow=tooltip?rows[tooltip.index]:null;
  const title=kind==='count'?weekly?'Hormas por semana':'Hormas por mes':'Kg por mes';
  return <section className="monthly-chart" aria-label={title}>
-  <h2>{title}</h2>
-  <ul className="chart-legend">{plottedSeries.map(item=><li key={item.key}><span style={{borderColor:item.color,borderStyle:!stacked&&item.dash?'dashed':'solid'}}/>{item.label}</li>)}</ul>
+  <div className="chart-heading"><h2>{title}</h2>
+  <ul className="chart-legend">{plottedSeries.map(item=><li key={item.key}><span aria-hidden="true" style={{backgroundColor:item.color}}/>{item.key.startsWith('provolone')?'Provo':item.key.startsWith('parmesan')?'Parme':item.label}</li>)}</ul></div>
   <div ref={container} className={fixedWeekly?'chart-canvas chart-canvas-weekly':'chart-canvas'}>
-   <svg width={fixedWeekly?width:"100%"} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${title}. Seleccioná un punto para ver ${weekly?'la semana':'el mes'}; los datos también están en la tabla inferior.`}>
+   <svg width={fixedWeekly?width:"100%"} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${title}. Seleccioná un punto para ver ${weekly?'la semana':'el mes'}; los valores se muestran al seleccionar.`}>
     {ticks.map(tick=><g key={tick}><line x1={left} x2={width-right} y1={y(tick*step)} y2={y(tick*step)} stroke={fixedWeekly&&[20,90].includes(tick*step)?(tick*step===90?"#986b09":"#63345d"):"#ded6c6"} strokeOpacity={fixedWeekly&&[20,90].includes(tick*step)?0.45:1} strokeWidth={fixedWeekly&&[20,90].includes(tick*step)?2:1}/><text x={left-8} y={y(tick*step)+4} textAnchor="end" fontSize="11" fontWeight={fixedWeekly&&[20,90].includes(tick*step)?700:400} fill={fixedWeekly&&[20,90].includes(tick*step)?(tick*step===90?"#986b09":"#63345d"):"#71636c"}>{new Intl.NumberFormat('es-UY',{maximumFractionDigits:0}).format(tick*step)}</text></g>)}
     {rows.map((row,index)=>(fixedWeekly||index===0||index===rows.length-1||(index%stride===0&&rows.length-1-index>=stride))&&<g key={row[dateKey]}>{fixedWeekly&&<line x1={x(index)} x2={x(index)} y1={bottom} y2={bottom+6} stroke="#71636c"/>}<text x={x(index)} y={height-16} textAnchor={index===0?'start':index===rows.length-1?'end':'middle'} fontSize="12" fill="#71636c">{shortLabel(row)}</text></g>)}
     {current&&<line x1={x(Math.min(selected,rows.length-1))} x2={x(Math.min(selected,rows.length-1))} y1={top} y2={bottom} stroke="#b8a99a" strokeDasharray="3 4"/>}
@@ -70,6 +70,5 @@ export default function MonthlyChart({rows,kind,frequency='month',chartType='lin
   </div>
   {!fixedWeekly&&kind!=="kg"&&current&&<div className={kind==="kg"?"chart-month-values chart-kg-values":"chart-month-values"} aria-live="polite">{kind!=="kg"&&<strong>{fullLabel(current)}</strong>}{series.map(item=><span key={item.key}>{item.label}: <b>{formatted(current[item.key],current.pending_weights!=='0')}</b></span>)}</div>}
   {kind==='kg'&&rows.some(row=>row.pending_weights!=='0')&&<p className="dashboard-pending">{stacked?'* Hay pesos pendientes: las barras muestran solo los kg conocidos y pueden ser parciales.':'* Hay pesos pendientes: los kg conocidos son parciales. “Sin peso” deja un hueco en la gráfica.'}</p>}
-  <details className="chart-data"><summary>Ver datos por {weekly?'semana':'mes'}</summary><div className="chart-data-scroll"><table><thead><tr><th scope="col">{weekly?'Semana':'Mes'}</th>{series.map(item=><th scope="col" key={item.key}>{item.label}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row[dateKey]}><th scope="row">{shortLabel(row)}</th>{series.map(item=><td key={item.key}>{formatted(row[item.key],row.pending_weights!=='0')}</td>)}</tr>)}</tbody></table></div></details>
  </section>;
 }

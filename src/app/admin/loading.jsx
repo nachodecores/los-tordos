@@ -1,0 +1,2 @@
+import LoadingSpinner from '@/components/admin/LoadingSpinner';
+export default function Loading(){return <div className="panel-route-loading"><LoadingSpinner/><span aria-hidden="true">Cargando…</span></div>;}

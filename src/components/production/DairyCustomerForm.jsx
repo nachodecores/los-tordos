@@ -1,7 +1,7 @@
 import Link from "next/link";
 import DecimalInput from "@/components/commercial/DecimalInput";
 import AuthForm from "@/components/auth/AuthForm";
-import { FormIds } from "@/components/commercial/CommercePage";
+import { FormIds } from "@/components/commercial/FormIds";
 import { saveDairyCustomer } from "@/app/admin/dairy-customers/actions";
 
 export default function DairyCustomerForm({ customer }) {
