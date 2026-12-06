@@ -1,9 +1,9 @@
 import {createClient} from '@/lib/supabase/server';
-import {incomePeriod,salesMonthLabel} from '@/lib/admin/dashboard.mjs';
+import {rankingPeriod,salesMonthLabel} from '@/lib/admin/dashboard.mjs';
 import {formatDecimal} from '@/lib/commercial/format.mjs';
 import HeaderPriceTicker from './HeaderPriceTicker';
 export default async function HeaderPriceMetrics({period}){
- const comparison=period??incomePeriod({});
+ const comparison=period??rankingPeriod({});
  const supabase=await createClient();
  const {data,error}=await supabase.rpc('commercial_dashboard_weighted_prices',{p_start:comparison.start,p_end:comparison.end});
  if(error)return <span className="header-prices-unavailable">Precios no disponibles</span>;

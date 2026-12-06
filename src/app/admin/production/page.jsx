@@ -1,7 +1,8 @@
+import Image from "next/image";
 import AdminShell from "@/components/admin/AdminShell";
 import { requireActor } from "@/lib/auth/access";
 import { listingParams } from "@/lib/commercial/search.mjs";
-import { PageHeading, LoadError } from "@/components/commercial/CommercePage";
+import { LoadError } from "@/components/commercial/CommercePage";
 import ProductionTable from "@/components/production/ProductionTable";
 import { Pagination } from "@/components/commercial/ListingControls";
 
@@ -13,7 +14,7 @@ export default async function ProductionPage({ searchParams }) {
   if (error) return <LoadError profile={profile} error={error} />;
   return <AdminShell profile={profile}>
 
-    <PageHeading title="Elaboraciones" />
+    <header className="dashboard-dispatch-banner dispatch-page-banner production-page-banner"><Image src="/images/tachofoto.png" alt="" fill sizes="(max-width: 800px) 100vw, calc(100vw - 238px)" className="dashboard-dispatch-photo dashboard-production-photo"/><h1 className="dashboard-dispatch-title">ELABORACIONES</h1></header>
     <ProductionTable key={page} batches={data} />
     <Pagination base="/admin/production" page={page} count={count} q="" />
 

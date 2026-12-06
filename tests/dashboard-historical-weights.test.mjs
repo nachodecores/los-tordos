@@ -7,9 +7,9 @@ test('selector de venta mensual admite cambio de anio, febrero y valores invalid
  assert.equal(shiftMonth('2026-01',-1),'2025-12');assert.equal(shiftMonth('2026-12',1),'2027-01');
  assert.equal(shiftMonth('0001-01',-1),null);
  const now=new Date('2026-12-02T12:00:00Z');
- assert.equal(incomePeriod({},now).month,'2026-12');
+ assert.equal(incomePeriod({},now).month,'2026-11');
  assert.equal(incomePeriod({income_month:'2024-02'},now).end,'2024-02-29');
- assert.equal(incomePeriod({income_month:'invalid'},now).month,'2026-12');
+ assert.equal(incomePeriod({income_month:'invalid'},now).month,'2026-11');
  assert.equal(incomePeriod({income_month:'2026-01',ranking_month:'2025-01'},now).month,'2026-01');
 });
 test('peso historico pondera por hormas pesadas, ignora pesos faltantes y bajas',async()=>{

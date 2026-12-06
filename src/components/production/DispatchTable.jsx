@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import {formatKg} from "@/lib/commercial/format.mjs";
 import { formatDateOnly } from "@/lib/commercial/format.mjs";
 import DecimalInput from "@/components/commercial/DecimalInput";
@@ -160,7 +161,7 @@ export default function DispatchTable({dispatches,customers,canEdit=false,canDel
  }
  const renderDispatch=date=><DispatchGroup key={date} date={date} expanded={expandedDate===date} onToggle={()=>setExpandedDate(previous=>previous===date?null:date)} dispatches={removedDates.includes(date)?[]:dispatches.filter(row=>row.dispatch_date===date)} customers={customers} canEdit={canEdit} canDeliver={canDeliver} canManage={canManage} onDeleted={warning=>{setOperationWarning(warning??'');setDates(previous=>previous.filter(value=>value!==date));setRemovedDates(previous=>[...previous,date]);}}/>;
  return <section aria-label="Planilla de despachos">
-  <div className="dispatch-toolbar dispatch-page-heading"><div className="panel-page-heading"><h1>Despachos</h1></div>{canManage&&<button type="button" onClick={()=>{setCreating(true);setNotice("");}}>Crear lista de pedidos</button>}</div>
+  <header className="dashboard-dispatch-banner dispatch-page-banner"><Image src="/images/despachos.jpeg" alt="" fill sizes="(max-width: 800px) 100vw, calc(100vw - 238px)" className="dashboard-dispatch-photo"/><h1 className="dashboard-dispatch-title">PEDIDOS / DESPACHOS</h1></header><div className="dispatch-toolbar dispatch-page-heading dispatch-create-toolbar">{canManage&&<button type="button" onClick={()=>{setCreating(true);setNotice("");}}>Crear lista de pedidos</button>}</div>
   {creating&&<form className="dispatch-toolbar dispatch-create-form" onSubmit={create}><label>Fecha del despacho<DateInput required value={batchDate} onChange={setBatchDate}/></label><button type="button" onClick={()=>setCreating(false)}>Cancelar</button><button type="submit">Crear tabla</button></form>}
   {notice&&<p role="status">{notice}</p>}
   {operationWarning&&<p role="alert" className="dairy-stock-warning">{operationWarning}</p>}

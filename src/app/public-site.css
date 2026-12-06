@@ -23,13 +23,13 @@
 .public-site button:disabled { cursor: not-allowed; }
 .public-viewport {
   position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto;
-  scroll-snap-type: y mandatory; scrollbar-width: none;
+  scroll-snap-type: none; scrollbar-width: none;
   overscroll-behavior-y: contain;
 }
 .public-viewport::-webkit-scrollbar, .public-gallery::-webkit-scrollbar { display: none; }
 .public-panel {
   position: relative; width: 100%; height: 100%; min-height: 100%;
-  overflow: hidden; scroll-snap-align: start; background: var(--public-ink);
+  overflow: hidden; scroll-snap-align: none; background: var(--public-ink);
 }
 .public-panel:focus { outline: none; }
 .public-photo-frame {
@@ -190,11 +190,11 @@
 .public-skip:focus { transform: translateY(0); }
 
 @media(max-width:1023px) {
-  .public-panel { scroll-snap-stop: always; }
+  .public-panel { scroll-snap-stop: normal; }
 }
 
 @media(min-width:1024px) {
-  .public-panel { height: 100%; min-height: 100%; min-width: 0; scroll-snap-stop: always; }
+  .public-panel { height: 100%; min-height: 100%; min-width: 0; scroll-snap-stop: normal; }
   .public-photo-frame { inset: 0; -webkit-mask-image: none; mask-image: none; }
   .public-hero-frame { inset: 10% 8%; -webkit-mask-image: var(--hero-vignette); mask-image: var(--hero-vignette); }
   .public-hero-photo { object-position: var(--hero-position,50% 56%); transform: scale(var(--hero-zoom,1)); transform-origin: var(--hero-position,50% 56%); }

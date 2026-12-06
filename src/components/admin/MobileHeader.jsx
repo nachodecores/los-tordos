@@ -4,8 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import AdminNav from "./AdminNav";
+import PanelIcon from "./PanelIcon";
 
-function HeaderMenu({ items,metrics }) {
+function HeaderMenu({ items,metrics,isDashboard }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const toggle = useRef(null);
@@ -29,7 +30,7 @@ function HeaderMenu({ items,metrics }) {
   function close() { setOpen(false); toggle.current?.focus(); }
   return <>
     <header className="panel-mobile-header">
-      <Link href="/admin/dashboard" className="panel-mobile-logo" aria-label="Los Tordos, Panel de Control" onClick={() => setOpen(false)}><Image src="/logos/logochicoamarillo.svg" alt="" width={42} height={34} /></Link>
+      <Link href="/admin/dashboard" className="panel-mobile-logo" aria-label={isDashboard?"Los Tordos, Panel de Control":"Volver al Panel de Control"} onClick={() => setOpen(false)}>{isDashboard?<Image src="/logos/logochicoamarillo.svg" alt="" width={28} height={23} />:<><PanelIcon name="home"/><span>Volver</span></>}</Link>
       {metrics&&<div className="header-price-slot">{metrics}</div>}
       <button ref={toggle} type="button" className="panel-menu-toggle" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} aria-controls={menuId} onClick={() => setOpen(value => !value)}>
         <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{open ? <path d="m6 6 12 12M6 18 18 6" /> : <path d="M3 6h18M3 12h18M3 18h18" />}</svg>
@@ -44,5 +45,5 @@ function HeaderMenu({ items,metrics }) {
 }
 export default function MobileHeader({ items,metrics }) {
   const pathname = usePathname();
-  return <HeaderMenu key={pathname} items={items} metrics={metrics} />;
+  return <HeaderMenu key={pathname} items={items} metrics={metrics} isDashboard={pathname==="/admin/dashboard"||pathname==="/admin"} />;
 }

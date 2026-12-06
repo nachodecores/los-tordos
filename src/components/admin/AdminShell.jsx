@@ -26,7 +26,7 @@ export default function AdminShell({ profile, children, indicatorPeriod }) {
     </aside>
     <div className="panel-workspace">
       <div id="panel-content" className="panel-content" tabIndex={-1}>{children}</div>
-      <footer className="panel-footer"><span>Los Tordos</span><span>{footerDate}</span></footer>
     </div>
+      <footer className="panel-footer"><span>Los Tordos</span><span>{footerDate}</span></footer>
   </div>;
 }

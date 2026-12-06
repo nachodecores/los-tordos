@@ -43,3 +43,10 @@ test('solo mes actual usa nombre completo sin anio, con corte horario de Uruguay
  assert.equal(salesMonthLabel('2026-12',new Date('2027-01-01T02:59:59Z')),'Diciembre');
  assert.equal(salesMonthLabel('2026-12',new Date('2027-01-01T03:00:00Z')),'Dic 2026');
 });
+
+test('ventas abre el ultimo mes completo segun la hora de Montevideo',()=>{
+ assert.equal(incomePeriod({},new Date('2026-12-06T12:00:00Z')).month,'2026-11');
+ assert.equal(incomePeriod({},new Date('2027-01-01T02:59:59Z')).month,'2026-11');
+ assert.equal(incomePeriod({},new Date('2027-01-01T03:00:00Z')).month,'2026-12');
+ assert.equal(incomePeriod({month:'2027-01'},new Date('2027-01-02T12:00:00Z')).month,'2027-01');
+});

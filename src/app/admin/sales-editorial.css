@@ -93,3 +93,25 @@
 .income-pie-percent { font:700 10px Arial,sans-serif; pointer-events:none; }
 
 .sales-editorial .sales-totals.sales-ledger > .sales-ledger-income { border-bottom:1px solid #d5cbd2; }
+
+.income-pie-tooltip { bottom:auto; transform:translate(-50%,-50%); max-width:78%; box-shadow:0 3px 12px #24122030; }
+.access-root .sales-editorial .sales-ledger-toggle { position:relative; justify-content:center; }
+.sales-editorial .sales-ledger-reading { justify-content:center; }
+.sales-editorial .sales-ledger .indicator-value { justify-content:center; }
+.sales-editorial .sales-ledger-chevron { position:absolute; right:0; top:calc(50% - 8px); }
+.sales-editorial .sales-ledger-income .sales-ledger-reading { padding-right:0; font-size:clamp(36px,5.5cqw,70px); }
+.sales-editorial .sales-ledger .sales-tax-note { text-align:center; }
+.access-root .sales-editorial .sales-expanded-title { margin:18px 0 8px; text-align:center; color:#56354b; font:600 16px/1.4 Arial,sans-serif; }
+.access-root .sales-editorial .sales-ledger-toggle { padding-block:30px; min-height:120px; }
+.income-pie-customer { font-size:8px; font-weight:600; }
+@media(max-width:450px) { .access-root .sales-editorial .sales-ledger-toggle { padding-block:28px; min-height:112px; } }
+.access-root .customer-ranking.sales-editorial { margin-block:16px 52px; padding-block:24px 38px; }
+.sales-editorial .ranking-heading { margin-bottom:36px; }
+.access-root .sales-editorial .sales-ledger-toggle { min-height:144px; padding-block:40px; }
+@media(max-width:650px) {
+ .access-root .customer-ranking.sales-editorial { margin-block:12px 40px; padding-block:20px 32px; }
+ .sales-editorial .ranking-heading { margin-bottom:30px; }
+ .access-root .sales-editorial .sales-ledger-toggle { min-height:132px; padding-block:36px; }
+}
+.sales-editorial .sales-ledger-reading { font-size:clamp(42px,5.8cqw,74px); }
+.sales-editorial .sales-ledger-income .sales-ledger-reading { font-size:clamp(40px,6.1cqw,78px); }

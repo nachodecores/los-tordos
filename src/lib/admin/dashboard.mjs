@@ -1,12 +1,14 @@
 import {historyCursor} from '../production/dispatch-history.mjs';
 export function incomePeriod(params={},now=new Date()){
- return rankingPeriod({ranking_month:params.month??params.income_month??params.ranking_month},now);
+ const requested=params.month??params.income_month??params.ranking_month;
+ const month=typeof requested==='string'&&historyCursor(`${requested}-01`)?requested:dashboardPeriod({period:'previous'},now).start.slice(0,7);
+ return rankingPeriod({ranking_month:month},now);
 }
 export function salesPeriodStatus(month,now=new Date()){
- return month<incomePeriod({},now).month?'Completo':'Parcial';
+ return month<rankingPeriod({},now).month?'Completo':'Parcial';
 }
 export function salesMonthLabel(month,now=new Date()){
- const current=month===incomePeriod({},now).month;
+ const current=month===rankingPeriod({},now).month;
  const name=new Intl.DateTimeFormat('es-UY',{month:current?'long':'short',timeZone:'UTC'}).format(new Date(`${month}-01T12:00:00Z`)).replace(/\.$/,'');
  return name.charAt(0).toLocaleUpperCase('es-UY')+name.slice(1)+(current?'':` ${month.slice(0,4)}`);
 }
