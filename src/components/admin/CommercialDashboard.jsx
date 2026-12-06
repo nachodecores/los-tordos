@@ -18,10 +18,12 @@ export default async function CommercialDashboard({supabase,params}){
   supabase.rpc('commercial_dashboard_weekly_all_dispatches'),
   loadDairyStockData(supabase),
  ]);
- return <section aria-label="Panel comercial">
+ return <section className="commercial-dashboard" aria-label="Panel comercial">
+  <div className="sales-stock-surface">
   {ranking.error?<ReportError error={ranking.error} label="las ventas"/>:<CustomerRanking key={comparison.month} rows={ranking.data} comparison={comparison} periodStatus={salesPeriodStatus(comparison.month)} monthLabel={salesMonthLabel(comparison.month)} kgChart={monthly.error?<ReportError error={monthly.error} label="la gráfica mensual"/>:<MonthlyChart key={`kg-all:${monthly.data.length}:${monthly.data[0]?.period_start??''}:${monthly.data.at(-1)?.period_end??''}`} rows={monthly.data} kind="kg" chartType="stacked"/>}/>}
-  <StockDemandCarousel stock={stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={nextProductionDate(null)}/>} demand={weekly.error?<ReportError error={weekly.error} label="la demanda semanal"/>:<WeeklyDemand rows={weekly.data}/>}/>
   <DispatchShortcut/>
+  <StockDemandCarousel stock={stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={nextProductionDate(null)}/>} demand={weekly.error?<ReportError error={weekly.error} label="la demanda semanal"/>:<WeeklyDemand rows={weekly.data}/>}/>
+  </div>
   <ProductionShortcut/>
 
  </section>;

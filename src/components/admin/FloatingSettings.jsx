@@ -3,7 +3,7 @@ import {useEffect,useId,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
 import Link from 'next/link';
 import PanelIcon from './PanelIcon';
-function SettingsReveal(){
+function SettingsReveal({canManage}){
  const [visible,setVisible]=useState(false),[open,setOpen]=useState(false);
  const container=useRef(null),trigger=useRef(null),menuId=useId();
  useEffect(()=>{
@@ -33,11 +33,10 @@ function SettingsReveal(){
 
  return <div ref={container} className="admin-settings-float" data-visible={visible} data-open={open} inert={!visible} aria-hidden={!visible}>
   <nav id={menuId} className="admin-settings-satellites" aria-label="Accesos de configuración" inert={!open} aria-hidden={!open}>
-   <Link href="/admin/users" className="admin-settings-satellite" aria-label="Usuarios"><span>Usuarios</span><i><PanelIcon name="users"/></i></Link>
-   <Link href="/admin/dairy-customers" className="admin-settings-satellite" aria-label="Clientes por mayor"><span>Clientes por mayor</span><i><PanelIcon name="store"/></i></Link>
-   <Link href="/admin/account" className="admin-settings-satellite" aria-label="Mi cuenta"><span>Mi cuenta</span><i><PanelIcon name="account"/></i></Link>
+   {canManage&&<><Link href="/admin/users" className="admin-settings-satellite" aria-label="Usuarios"><span>Usuarios</span><i><PanelIcon name="users"/></i></Link>
+   <Link href="/admin/dairy-customers" className="admin-settings-satellite" aria-label="Clientes por mayor"><span>Clientes por mayor</span><i><PanelIcon name="store"/></i></Link></>}
   </nav>
   <button ref={trigger} type="button" className="admin-floating-settings" aria-label="Configuración" title="Configuración" aria-expanded={open} aria-controls={menuId} onClick={()=>setOpen(value=>!value)}><PanelIcon name="settings"/></button>
  </div>;
 }
-export default function FloatingSettings(){const pathname=usePathname();return <SettingsReveal key={pathname}/>;}
+export default function FloatingSettings({canManage=false}){const pathname=usePathname();return <SettingsReveal key={pathname} canManage={canManage}/>;}

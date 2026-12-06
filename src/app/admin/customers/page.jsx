@@ -19,7 +19,7 @@ export default async function CustomersPage({ searchParams }) {
   if(authorsError)return <LoadError profile={profile} error={authorsError}/>;
   const {data:balances,error:balanceError}=await supabase.rpc('customer_sale_balances',{p_customers:data.map(row=>row.id)});
   if(balanceError)return <LoadError profile={profile} error={balanceError}/>;
-  return <AdminShell profile={profile}><PageHeading eyebrow="Venta por vendedores" title="Clientes" description="Base compartida de compradores: nombre, teléfono y dirección de entrega." />
+  return <AdminShell profile={profile}><PageHeading title="Clientes particulares" />
     <SearchForm q={q} placeholder="Buscar nombre o teléfono"/><CustomerTable key={`${q}:${page}`} customers={data} searching={Boolean(q)} authors={authors} currentUser={{id:profile.id,name:profile.name}} initialBalances={balances} canManage={hasPermission(profile.roles,'seller_clients.manage')} canCollect={hasPermission(profile.roles,'collections.manage')}/>
     <Pagination base="/admin/customers" page={page} q={q} count={count} />
   </AdminShell>;
