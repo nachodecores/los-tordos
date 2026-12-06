@@ -1,3 +1,5 @@
+import StockDemandCarousel from "./StockDemandCarousel";
+import WeeklyDemand from "./WeeklyDemand";
 import ProductionShortcut from "./ProductionShortcut";
 import DispatchShortcut from "./DispatchShortcut";
 import {incomePeriod,salesPeriodStatus,salesMonthLabel} from '@/lib/admin/dashboard.mjs';
@@ -17,8 +19,8 @@ export default async function CommercialDashboard({supabase,params}){
   loadDairyStockData(supabase),
  ]);
  return <section aria-label="Panel comercial">
-  {ranking.error?<ReportError error={ranking.error} label="las ventas"/>:<CustomerRanking key={comparison.month} rows={ranking.data} comparison={comparison} periodStatus={salesPeriodStatus(comparison.month)} monthLabel={salesMonthLabel(comparison.month)} weeklyRows={weekly.error?null:weekly.data} weeklyChart={weekly.error?<ReportError error={weekly.error} label="la gráfica semanal"/>:<MonthlyChart key={`weekly-all:${weekly.data.length}:${weekly.data[0]?.period_start??''}:${weekly.data.at(-1)?.period_end??''}`} rows={weekly.data} kind="count" frequency="week"/>} kgChart={monthly.error?<ReportError error={monthly.error} label="la gráfica mensual"/>:<MonthlyChart key={`kg-all:${monthly.data.length}:${monthly.data[0]?.period_start??''}:${monthly.data.at(-1)?.period_end??''}`} rows={monthly.data} kind="kg" chartType="stacked"/>}/>}
-  {stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={nextProductionDate(null)}/>}
+  {ranking.error?<ReportError error={ranking.error} label="las ventas"/>:<CustomerRanking key={comparison.month} rows={ranking.data} comparison={comparison} periodStatus={salesPeriodStatus(comparison.month)} monthLabel={salesMonthLabel(comparison.month)} kgChart={monthly.error?<ReportError error={monthly.error} label="la gráfica mensual"/>:<MonthlyChart key={`kg-all:${monthly.data.length}:${monthly.data[0]?.period_start??''}:${monthly.data.at(-1)?.period_end??''}`} rows={monthly.data} kind="kg" chartType="stacked"/>}/>}
+  <StockDemandCarousel stock={stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={nextProductionDate(null)}/>} demand={weekly.error?<ReportError error={weekly.error} label="la demanda semanal"/>:<WeeklyDemand rows={weekly.data}/>}/>
   <DispatchShortcut/>
   <ProductionShortcut/>
 

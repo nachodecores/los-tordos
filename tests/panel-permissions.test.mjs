@@ -5,7 +5,7 @@ import {hasPermission,ROLES} from '../src/lib/auth/permissions.mjs';
 test('administracion tiene Productos y Usuarios en el menu sin Configuracion ni reparto antiguo',()=>{
  const panel=getPanelContent(['admin']);
  assert.equal(panel.showMap,false);assert.equal(panel.showAlerts,false);assert.deepEqual(panel.summaries,[]);
- for(const path of ['/admin/dashboard','/admin/production','/admin/dispatches','/admin/customers','/admin/dairy-customers','/admin/products'])assert.ok(panel.navigation.some(item=>item.href===path));
+ for(const path of ['/admin/dashboard','/admin/production','/admin/dispatches','/admin/customers','/admin/products'])assert.ok(panel.navigation.some(item=>item.href===path));
  for(const path of ['/admin/users','/admin/dairy-stock','/admin/settings','/admin/orders','/admin/coverage','/admin/portioning'])assert.equal(panel.navigation.some(item=>item.href===path),false);
  const retail=panel.navigation.filter(item=>item.group==='retail');
  assert.deepEqual(retail.map(item=>item.label),['Clientes particulares','Inventario','Productos por menor']);

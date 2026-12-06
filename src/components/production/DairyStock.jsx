@@ -3,10 +3,9 @@ import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import DateInput from '@/components/commercial/DateInput';
 import {formatDateOnly} from '@/lib/commercial/format.mjs';
-import IndicatorValue from '@/components/admin/IndicatorValue';
 import UserAvatar from '@/components/admin/UserAvatar';
 import PanelIcon from '@/components/admin/PanelIcon';
-import CheeseImage from './CheeseImage';
+import CheeseQuantities from './CheeseQuantities';
 import {saveDairyStock,loadDairyStock,classifyDairyStock} from '@/app/admin/dairy-stock/actions';
 
 const origins={production:'Elaboración',dispatch:'Despacho',manual:'Manual',opening:'Conteo inicial'};
@@ -112,12 +111,8 @@ export default function DairyStock({initial,today}){
  const openingRow=data.opening?{id:'opening',effective_date:data.opening.date,source_type:'opening',provolone_delta:String(data.opening.provolone),parmesan_delta:String(data.opening.parmesan),reason:'Stock al inicio del registro',actor_name:null,inclusion:'opening'}:null;
  const movements=openingRow&&!hasMore?[...history,openingRow]:history;
  return <section id="stock" aria-label="Cuenta corriente de stock quesería">
-  <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="stock"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="400" y="100" textAnchor="end" fontSize="120">stock</text></svg></h1></div>{!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
-  <div className="dairy-stock-visuals">{[['provolone','Provolone'],['parmesan','Parmesano']].map(([key,label])=><article className="dairy-stock-product" key={key} aria-label={label}>
-
-   <CheeseImage product={key}/>
-   <div className="dairy-stock-quantity"><h2 className="dairy-stock-product-name">{label}</h2><strong><IndicatorValue value={data[key]===null?null:units(data[key])} fallback="Sin conteo"/></strong>{data.pending_count>0&&<span className="dairy-stock-provisional">Saldo provisional</span>}</div>
-  </article>)}
+  <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="STOCK"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="400" y="100" textAnchor="end" fontSize="94" letterSpacing="-7">STOCK</text></svg></h1></div>{!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
+  <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ACTUAL</div><CheeseQuantities values={{provolone:data.provolone===null?null:units(data.provolone),parmesan:data.parmesan===null?null:units(data.parmesan)}} fallback="Sin conteo" provisional={data.pending_count>0}/>
   {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={()=>setHistoryOpen(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Últimos movimientos de stock</span></button></h2>{historyOpen&&<div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div>}</div>}
   {data.opening&&<>
    <div id={historyId} hidden={!historyOpen}>{historyOpen&&<>

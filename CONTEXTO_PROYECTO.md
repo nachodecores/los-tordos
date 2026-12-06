@@ -533,3 +533,9 @@ El usuario pidio inicialmente rendimiento por Provo y Parme. Al aclarar confirma
 - Se conserva Detalle por cliente y acceso a Clientes por mayor debajo. Calculos y permisos no cambian.
 - Respaldo anterior inmediato: TEMP `lostordos-ventas-antes-renglones-20261206-015353` (CustomerRanking.jsx y sales-editorial.css).
 - IMPORTANTE: tras cambiar tambien el marcado JSX, para restaurar las cards originales ya no basta quitar la clase editorial: recuperar CustomerRanking del respaldo `lostordos-ventas-antes-editorial-20261206-014828` y retirar import de sales-editorial.css; aplicar solo si el usuario lo pide y preservando cambios posteriores.
+
+### 06/12/26 — Stock compacto y demanda semanal
+- Stock actual compacto: menor espacio vertical e imagenes mas pequenas conservando proporcion, con la logica y movimientos intactos.
+- Se agrego WeeklyDemand debajo de Stock y antes de Pedidos/Despachos, misma estetica bordo/amarillo e imagenes. Es el promedio semanal de hormas de las ultimas 3 semanas de la serie hasta el despacho mas reciente (incluye semanas sin despachos y destinos internos, igual al indicador vigente). Si hay menos semanas usa las disponibles y lo indica. No crea movimientos ni reservas.
+- Filas visuales compartidas en CheeseQuantities; valores de stock reales y demanda se mantienen separados. No requiere SQL.
+- Porcentajes de la torta de ingreso: siempre un decimal con coma.

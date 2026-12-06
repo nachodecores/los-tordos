@@ -24,3 +24,5 @@
 .access-root summary { cursor: pointer; min-height: 44px; padding: 12px 0; font-weight: 600; }
 .access-root img { max-width: 240px; width: 100%; height: auto; }
 .access-root code { overflow-wrap: anywhere; }
+
+.access-root .access-login-logo { display:block; width:56px; max-width:56px; height:46px; margin:0 auto 20px; object-fit:contain; }

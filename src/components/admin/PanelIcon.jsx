@@ -1,4 +1,5 @@
 const paths = {
+  info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></>,
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   refresh: <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 17.9 17"/></>,
   chart: <><path d="M3 3v18h18M7 16v-5M12 16V7M17 16V4"/></>,

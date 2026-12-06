@@ -68,3 +68,28 @@
 }
 @media(prefers-reduced-motion:reduce) { .sales-ledger-chevron { transition:none; } }
 .sales-editorial .sales-ledger-income .sales-ledger-reading { padding-right:0; }
+
+.income-pie-layout { display:grid; grid-template-columns:minmax(220px,300px) minmax(0,1fr); align-items:center; gap:24px; margin:12px 0 24px; }
+.income-pie-graphic { position:relative; min-width:0; }
+.income-pie-graphic svg { display:block; width:100%; height:auto; }
+.income-pie-graphic [role=button] { cursor:pointer; transition:opacity .15s; }
+.income-pie-graphic [role=button]:focus { outline:none; }
+.income-pie-graphic [role=button]:focus-visible { stroke:#f3db7e; stroke-width:3px; }
+.income-pie-tooltip { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:max-content; max-width:100%; padding:8px 12px; border-radius:6px; background:#56354b; color:#fff5cf; font:12px/1.4 Arial,sans-serif; text-align:center; pointer-events:none; box-sizing:border-box; overflow-wrap:anywhere; }
+.income-pie-tooltip strong,.income-pie-tooltip span { display:block; }
+.income-pie-legend { list-style:none; padding:0; margin:0; }
+.access-root .income-pie-legend button { display:grid; grid-template-columns:9px minmax(0,1fr) auto 58px; align-items:center; gap:8px; width:100%; min-height:44px; padding:8px 0; border:0; border-bottom:1px solid #ded5db; border-radius:0; background:transparent; color:#56354b; font:12px/1.4 Arial,sans-serif; text-align:left; }
+.access-root .income-pie-legend button:hover,.access-root .income-pie-legend button[aria-pressed=true] { background:#56354b08; }
+.income-pie-swatch { width:9px; height:9px; border-radius:2px; }
+.income-pie-name { min-width:0; overflow-wrap:anywhere; }
+.income-pie-amount,.income-pie-share { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.income-pie-share { color:#806578; }
+@media(max-width:650px) { .income-pie-layout { grid-template-columns:minmax(0,1fr); gap:8px; } .income-pie-graphic { width:min(260px,100%); margin-inline:auto; } .income-pie-legend button { grid-template-columns:8px minmax(0,1fr) auto 54px; gap:6px; font-size:11px; } }
+@media(prefers-reduced-motion:reduce) { .income-pie-graphic [role=button] { transition:none; } }
+
+.income-pie-layout { grid-template-columns:minmax(0,1fr); justify-items:center; }
+.income-pie-graphic { width:min(380px,100%); margin-inline:auto; }
+
+.income-pie-percent { font:700 10px Arial,sans-serif; pointer-events:none; }
+
+.sales-editorial .sales-totals.sales-ledger > .sales-ledger-income { border-bottom:1px solid #d5cbd2; }
