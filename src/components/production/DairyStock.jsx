@@ -1,4 +1,6 @@
 "use client";
+import {useStockDisclosure} from "@/components/admin/StockCarouselContext";
+
 import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import DateInput from '@/components/commercial/DateInput';
@@ -87,7 +89,7 @@ function StockModal({mode,today,onClose,onSaved}){
 export default function DairyStock({initial,today}){
  const [data,setData]=useState(initial),[history,setHistory]=useState(initial.movements),[hasMore,setHasMore]=useState(initial.movements.length===50);
  const [modal,setModal]=useState(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const [historyOpen,setHistoryOpen]=useState(false),historyId=useId();
+ const [historyOpen,setHistoryOpen]=useStockDisclosure('stock'),historyId=useId();
  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),2500);return()=>clearTimeout(timer);},[notice]);
  function apply(next){setData(next);setHistory(next.movements);setHasMore(next.movements.length===50);}
  async function loadEarlier(){

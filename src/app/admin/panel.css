@@ -506,8 +506,8 @@
 .sales-totals .indicator-value { justify-content:center; width:100%; }
 .sales-totals .indicator-number { transform:scale(1.08,1.2); transform-origin:center bottom; margin-inline:.04em; }
 .sales-totals .sales-tax-note { text-align:center; }
-.sales-totals > div:first-child dd { font-size:clamp(46px,6.5vw,86px); }
-.sales-totals > div:first-child .indicator-number { font-family:var(--font-calculator),monospace; font-weight:700; font-variation-settings:normal; letter-spacing:-.045em; transform:scaleY(1.08); margin-inline:0; }
+.sales-totals > .sales-ledger-kg dd { font-size:clamp(46px,6.5vw,86px); }
+.sales-totals > .sales-ledger-kg .indicator-number { font-family:var(--font-calculator),monospace; font-weight:700; font-variation-settings:normal; letter-spacing:-.045em; transform:scaleY(1.08); margin-inline:0; }
 .dairy-stock-visuals { padding:0 28px; margin:0 0 24px; border:1px solid #56354b; border-radius:16px; background:radial-gradient(ellipse at 10% 30%,#56354b55,transparent 70%),#331b30; color:#f3db7e; }
 .dairy-stock-product { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:24px; padding:20px 0; }
 .dairy-stock-product + .dairy-stock-product { border-top:1px solid #f3db7e26; }
@@ -949,3 +949,9 @@
 .commercial-dashboard { --dashboard-section-gap:clamp(120px,14vw,180px); padding-top:clamp(48px,7vw,90px); }
 .dashboard-retail-section { margin-top:clamp(120px,14vw,180px); }
 .panel-content:has(.commercial-dashboard) { padding-bottom:clamp(100px,12vw,160px); }
+.retail-stock-balances .commerce-table { min-width:0; width:100%; }
+.retail-stock-balances .commerce-table th,.retail-stock-balances .commerce-table td { text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
+.retail-stock-balances .commerce-table tbody th { text-align:left; }
+.retail-stock-balances small { display:block; margin-top:3px; font-size:10px; font-weight:400; }
+.dashboard-retail-section .panel-section-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:650px) { .dashboard-retail-section .panel-section-cards { grid-template-columns:minmax(0,1fr); } }

@@ -1,7 +1,7 @@
 import SectionCards from './SectionCards';
 
 export default function DashboardSectionCards({items}){
- const retail=items.filter(item=>item.group==='retail').map(item=>item.href==='/admin/stock'?{...item,label:'Inventarios'}:item);
+ const retail=items.filter(item=>item.group==='retail'&&item.href!=='/admin/products').map(item=>item.href==='/admin/stock'?{...item,label:'Vendedores e Inventarios'}:item);
  const other=items.filter(item=>item.group!=='retail');
  return <>
   {other.length>0&&<SectionCards items={other}/>}

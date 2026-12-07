@@ -7,6 +7,7 @@ import {uuid} from "@/lib/commercial/validation.mjs";
 import {formatDate} from "@/lib/commercial/format.mjs";
 import {PageHeading,LoadError,SavedNotice,EmptyState} from "@/components/commercial/CommercePage";
 import StockTable from "@/components/stock/StockTable";
+import StockBalancesTable from "@/components/stock/StockBalancesTable";
 import {SELLER_STOCK_WRITES_ENABLED} from '@/lib/admin/features.mjs';
 export default async function StockPage({searchParams}){
  const {profile,supabase}=await requireActor({permission:"stock.read"});
@@ -26,14 +27,13 @@ export default async function StockPage({searchParams}){
  const total=Number(movements[0]?.total_count||0);
  const requestKey=randomUUID();
  const base="/admin/stock?"+(courier?"courier="+courier+"&":"");
- return <AdminShell profile={profile}><PageHeading eyebrow="Inventario" title={manage?"Stock":"Mi stock"} description="Paquetes disponibles y movimientos de entrega por vendedor. La carga de nuevas asignaciones sigue en preparación."/>
+ return <AdminShell profile={profile}><PageHeading title="Vendedores e Inventarios"/>
  <SavedNotice saved={query.saved==="1"}/>
  {manage&&SELLER_STOCK_WRITES_ENABLED?<section className="commerce-section"><h2>Vendedores</h2>
  <p className="panel-muted">Editá el stock desde cada fila. Los vendedores sin movimientos aparecen con saldo cero.</p>
  {!couriers.length?<EmptyState>Primero habilitá un usuario con el rol Vendedor desde Usuarios.</EmptyState>:<StockTable key={requestKey} requestKey={requestKey} couriers={couriers} products={products} accounts={accounts}/>}
  </section>:<section className="commerce-section"><h2>Saldos registrados</h2>
- {!accounts.length?<EmptyState>Todavía no hay stock registrado.</EmptyState>:<div className="commerce-table-wrap"><table className="commerce-table"><caption className="commerce-visually-hidden">Saldo por producto y vendedor</caption><thead><tr>{manage&&<th>Vendedor</th>}<th>Producto</th><th>Paquetes</th></tr></thead>
- <tbody>{accounts.map(a=><tr key={a.courier_id+":"+a.product_id}>{manage&&<td>{a.courier_name}{!a.courier_active&&" · Inactivo"}</td>}<td>{a.product_name} · {a.sku}</td><td>{a.balance}</td></tr>)}</tbody></table></div>}</section>}
+ <StockBalancesTable accounts={accounts} couriers={manage?couriers:[]} products={products}/></section>}
  <section className="commerce-section"><h2>Historial</h2>
  {manage&&<form className="commerce-search" method="get"><label>Vendedor<select name="courier" defaultValue={courier||""}><option value="">Todos</option>{couriers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><button type="submit">Filtrar</button></form>}
  {!movements.length?<EmptyState>No hay movimientos para mostrar.</EmptyState>:<div className="commerce-table-wrap"><table className="commerce-table"><caption className="commerce-visually-hidden">Movimientos de stock</caption><thead><tr><th>Fecha</th>{manage&&<th>Vendedor</th>}<th>Producto</th><th>Movimiento</th><th>Paquetes</th><th>Saldo</th><th>Responsable</th><th>Motivo</th></tr></thead>

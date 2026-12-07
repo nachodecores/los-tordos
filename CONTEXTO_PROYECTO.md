@@ -539,3 +539,11 @@ El usuario pidio inicialmente rendimiento por Provo y Parme. Al aclarar confirma
 - Se agrego WeeklyDemand debajo de Stock y antes de Pedidos/Despachos, misma estetica bordo/amarillo e imagenes. Es el promedio semanal de hormas de las ultimas 3 semanas de la serie hasta el despacho mas reciente (incluye semanas sin despachos y destinos internos, igual al indicador vigente). Si hay menos semanas usa las disponibles y lo indica. No crea movimientos ni reservas.
 - Filas visuales compartidas en CheeseQuantities; valores de stock reales y demanda se mantienen separados. No requiere SQL.
 - Porcentajes de la torta de ingreso: siempre un decimal con coma.
+
+## Stock de quesería: despacho completo (07/12/2026)
+- Migración preparada: `supabase/migrations/202612070001_completed_dispatch_stock.sql`. Aplicación remota pendiente a cargo del usuario.
+- Cada fecha de despacho es una unidad: solo descuenta y aparece en movimientos si todas las filas vigentes tienen Entregado marcado.
+- El detalle muestra una única fila con la suma de hormas de Provo y Parme; se conserva el libro histórico por fila y sus reversiones.
+- Desmarcar una entrega o agregar una fila pendiente retira temporalmente el despacho completo del saldo. Correcciones y eliminaciones recalculan sin duplicar descuentos.
+- El corte del conteo inicial se clasifica por despacho completo. No se cargan saldos iniciales ni se eliminan datos.
+- Validado en base local aislada: entregas parciales/completas, reapertura, correcciones, bajas, corte, paginación y permisos.
