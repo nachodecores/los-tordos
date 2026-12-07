@@ -3,10 +3,10 @@ import {useEffect,useId,useRef,useState} from 'react';
 import InviteUserSection from "./InviteUserSection";
 import PanelIcon from './PanelIcon';
 import {ROLES} from '@/lib/auth/permissions.mjs';
-import {updateAccess} from '@/app/admin/users/actions';
+import {updateAccess,deleteUser} from '@/app/admin/users/actions';
 
 function fields(profile){return {name:profile.name,roles:[...profile.roles].sort(),active:profile.active};}
-function UserModal({profile,onClose,onSaved}){
+function UserModal({profile,onClose,onSaved,onDeleted,currentUserId}){
  const dialog=useRef(null),titleId=useId();
  const [values,setValues]=useState(()=>fields(profile)),[pending,setPending]=useState(false),[error,setError]=useState(''),[blocked,setBlocked]=useState(false);
  const dirty=JSON.stringify({...values,roles:[...values.roles].sort()})!==JSON.stringify(fields(profile));
@@ -27,6 +27,14 @@ function UserModal({profile,onClose,onSaved}){
   }catch{setBlocked(true);setError('No pudimos confirmar el guardado. Recargá la página para comprobar el estado antes de intentar nuevamente.');}
   finally{setPending(false);}
  }
+ async function remove(){
+  if(pending||blocked||profile.id===currentUserId)return;
+  if(!window.confirm(`¿Eliminar a ${profile.name}? Se bloqueará su acceso y se conservarán sus registros anteriores.`))return;
+  setPending(true);setError('');
+  try{const result=await deleteUser(profile.id);if(result.error)setError(result.error);else onDeleted(profile.id);}
+  catch{setBlocked(true);setError('No pudimos confirmar la eliminación. Recargá la página para comprobar su estado.');}
+  finally{setPending(false);}
+ }
  return <dialog ref={dialog} className="production-modal users-modal" aria-labelledby={titleId} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{
   if(event.target!==event.currentTarget)return;const rect=event.currentTarget.getBoundingClientRect();
   if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();
@@ -42,17 +50,19 @@ function UserModal({profile,onClose,onSaved}){
     {profile.onboarding_required&&<p className="panel-muted">Pendiente de activación de la cuenta.</p>}
    </fieldset>
    {error&&<p role="alert" className="access-error">{error}</p>}
-   <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending||blocked}><PanelIcon name="save"/>{pending?'Guardando…':'Guardar'}</button></div>
+   <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-delete" disabled={pending||blocked||profile.id===currentUserId} title={profile.id===currentUserId?"No podés eliminar tu propia cuenta":undefined} onClick={remove}><PanelIcon name="delete"/>Eliminar</button><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending||blocked}><PanelIcon name="save"/>{pending?'Guardando…':'Guardar'}</button></div>
   </form>
  </dialog>;
 }
-export default function UsersTable({profiles,invitationForm}){
+export default function UsersTable({profiles,invitationForm,currentUserId}){
  const [inviteOpen,setInviteOpen]=useState(false),inviteId=useId();
+ const [removed,setRemoved]=useState([]);
  const [updates,setUpdates]=useState({}),[editing,setEditing]=useState(null),[notice,setNotice]=useState('');
  // Una revalidación del servidor prevalece sobre la copia local recién guardada.
- const rows=profiles.map(profile=>updates[profile.id]?.original===profile?updates[profile.id].record:profile);
+ const rows=profiles.filter(profile=>!removed.includes(profile.id)).map(profile=>updates[profile.id]?.original===profile?updates[profile.id].record:profile);
  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),2500);return()=>clearTimeout(timer);},[notice]);
  function saved(profile){setUpdates(previous=>({...previous,[profile.id]:{original:profiles.find(row=>row.id===profile.id),record:profile}}));setEditing(null);setNotice('Guardado');}
+ function deleted(id){setRemoved(previous=>[...previous,id]);setEditing(null);setNotice("Usuario eliminado");}
  return <section aria-label="Usuarios">
   {notice&&<p role="status" className="production-notice">{notice}</p>}
   <div className="commerce-table-wrap dispatch-sheet users-sheet" role="region" aria-label="Tabla de usuarios" tabIndex={0}>
@@ -62,6 +72,6 @@ export default function UsersTable({profiles,invitationForm}){
    </table>
   </div>
   <InviteUserSection open={inviteOpen} id={inviteId}>{invitationForm}</InviteUserSection>
-  {editing&&<UserModal key={editing.id} profile={editing} onClose={()=>setEditing(null)} onSaved={saved}/>}
+  {editing&&<UserModal key={editing.id} profile={editing} currentUserId={currentUserId} onDeleted={deleted} onClose={()=>setEditing(null)} onSaved={saved}/>}
  </section>;
 }

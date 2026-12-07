@@ -57,3 +57,14 @@ export async function updateAccess(_previous, form) {
   revalidatePath("/admin");
   return { success: "Acceso actualizado. Los permisos se verifican nuevamente en cada operación." };
 }
+
+export async function deleteUser(id){
+ const {supabase,profile}=await requireActor({permission:'users.manage'});
+ if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return {error:'No pudimos identificar el usuario.'};
+ if(id===profile.id)return {error:'No podés eliminar tu propia cuenta.'};
+ const {error}=await supabase.rpc('delete_staff_user',{p_id:id});
+ if(error)return {error:error.code==='23514'?'No se puede eliminar la propia cuenta ni el último administrador.':['PGRST202','42703'].includes(error.code)?'Falta aplicar la migración de eliminación de usuarios.':'No pudimos eliminar el usuario. Recargá la página y comprobá su estado.'};
+ revalidatePath('/admin/users');
+ revalidatePath('/admin/dashboard');
+ return {success:true};
+}
