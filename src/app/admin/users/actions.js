@@ -33,12 +33,15 @@ export async function inviteUser(_previous, form) {
   } catch (error) { return { error: error.message }; }
   const { data: id, error } = await supabase.rpc("reserve_staff_invitation", { p_email: email, p_name: name, p_roles: roles });
   if (error) return { error: "No pudimos crear la invitación. Revisá si ese correo ya figura en la lista." };
-  try { return await deliver(supabase, { id, email }); }
+  const {data:invitation,error:readError}=await supabase.from('staff_invitations').select('id,email,auth_user_id').eq('id',id).single();
+  revalidatePath('/admin/users');
+  if(readError)return {error:'La invitación quedó registrada, pero no pudimos completar el envío. Recargá la página antes de reintentar.'};
+  try { return await deliver(supabase, invitation); }
   catch { revalidatePath("/admin/users"); return { error: "La invitación quedó guardada, pero el envío no pudo completarse. Podés reintentar desde la lista." }; }
 }
 export async function resendInvitation(_previous, form) {
   const { supabase } = await requireActor({ permission: "users.manage" });
-  const { data: invitation, error } = await supabase.from("staff_invitations").select("id,email,auth_user_id").eq("id", String(form.get("id"))).single();
+  const { data: invitation, error } = await supabase.from("staff_invitations").select("id,email,auth_user_id").eq(form.has("profile_id")?"auth_user_id":"id",String(form.get("profile_id")??form.get("id"))).single();
   if (error || !invitation) return { error: "No encontramos la invitación." };
   try { return await deliver(supabase, invitation); }
   catch { return { error: "No se pudo enviar el correo. Intentá nuevamente más tarde." }; }

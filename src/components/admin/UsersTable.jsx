@@ -3,11 +3,12 @@ import {useEffect,useId,useRef,useState} from 'react';
 import InviteUserSection from "./InviteUserSection";
 import PanelIcon from './PanelIcon';
 import {ROLES} from '@/lib/auth/permissions.mjs';
-import {updateAccess,deleteUser} from '@/app/admin/users/actions';
+import {updateAccess,deleteUser,resendInvitation} from '@/app/admin/users/actions';
 
 function fields(profile){return {name:profile.name,roles:[...profile.roles].sort(),active:profile.active};}
 function UserModal({profile,onClose,onSaved,onDeleted,currentUserId}){
  const dialog=useRef(null),titleId=useId();
+ const [deliveryMessage,setDeliveryMessage]=useState('');
  const [values,setValues]=useState(()=>fields(profile)),[pending,setPending]=useState(false),[error,setError]=useState(''),[blocked,setBlocked]=useState(false);
  const dirty=JSON.stringify({...values,roles:[...values.roles].sort()})!==JSON.stringify(fields(profile));
  useEffect(()=>{
@@ -25,6 +26,13 @@ function UserModal({profile,onClose,onSaved,onDeleted,currentUserId}){
    if(result.error)setError(result.error);
    else onSaved({...profile,...values,name:values.name.trim()});
   }catch{setBlocked(true);setError('No pudimos confirmar el guardado. Recargá la página para comprobar el estado antes de intentar nuevamente.');}
+  finally{setPending(false);}
+ }
+ async function resend(){
+  if(pending||blocked)return;
+  const form=new FormData();form.set('profile_id',profile.id);setPending(true);setError('');setDeliveryMessage('');
+  try{const result=await resendInvitation({},form);if(result.error)setError(result.error);else setDeliveryMessage('Enlace nuevo enviado. Usá el último correo recibido.');}
+  catch{setError('No pudimos confirmar el envío. Intentá nuevamente más tarde.');}
   finally{setPending(false);}
  }
  async function remove(){
@@ -47,8 +55,9 @@ function UserModal({profile,onClose,onSaved,onDeleted,currentUserId}){
     <label>Correo<input type="email" value={profile.email} readOnly aria-readonly="true"/></label>
     <fieldset className="users-modal-roles"><legend>Roles</legend>{Object.entries(ROLES).map(([role,label])=><label key={role}><input type="checkbox" name="roles" value={role} checked={values.roles.includes(role)} onChange={event=>change('roles',event.target.checked?[...values.roles,role]:values.roles.filter(value=>value!==role))}/>{label}</label>)}</fieldset>
     <label className="users-modal-active"><input type="checkbox" name="active" checked={values.active} onChange={event=>change('active',event.target.checked)}/>Acceso habilitado</label>
-    {profile.onboarding_required&&<p className="panel-muted">Pendiente de activación de la cuenta.</p>}
+    {profile.onboarding_required&&<div><p className="panel-muted">Pendiente de activación de la cuenta.</p><button type="button" onClick={resend}>Reenviar enlace</button></div>}
    </fieldset>
+   {deliveryMessage&&<p role="status">{deliveryMessage}</p>}
    {error&&<p role="alert" className="access-error">{error}</p>}
    <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-delete" disabled={pending||blocked||profile.id===currentUserId} title={profile.id===currentUserId?"No podés eliminar tu propia cuenta":undefined} onClick={remove}><PanelIcon name="delete"/>Eliminar</button><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending||blocked}><PanelIcon name="save"/>{pending?'Guardando…':'Guardar'}</button></div>
   </form>
