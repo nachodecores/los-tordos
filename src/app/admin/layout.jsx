@@ -1,6 +1,7 @@
 import "../auth/access.css";
 import "./panel.css";
 import "./sales-editorial.css";
+import "./costs.css";
 import {Roboto_Flex,Archivo_Black,Orbitron} from 'next/font/google';
 const calculatorFont=Orbitron({weight:'700',subsets:['latin'],display:'swap',variable:'--font-calculator'});
 const indicatorFont=Roboto_Flex({weight:'variable',axes:['GRAD'],subsets:['latin'],display:'swap',variable:'--font-indicator'});

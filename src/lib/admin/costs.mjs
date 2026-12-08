@@ -1,0 +1,34 @@
+import {formatDecimal} from '../commercial/format.mjs';
+export function normalizedCostAmount(value){
+ const raw=String(value??'').trim().replace(',','.');
+ if(!/^\d{1,14}(\.\d{1,2})?$/.test(raw))return null;
+ const [whole,fraction='']=raw.split('.');
+ return `${BigInt(whole)}.${fraction.padEnd(2,'0')}`;
+}
+export function costBasis(row){
+ if(row.kind==='purchase')return 'Total de compras del mes. Por defecto es cero; ajustalo si hubo compras.';
+ if(row.kind==='monthly')return `Importe mensual sugerido: $ ${formatDecimal(row.suggested_amount,0)}.`;
+ const units={milk:'litros',batches:'elaboraciones',dispatches:'fechas de despacho'};
+ return `${formatDecimal(row.quantity,row.kind==='milk'?2:0)} ${units[row.kind]} × $ ${formatDecimal(row.rate,0)} = $ ${formatDecimal(row.suggested_amount,0)}.`;
+}
+
+// Resta exacta en centesimos. Conserva el signo y no usa coma flotante.
+export function costMargin(income,cost){
+ if(income===null||income===undefined||cost===null||cost===undefined)return null;
+  const normalize=value=>{
+  const raw=String(value).trim();if(!/^\d+(\.\d{1,2})?$/.test(raw))return null;
+  const [whole,fraction='']=raw.split('.');return `${BigInt(whole)}.${fraction.padEnd(2,'0')}`;
+ };
+ const a=normalize(income),b=normalize(cost);
+ if(a===null||b===null)return null;
+ const cents=value=>{const [whole,fraction]=value.split('.');return BigInt(whole)*100n+BigInt(fraction);};
+ const difference=cents(a)-cents(b),absolute=difference<0n?-difference:difference;
+ return `${difference<0n?'-':''}${absolute/100n}.${String(absolute%100n).padStart(2,'0')}`;
+}
+export function costSlices(rows){
+ const cents=value=>{const [whole,fraction='']=String(value).split('.');return BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));};
+ const known=rows.filter(row=>row.amount!==null&&cents(row.amount)>0n).map(row=>({...row,cents:cents(row.amount)}))
+  .sort((a,b)=>a.cents===b.cents?a.key.localeCompare(b.key):a.cents>b.cents?-1:1);
+ const total=known.reduce((sum,row)=>sum+row.cents,0n);
+ return known.map(row=>({id:row.key,name:row.label,amount:row.amount,fraction:Number(row.cents)/Number(total)}));
+}

@@ -5,7 +5,7 @@ export const ROLES = Object.freeze({
 });
 const grants = {
   logistica: ["dispatches.read", "dispatches.edit", "dispatches.deliver"],
-  admin: ["dispatches.read", "dispatches.edit", "dispatches.deliver", "dairy_customers.manage", "production.manage", "stock.manage", "stock.read", "catalog.manage", "customers.manage", "users.manage", "seller_clients.read", "seller_clients.manage", "collections.manage"],
+  admin: ["costs.manage", "dispatches.read", "dispatches.edit", "dispatches.deliver", "dairy_customers.manage", "production.manage", "stock.manage", "stock.read", "catalog.manage", "customers.manage", "users.manage", "seller_clients.read", "seller_clients.manage", "collections.manage"],
   reparto: ["stock.read", "seller_clients.read", "seller_clients.manage"],
   cobranzas: ["collections.manage", "seller_clients.read"],
 };

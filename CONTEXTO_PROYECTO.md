@@ -547,3 +547,28 @@ El usuario pidio inicialmente rendimiento por Provo y Parme. Al aclarar confirma
 - Desmarcar una entrega o agregar una fila pendiente retira temporalmente el despacho completo del saldo. Correcciones y eliminaciones recalculan sin duplicar descuentos.
 - El corte del conteo inicial se clasifica por despacho completo. No se cargan saldos iniciales ni se eliminan datos.
 - Validado en base local aislada: entregas parciales/completas, reapertura, correcciones, bajas, corte, paginación y permisos.
+
+## Costos mensuales (08/12/2026)
+- Sección solo admin dentro del Panel de Control, debajo de Ventas y compartiendo el selector mensual. Total desplegable, barras por concepto y tabla con edición en modal y validación por fila.
+- Migración preparada: `supabase/migrations/202612080001_monthly_costs.sql`. Pendiente de aplicar en Supabase por el usuario; no se ejecutó contra la base remota.
+- 13 conceptos acordados. Leche = litros × $18; Maestra quesera = registros de elaboración × $2.500; Fletes = fechas distintas de despacho × $8.000, independientemente de filas o entregas. Se excluyen registros eliminados.
+- Defaults mensuales: Ayudante $60.000 (aportes incluidos), insumos/limpieza $10.000, envases $2.000, electricidad $6.000, gas $4.000, mantenimiento $6.000, alquiler $20.000, administración $12.000, otros $10.000. Compras de quesos sin monto inicial: completar, incluso con cero si no hubo.
+- Editar y guardar valida; también se puede validar sin editar. Guarda responsable/fecha y audita. Un cambio de datos de origen invalida una validación automática. Una corrección manual se conserva y puede volver al cálculo sugerido.
+- Las tarifas tienen vigencia mensual para poder agregar cambios futuros sin reescribir meses anteriores. No se agregó todavía un editor de tarifas generales.
+- Validado con pruebas de cálculos/seguridad en PGlite, comprobación móvil aislada (320/390 px), edición y validación, y build completo.
+
+## Margen e histórico unificado (08/12/2026)
+- Renglones del mes: Ventas UYU, Costos UYU y Margen. Margen = ingreso estimado exacto menos costos exactos; admite negativos y se actualiza al editar costos. Se redondea solo al presentar, sin decimales.
+- Se quitó el resumen «Estimado · 0/13» del total de costos; se conservan las validaciones por concepto.
+- La gráfica mensual de kg se movió a Demanda semanal. «Histórico de despachos» permite elegir Hormas/kg y Semana/Mes; conserva todo el rango histórico y los pesos pendientes.
+- Migración pendiente de aplicar por el usuario: `202612080003_weekly_dispatch_weights.sql`, que agrega kg a la RPC semanal existente. No altera datos.
+- Promedio de demanda sigue siendo las últimas tres semanas en hormas; los controles cambian únicamente la gráfica del histórico.
+- Pruebas: margen exacto positivo/negativo y cifras grandes, datos semanales/mensuales y permisos; navegador móvil aislado verificó las cuatro combinaciones, margen actualizado al editar y ausencia de desborde horizontal.
+
+## Revisión de costos en página propia (08/12/2026)
+- El desplegable del indicador Costos conserva solo el gráfico de barras horizontales por concepto y el acceso «Revisar costos del mes».
+- La tabla editable y las validaciones se movieron a `/admin/costs?month=AAAA-MM`, protegida por `costs.manage` (solo admin).
+- El enlace de vuelta en el header conserva el mes elegido y vuelve al renglón de Costos del panel. Guardar revalida tanto el panel como la página de revisión.
+- `CostReview` y `CostEditor` reutilizan la lógica anterior; este cambio no requiere migración.
+
+- Costos: la visualización del desplegable ahora es una torta por concepto, con tooltip de nombre, importe y porcentaje. La revisión sigue en /admin/costs; no requiere SQL.
