@@ -107,6 +107,8 @@ export default function DairyStock({initial,today}){
   try{const result=await classifyDairyStock(row.source_type,row.source_id,after,row.version);if(result.error)setError(result.error);else{apply(result.data);setNotice('Corte actualizado');}}
   catch{setError('No pudimos confirmar el cambio. Actualizá la pantalla.');}finally{setPending(false);}
  }
+ const stockValues=Object.fromEntries(['provolone','parmesan'].map(key=>[key,data[key]===null?null:units(BigInt(data[key])-BigInt(data.brine?.[key]??0))]));
+ const brineNotes=Object.fromEntries(['provolone','parmesan'].map(key=>[key,BigInt(data.brine?.[key]??0)>0n?`(+ ${units(data.brine[key])} en salmuera)`:null]));
  const negative=data.opening&&(BigInt(data.provolone)<0n||BigInt(data.parmesan)<0n);
  // La apertura ya forma parte del saldo. Esta fila solo la representa en el historial,
  // y aparece una única vez, al terminar de cargar los movimientos anteriores.
@@ -114,7 +116,7 @@ export default function DairyStock({initial,today}){
  const movements=openingRow&&!hasMore?[...history,openingRow]:history;
  return <section id="stock" aria-label="Cuenta corriente de stock quesería">
   <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="STOCK"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="400" y="100" textAnchor="end" fontSize="94" letterSpacing="-7">STOCK</text></svg></h1></div>{!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
-  <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ACTUAL</div><CheeseQuantities values={{provolone:data.provolone===null?null:units(data.provolone),parmesan:data.parmesan===null?null:units(data.parmesan)}} fallback="Sin conteo" provisional={data.pending_count>0}/>
+  <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ACTUAL</div><CheeseQuantities values={stockValues} notes={brineNotes} fallback="Sin conteo" provisional={data.pending_count>0}/>
   {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={()=>setHistoryOpen(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Últimos movimientos de stock</span></button></h2>{historyOpen&&<div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div>}</div>}
   {data.opening&&<>
    <div id={historyId} hidden={!historyOpen}>{historyOpen&&<>

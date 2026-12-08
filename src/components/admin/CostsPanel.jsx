@@ -1,17 +1,14 @@
 "use client";
 import {useId,useState} from 'react';
 import Link from 'next/link';
-import {costMargin} from '@/lib/admin/costs.mjs';
 import {formatDecimal} from '@/lib/commercial/format.mjs';
 import IndicatorValue from './IndicatorValue';
 import PanelIcon from './PanelIcon';
 import LinkLoading from './LinkLoading';
 import CostTreemap from "./CostTreemap";
-export default function CostsPanel({initial,error:loadError,income=null,incomePartial=false}){
+export default function CostsPanel({initial,error:loadError}){
  const [open,setOpen]=useState(false),detailId=useId();
  const data=initial;
- const margin=costMargin(income,data?.total);
- const marginText=margin===null?null:`${margin.startsWith('-')?'−':''}${formatDecimal(margin.replace('-',''),0)}`;
  return <section id="costos" className="customer-ranking sales-editorial monthly-costs" aria-label="Costos mensuales">
 
   {loadError?<div className="cost-load-error"><h3>Costos</h3><p role="alert" className="access-error">{loadError}</p></div>:data&&<>
@@ -21,8 +18,5 @@ export default function CostsPanel({initial,error:loadError,income=null,incomePa
     <Link href={`/admin/costs?${new URLSearchParams({month:data.month.slice(0,7)})}`} className="cost-review-link">Revisar costos del mes<PanelIcon name="arrow"/><LinkLoading/></Link>
    </div></div>
   </>}
-  <div className={`cost-margin-row sales-ledger-line${margin?.startsWith('-')?' is-negative':''}`} aria-label="Margen: ventas menos costos" title="Ventas menos costos, calculado con los importes sin redondear">
-   <span className="sales-inline-title">Margen</span><span className="sales-ledger-reading"><IndicatorValue value={marginText} unit="UYU" prefix fallback="Sin datos" partial={incomePartial||Boolean(data?.missing_count)}/></span>
-  </div>
  </section>;
 }

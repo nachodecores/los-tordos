@@ -1,5 +1,6 @@
 // Usa el cliente autenticado del servidor. El motivo del libro queda como antecedente;
 // el comentario visible de una elaboración se lee de su registro, donde admite null.
+import {nextProductionDate} from './defaults.mjs';
 export async function loadDairyStockData(supabase,before=null){
  const result=await supabase.rpc('get_dairy_stock',{p_before:before});
  if(result.error||!result.data)return result;
@@ -10,5 +11,15 @@ export async function loadDairyStockData(supabase,before=null){
   if(error)return {data:null,error};
   for(const row of data)comments.set(row.id,row.comment);
  }
- return {error:null,data:{...result.data,movements:result.data.movements.map(row=>({...row,comment:row.source_type==='production'&&row.leg!=='reversal'?comments.get(row.source_id)??null:row.reason}))}};
+ const today=nextProductionDate(null),brine={provolone:'0',parmesan:'0'};
+ if(result.data.opening&&today>=result.data.opening.date){
+  const {data,error}=await supabase.from('production_batches').select('id,provolone_count,parmesan_count').eq('elaboration_date',today).is('deleted_at',null);
+  if(error)return {data:null,error};
+  for(const row of data){
+   if(today===result.data.opening.date&&!result.data.cutoff.some(item=>item.source_type==='production'&&item.source_id===row.id&&item.after_count===true))continue;
+   brine.provolone=String(BigInt(brine.provolone)+BigInt(row.provolone_count));
+   brine.parmesan=String(BigInt(brine.parmesan)+BigInt(row.parmesan_count));
+  }
+ }
+ return {error:null,data:{...result.data,brine,movements:result.data.movements.map(row=>({...row,comment:row.source_type==='production'&&row.leg!=='reversal'?comments.get(row.source_id)??null:row.reason}))}};
 }

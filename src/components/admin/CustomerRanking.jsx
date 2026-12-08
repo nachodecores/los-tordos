@@ -5,13 +5,15 @@ import {customerTotals,roundedSalesTotals} from '@/lib/admin/customer-ranking.mj
 import IncomeMonthSelector from './IncomeMonthSelector';
 import IndicatorValue from './IndicatorValue';
 import {formatDecimal} from '@/lib/commercial/format.mjs';
-export default function CustomerRanking({rows,comparison,periodStatus,monthLabel,costPanel}){
+import {costMargin} from '@/lib/admin/costs.mjs';
+export default function CustomerRanking({rows,comparison,periodStatus,monthLabel,costPanel,costTotal=null,costPartial=false}){
  const [incomeOpen,setIncomeOpen]=useState(false),incomeId=useId();
  const totals=customerTotals(rows);
  const summary=roundedSalesTotals(totals);
+ const margin=costMargin(totals.amount,costTotal),negative=margin?.startsWith('-');
 
  return <section className="customer-ranking sales-editorial" aria-label="Ventas">
-  <div className="ranking-heading"><div className="sales-period-controls"><IncomeMonthSelector month={comparison.month} label={monthLabel} periodStatus={periodStatus}/></div></div>
+  <div className="ranking-heading"><div className="sales-period-controls"><IncomeMonthSelector month={comparison.month} label={monthLabel} periodStatus={periodStatus}/></div><div className={`sales-month-margin${margin===null?'':negative?' is-negative':Number(margin)>0?' is-positive':''}`} aria-label="Margen del mes" title="Ventas menos costos, calculado sin redondear"><span>Margen</span><strong>{margin===null?'Sin datos':`${negative?'-':Number(margin)>0?'+':''}$ ${formatDecimal(margin.replace('-',''),0)}${totals.pendingValues||costPartial?' *':''}`}</strong></div></div>
   <dl className="sales-totals sales-ledger">
    <div className="sales-ledger-row sales-ledger-income">
     <dt className="commerce-visually-hidden">Ingreso estimado</dt>

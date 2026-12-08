@@ -9,6 +9,7 @@ import {useEffect,useId,useRef,useState} from "react";
 import PanelIcon from "@/components/admin/PanelIcon";
 import {saveDispatchRow,saveDispatchDelivery,deleteDispatch,deleteDispatchRow} from "@/app/admin/dispatches/actions";
 import {DESTINATIONS,dispatchDestinationOptions} from "@/lib/production/dispatch-validation.mjs";
+import {dispatchRows} from '@/lib/production/dispatch-rows.mjs';
 import {dispatchTotals} from "@/lib/production/dispatch-totals.mjs";
 import {PORTIONING_ENABLED} from "@/lib/production/features.mjs";
 const products=[["provolone","Provolone"],["parmesan","Parmesano"],["portion","Fraccionado"]].filter(([key])=>PORTIONING_ENABLED||key!=="portion");
@@ -108,13 +109,7 @@ function DispatchGroup({date,dispatches,customers,onDeleted,expanded,onToggle,ca
  const [totalRows,setTotalRows]=useState(dispatches);
  const [stockWarning,setStockWarning]=useState('');
  const totals=dispatchTotals(totalRows);
- const currentRows=new Map(totalRows.map(row=>[row.request_key??row.id,row]));
- const orderedRows=[...dispatches.filter(record=>!removedRows.includes(record.id)).map(record=>({key:record.request_key??record.id,initial:record})),...drafts.map(key=>({key}))].sort((a,b)=>{
-  const first=(currentRows.get(a.key)??a.initial)?.provolone_kg,second=(currentRows.get(b.key)??b.initial)?.provolone_kg;
-  const firstMissing=first==null||first==='',secondMissing=second==null||second==='';
-  if(firstMissing!==secondMissing)return firstMissing?1:-1;
-  return firstMissing?0:Number(second)-Number(first);
- });
+ const orderedRows=dispatchRows(dispatches,totalRows,drafts,removedRows);
  const onRowDeleted=(id,warning)=>{setStockWarning(warning??'');saved.current.delete(id);setRemovedRows(previous=>[...previous,id]);setTotalRows(previous=>previous.filter(row=>row.id!==id));};
  const onSaved=(row,warning)=>{setStockWarning(warning??'');saved.current.set(row.id,{id:row.id,version:row.version});setTotalRows(previous=>[...previous.filter(value=>value.id!==row.id),row]);};
  async function remove(){

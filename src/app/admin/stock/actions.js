@@ -5,6 +5,16 @@ import {requireActor} from "@/lib/auth/access";
 import {stockData} from "@/lib/stock/validation.mjs";
 import {saveError} from "@/lib/commercial/errors.mjs";
 import {SELLER_STOCK_WRITES_ENABLED} from '@/lib/admin/features.mjs';
+import {uuid} from '@/lib/commercial/validation.mjs';
+export async function stockHistory(sellerId,page=1){
+ const {supabase}=await requireActor({permission:'stock.read'});
+ let id;
+ try{id=uuid(sellerId);}catch{return {error:'Vendedor inválido.'};}
+ if(!id||!Number.isInteger(page)||page<1||page>100000)return {error:'Solicitud inválida.'};
+ const {data,error}=await supabase.rpc('commercial_stock_history',{p_courier_id:id,p_page:page});
+ if(error)return {error:'No pudimos cargar el historial de este vendedor.'};
+ return {rows:data??[]};
+}
 export async function recordStock(_previous,form){
  if(!SELLER_STOCK_WRITES_ENABLED)return {error:'Las asignaciones están en transición al modelo de vendedores. El historial se conserva.'};
  const {supabase}=await requireActor({permission:"stock.manage"});

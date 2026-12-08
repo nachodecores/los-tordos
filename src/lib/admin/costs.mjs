@@ -32,3 +32,15 @@ export function costSlices(rows){
  const total=known.reduce((sum,row)=>sum+row.cents,0n);
  return known.map(row=>({id:row.key,name:row.label,amount:row.amount,fraction:Number(row.cents)/Number(total)}));
 }
+export function groupedCostRows(rows){
+ const groups={assistant:['labor','Mano de obra'],cheesemaker:['labor','Mano de obra'],electricity:['energy','Energía'],gas:['energy','Energía'],supplies:['supplies_group','Insumos varios'],packaging:['supplies_group','Insumos varios'],maintenance:['maintenance_other','Mantenimiento y otros gastos'],other:['maintenance_other','Mantenimiento y otros gastos']};
+ const result=new Map();
+ for(const row of rows){
+  const [key,label]=groups[row.key]??[row.key,row.label];
+  if(!result.has(key))result.set(key,{key,label,cents:0n,known:false,items:[]});
+  const group=result.get(key);
+  group.items.push({key:row.key,label:row.label,amount:row.amount});
+  if(row.amount!==null){const [whole,fraction='']=String(row.amount).split('.');group.cents+=BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));group.known=true;}
+ }
+ return [...result.values()].map(({key,label,cents,known,items})=>({key,label,items,amount:known?`${cents/100n}.${String(cents%100n).padStart(2,'0')}`:null}));
+}
