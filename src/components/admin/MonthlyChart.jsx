@@ -29,15 +29,15 @@ export default function MonthlyChart({rows,kind,frequency='month',chartType='lin
  const fixedWeekly=weekly&&kind==='count';
  const step=fixedWeekly?10:kind==='kg'?200:Math.max(1,axisStep(max/4)),ceiling=fixedWeekly?130:kind==='kg'?Math.ceil(max/step)*step:step*4;
  const ticks=Array.from({length:Math.round(ceiling/step)+1},(_,index)=>index);
- const width=weekly?Math.max(containerWidth,72+Math.max(0,rows.length-1)*72):containerWidth;
- useEffect(()=>{if(weekly&&container.current)container.current.scrollLeft=container.current.scrollWidth;},[weekly,width]);
+ const width=Math.max(containerWidth,90+Math.max(1,rows.length)*64);
+ useEffect(()=>{if(container.current)container.current.scrollLeft=container.current.scrollWidth;},[width]);
  useEffect(()=>{if(stacked&&tooltip&&kgTooltip.current){const lengths=[...kgTooltip.current.querySelectorAll('text')].map(text=>text.getComputedTextLength());setTooltipWidth(Math.min(width-8,Math.ceil(Math.max(0,...lengths))+42));}},[stacked,tooltip,width]);
- const height=fixedWeekly?(containerWidth<=600?280:310):stacked?(containerWidth<=600?220:310):240;
- const left=54,right=18,top=16,bottom=height-44,plotWidth=width-left-right;
+ const plotHeight=fixedWeekly?(containerWidth<=600?280:310):stacked?(containerWidth<=600?220:310):240;
+ const height=plotHeight+34;
+ const left=54,right=18,top=16,bottom=height-78,plotWidth=width-left-right;
  const x=index=>stacked?left+(index+0.5)*plotWidth/rows.length:rows.length===1?left+plotWidth/2:left+index*plotWidth/(rows.length-1);
  const barWidth=Math.min(56,plotWidth/Math.max(1,rows.length)*0.65);
  const y=value=>bottom-value/ceiling*(bottom-top);
- const stride=Math.ceil(rows.length/Math.max(2,Math.floor(plotWidth/68)));
  const current=rows[selected]??rows.at(-1);
  const formatted=(value,pending=false)=>value===null?'Sin peso':`${kind==='kg'?formatKg(value):formatQuantity(value)} ${unit}${pending&&kind==='kg'?' *':''}`;
  const showPoint=(index,key)=>{setSelected(index);if(kind==='count')setTooltip({index,key});};
@@ -47,11 +47,11 @@ export default function MonthlyChart({rows,kind,frequency='month',chartType='lin
  return <section className="monthly-chart" aria-label={title}>
   {!hideHeading&&!stacked&&!fixedWeekly&&<div className="chart-heading"><h2>{title}</h2>
   <ul className="chart-legend">{plottedSeries.map(item=><li key={item.key}><span aria-hidden="true" style={{backgroundColor:item.color}}/>{item.key.startsWith('provolone')?'Provo':item.key.startsWith('parmesan')?'Parme':item.label}</li>)}</ul></div>}
-  <div className={fixedWeekly?"chart-scroll-frame":""}>
-  <div ref={container} className={weekly?'chart-canvas chart-canvas-weekly':'chart-canvas'}>
-   <svg width={weekly?width:"100%"} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${title}. Seleccioná un punto para ver ${weekly?'la semana':'el mes'}; los valores se muestran al seleccionar.`}>
-    {ticks.map(tick=><g key={tick}><line x1={left} x2={width-right} y1={y(tick*step)} y2={y(tick*step)} stroke={fixedWeekly&&[20,90].includes(tick*step)?(tick*step===90?"#986b09":"#63345d"):"#ded6c6"} strokeOpacity={fixedWeekly&&[20,90].includes(tick*step)?0.45:1} strokeWidth={fixedWeekly&&[20,90].includes(tick*step)?2:1}/>{!weekly&&<text x={left-8} y={y(tick*step)+4} textAnchor="end" fontSize="11" fontWeight={fixedWeekly&&[20,90].includes(tick*step)?700:400} fill={fixedWeekly&&[20,90].includes(tick*step)?(tick*step===90?"#986b09":"#63345d"):"#71636c"}>{new Intl.NumberFormat('es-UY',{maximumFractionDigits:0}).format(tick*step)}</text>}</g>)}
-    {rows.map((row,index)=>(fixedWeekly||index===0||index===rows.length-1||(index%stride===0&&rows.length-1-index>=stride))&&<g key={row[dateKey]}>{fixedWeekly&&<line x1={x(index)} x2={x(index)} y1={bottom} y2={bottom+6} stroke="#71636c"/>}<text x={x(index)} y={height-16} textAnchor={index===0?'start':index===rows.length-1?'end':'middle'} fontSize="12" fill="#71636c">{shortLabel(row)}</text></g>)}
+  <div className="chart-scroll-frame">
+  <div ref={container} className="chart-canvas chart-canvas-weekly">
+   <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${title}. Seleccioná un punto para ver ${weekly?'la semana':'el mes'}; los valores se muestran al seleccionar.`}>
+    {ticks.map(tick=><g key={tick}><line x1={left} x2={width-right} y1={y(tick*step)} y2={y(tick*step)} stroke={fixedWeekly&&[20,90].includes(tick*step)?(tick*step===90?"#986b09":"#63345d"):"#ded6c6"} strokeOpacity={fixedWeekly&&[20,90].includes(tick*step)?0.45:1} strokeWidth={fixedWeekly&&[20,90].includes(tick*step)?2:1}/></g>)}
+    {rows.map((row,index)=><g key={row[dateKey]}><line x1={x(index)} x2={x(index)} y1={bottom} y2={bottom+6} stroke="#71636c"/><text x={x(index)} y={bottom+16} transform={`rotate(-45 ${x(index)} ${bottom+16})`} textAnchor="end" dominantBaseline="hanging" fontSize="11" fill="#71636c">{shortLabel(row)}</text></g>)}
     {current&&<line x1={x(Math.min(selected,rows.length-1))} x2={x(Math.min(selected,rows.length-1))} y1={top} y2={bottom} stroke="#b8a99a" strokeDasharray="3 4"/>}
     {stacked?rows.map((row,index)=>{
      let accumulated=0;
@@ -69,7 +69,7 @@ export default function MonthlyChart({rows,kind,frequency='month',chartType='lin
     {stacked&&tooltipRow&&<g ref={kgTooltip} className="chart-kg-tooltip" role="tooltip" pointerEvents="none" transform={`translate(${Math.max(4,Math.min(width-tooltipWidth-4,x(tooltip.index)-tooltipWidth/2))},${Math.max(4,y(plottedSeries.reduce((sum,item)=>sum+Number(tooltipRow[item.key]??0),0))-94)})`}><rect width={tooltipWidth} height="88" rx="6"/><line x1="12" x2={tooltipWidth-12} y1="56" y2="56" stroke="#63345d" strokeOpacity="0.3"/>{series.map((item,index)=><g key={item.key}><rect className="chart-tooltip-swatch" x="12" y={13+index*23+(index===2?6:0)} width="8" height="8" style={{fill:item.color,stroke:"none"}}/><text x={tooltipWidth-12} y={22+index*23+(index===2?6:0)} textAnchor="end">{item.label}: {tooltipRow[item.key]===null?'Sin peso':`${new Intl.NumberFormat('es-UY',{maximumFractionDigits:0}).format(Number(tooltipRow[item.key]))} kg${tooltipRow.pending_weights!=='0'?' *':''}`}</text></g>)}</g>}
    </svg>
   </div>
-  {weekly&&<svg className="chart-fixed-y-axis" width={left} height={height} viewBox={`0 0 ${left} ${height}`} aria-label={`Escala de ${unit}`}><rect width={left} height={height} fill="#fffdf6"/>{ticks.map(tick=><g key={tick}><text x={left-8} y={y(tick*step)+4} textAnchor="end" fontSize="11" fontWeight={fixedWeekly&&[20,90].includes(tick*step)?700:400} fill={fixedWeekly&&tick*step===90?"#986b09":fixedWeekly&&tick*step===20?"#63345d":"#71636c"}>{tick*step}</text><line x1={left-4} x2={left} y1={y(tick*step)} y2={y(tick*step)} stroke="#b8a99a"/></g>)}<line x1={left-.5} x2={left-.5} y1={top} y2={bottom} stroke="#b8a99a"/></svg>}
+  <svg className="chart-fixed-y-axis" width={left} height={height} viewBox={`0 0 ${left} ${height}`} aria-label={`Escala de ${unit}`}><rect width={left} height={bottom+1} fill="#fffdf6"/>{ticks.map(tick=><g key={tick}><text x={left-8} y={y(tick*step)+4} textAnchor="end" fontSize="11" fontWeight={fixedWeekly&&[20,90].includes(tick*step)?700:400} fill={fixedWeekly&&tick*step===90?"#986b09":fixedWeekly&&tick*step===20?"#63345d":"#71636c"}>{tick*step}</text><line x1={left-4} x2={left} y1={y(tick*step)} y2={y(tick*step)} stroke="#b8a99a"/></g>)}<line x1={left-.5} x2={left-.5} y1={top} y2={bottom} stroke="#b8a99a"/></svg>
   </div>
   {!hideHeading&&!fixedWeekly&&kind!=="kg"&&current&&<div className={kind==="kg"?"chart-month-values chart-kg-values":"chart-month-values"} aria-live="polite">{kind!=="kg"&&<strong>{fullLabel(current)}</strong>}{series.map(item=><span key={item.key}>{item.label}: <b>{formatted(current[item.key],current.pending_weights!=='0')}</b></span>)}</div>}
   {kind==='kg'&&rows.some(row=>row.pending_weights!=='0')&&<p className="dashboard-pending">{stacked?'* Hay pesos pendientes: las barras muestran solo los kg conocidos y pueden ser parciales.':'* Hay pesos pendientes: los kg conocidos son parciales. “Sin peso” deja un hueco en la gráfica.'}</p>}

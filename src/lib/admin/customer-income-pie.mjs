@@ -7,5 +7,5 @@ export function customerIncomeSlices(rows){
  const remaining=ranked.slice(4),other=remaining.reduce((sum,row)=>sum+cents(row.amount),0n);
  if(other>0n)groups.push({id:'other-customers',name:'Otros',value:other,rows:remaining});
  const total=groups.reduce((sum,row)=>sum+row.value,0n);
- return groups.map(row=>{const percent=(row.value*10000n+total/2n)/total,weights=customerTotals(row.rows);return {id:row.id,name:row.name,amount:decimal(row.value),kg:weights.kg,pendingWeights:weights.pendingWeights,fraction:Number(row.value)/Number(total),percent:`${percent/100n},${String(percent%100n).padStart(2,'0')} %`};});
+ return groups.map(row=>{const percent=(row.value*10000n+total/2n)/total,weights=customerTotals(row.rows);return {id:row.id,name:row.name,customers:row.rows,amount:decimal(row.value),kg:weights.kg,pendingWeights:weights.pendingWeights,fraction:Number(row.value)/Number(total),percent:`${percent/100n},${String(percent%100n).padStart(2,'0')} %`};});
 }

@@ -27,8 +27,10 @@ export default async function CommercialDashboard({supabase,params}){
   <div className="sales-costs-block">
   {ranking.error?<><ReportError error={ranking.error} label="las ventas"/>{costPanel}</>:<CustomerRanking key={comparison.month} rows={ranking.data} costPanel={costPanel} costTotal={costs.error?null:costs.data?.total??null} costPartial={Boolean(costs.data?.missing_count)} comparison={comparison} periodStatus={salesPeriodStatus(comparison.month)} monthLabel={salesMonthLabel(comparison.month)}/>}
   </div>
-  <DispatchShortcut/>
+  <div className="stock-dispatch-surface">
   <StockDemandCarousel stock={stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={today}/>} demand={pendingWeek.error?<ReportError error={weekly.error} label="la demanda semanal"/>:<WeeklyDemand pendingWeek={pendingWeek.data} weeklyError={Boolean(weekly.error)} rows={weekly.data??[]} monthlyRows={monthly.data??[]} monthlyError={Boolean(monthly.error)}/>}/>
+  <DispatchShortcut/>
+  </div>
   </div>
   <ProductionShortcut/>
 

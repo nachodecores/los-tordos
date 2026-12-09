@@ -7,6 +7,7 @@ test('ordena por facturacion y agrupa despues del cuarto sin perder centesimos',
  const slices=customerIncomeSlices(rows);
  assert.deepEqual(slices.slice(0,4).map(s=>s.id),['10','9','8','7']);
  assert.equal(slices.length,5);assert.equal(slices[4].name,'Otros');assert.equal(slices[4].amount,'21.06');
+ assert.deepEqual(slices[4].customers.map(customer=>customer.customer_id),['6','5','4','3','2','1']);
  assert.ok(Math.abs(slices.reduce((sum,s)=>sum+s.fraction,0)-1)<1e-12);
  assert.equal(rows[0].customer_id,'1');
 });

@@ -120,4 +120,38 @@
 .cost-treemap-detail li > strong { flex-shrink:0; font-variant-numeric:tabular-nums; }
 
 .cost-treemap-tooltip { position:absolute; z-index:3; width:300px; max-width:100%; box-sizing:border-box; margin:0; transform:translate(-50%,-50%); border-radius:6px; box-shadow:0 4px 18px #24122030; pointer-events:none; font-size:12px; }
-.cost-treemap-tooltip ul { gap:6px; }
+.cost-treemap-tooltip ul { gap:6px; }/* Mayor aire vertical para el bloque de resultado (ventas, costos y margen). */
+.access-root .sales-costs-block > .customer-ranking.sales-editorial { margin-block:48px 76px; padding-block:40px 48px; }
+@media(max-width:650px) {
+ .access-root .sales-costs-block > .customer-ranking.sales-editorial { margin-block:36px 60px; padding-block:32px 40px; }
+}
+/* Ingresos: treemap contenido en el ancho disponible, también en teléfonos. */
+.income-treemap .cost-treemap-scroll { overflow-x:hidden; }
+.income-treemap .cost-treemap-canvas { width:100%; height:320px; }
+@media(max-width:650px) {
+ .access-root .income-treemap .cost-treemap-tile { padding:6px; gap:4px; font-size:11px; }
+ .income-treemap .cost-treemap-tile strong { font-size:13px; }
+}
+.income-treemap .cost-treemap-tooltip { pointer-events:auto; }
+.income-treemap-customers { max-height:180px; overflow-y:auto; overscroll-behavior:contain; }
+.income-treemap-customers li > span { min-width:0; overflow-wrap:anywhere; }
+.income-treemap-customers small { display:block; margin-top:3px; color:#806578; font-size:11px; }
+/* Costos: barras y renglones más compactos. */
+.cost-horizontal-chart { margin-block:18px; }
+.cost-horizontal-chart ol { gap:9px; }
+.cost-horizontal-caption { margin-bottom:3px; font-size:11px; }
+.cost-x-track { height:12px; }
+.cost-horizontal-values { gap:3px 9px; }
+.cost-horizontal-values small { font-size:10px; }
+@media(max-width:450px) {
+ .cost-horizontal-values { flex-direction:row; align-items:baseline; gap:6px; }
+ .cost-horizontal-caption { gap:6px; }
+}
+.cost-horizontal-caption { justify-content:flex-start; flex-wrap:wrap; column-gap:8px; }
+.cost-horizontal-caption > strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.cost-bar-with-share { display:grid; grid-template-columns:minmax(0,1fr) 52px; align-items:center; gap:8px; }
+.cost-bar-with-share > small { color:#806578; text-align:right; font:10px/1.2 Arial,sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.cost-horizontal-chart .cost-x-axis,.cost-horizontal-chart .cost-axis-unit { margin-right:60px; }
+.cost-bar-with-share { position:relative; display:block; margin-right:60px; }
+.cost-bar-with-share > small { position:absolute; top:50%; margin-left:8px; transform:translateY(-50%); text-align:left; }
+.cost-horizontal-chart .cost-x-track { background-image:none; border:0; }

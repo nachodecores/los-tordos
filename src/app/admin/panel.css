@@ -959,3 +959,8 @@
 .stock-history-modal .commerce-table-wrap { max-height:55dvh; overflow:auto; }
 .retail-stock-balances td > button { min-height:40px; padding:6px 10px; }
 .dairy-stock-brine { display:block; margin-top:6px; color:#f3db7e; font:400 clamp(12px,2vw,16px)/1.3 Arial,sans-serif; }
+/* Separación de Stock y accesos a las planillas. */
+.commercial-dashboard > .sales-stock-surface { margin-bottom:clamp(80px,10vw,140px); }
+.access-root .commercial-dashboard > .dashboard-dispatch-banner:not(.dashboard-production-banner) { margin-bottom:0; }
+.access-root .commercial-dashboard > .dashboard-dispatch-banner + .dashboard-production-banner { margin-top:20px; }
+.dashboard-retail-section { margin-block:clamp(160px,18vw,240px); }

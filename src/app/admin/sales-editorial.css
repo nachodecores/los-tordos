@@ -128,3 +128,11 @@
 .sales-editorial .sales-ledger-kg .indicator-number { font-family:var(--font-calculator),monospace; font-weight:700; font-variation-settings:normal; letter-spacing:-.045em; }
 .sales-editorial .sales-totals.sales-ledger > .sales-ledger-income { border-bottom:0; }
 .sales-editorial .sales-totals.sales-ledger > .sales-ledger-row:last-child { border-bottom:1px solid #d5cbd2; }
+/* Fondo amarillo continuo desde Stock hasta despu�s de Pedidos/Despachos. */
+.sales-stock-surface > .stock-dispatch-surface { grid-area:3/1; min-width:0; position:relative; isolation:isolate; padding-bottom:60px; }
+.sales-stock-surface::after { content:none; }
+.stock-dispatch-surface::before { content:""; position:absolute; z-index:-1; inset:-180px calc(-1 * var(--panel-gutter)) -160px; pointer-events:none; background:linear-gradient(to bottom,transparent 0%,#f3db7e 30%,#f3db7e 65%,transparent 100%); }
+@supports(width:1cqw) { .stock-dispatch-surface::before { left:calc((100% - 100cqw)/2); right:calc((100% - 100cqw)/2); } }
+.access-root .stock-dispatch-surface > .dashboard-dispatch-banner { margin-top:clamp(80px,10vw,140px); margin-bottom:0; }
+.commercial-dashboard > .sales-stock-surface { margin-bottom:0; }
+.access-root .commercial-dashboard > .sales-stock-surface + .dashboard-production-banner { margin-top:20px; }
