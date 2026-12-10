@@ -75,9 +75,9 @@ export default function UsersTable({profiles,invitationForm,currentUserId}){
  return <section aria-label="Usuarios">
   {notice&&<p role="status" className="production-notice">{notice}</p>}
   <div className="commerce-table-wrap dispatch-sheet users-sheet" role="region" aria-label="Tabla de usuarios" tabIndex={0}>
-   <table className="commerce-table"><caption className="commerce-visually-hidden">Usuarios y roles</caption><colgroup><col/><col/><col/><col className="users-action-column"/></colgroup>
-    <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Roles</th><th scope="col" className="users-invite-cell"><button type="button" className="dispatch-add-row" aria-label="Invitar usuario" title="Invitar usuario" aria-expanded={inviteOpen} aria-controls={inviteId} onClick={()=>setInviteOpen(previous=>!previous)}>+</button></th></tr></thead>
-    <tbody>{rows.map(profile=><tr key={profile.id}><th scope="row">{profile.name}</th><td>{profile.email}</td><td>{profile.roles.map(role=>ROLES[role]??role).join(', ')}</td><td className="users-edit-cell"><button type="button" className="production-edit-button" aria-label={`Editar usuario ${profile.name}`} title="Editar" onClick={()=>{setNotice('');setEditing(profile);}}><PanelIcon name="edit"/></button></td></tr>)}</tbody>
+   <table className="commerce-table"><caption className="commerce-visually-hidden">Usuarios y roles</caption><colgroup><col/><col/><col className="users-action-column"/></colgroup>
+    <thead><tr><th scope="col">Nombre</th><th scope="col">Roles</th><th scope="col" className="users-invite-cell"><button type="button" className="dispatch-add-row" aria-label="Invitar usuario" title="Invitar usuario" aria-expanded={inviteOpen} aria-controls={inviteId} onClick={()=>setInviteOpen(previous=>!previous)}>+</button></th></tr></thead>
+    <tbody>{rows.map(profile=><tr key={profile.id}><th scope="row">{profile.name}</th><td>{profile.roles.map(role=>ROLES[role]??role).join(', ')}</td><td className="users-edit-cell"><button type="button" className="production-edit-button" aria-label={`Editar usuario ${profile.name}`} title="Editar" onClick={()=>{setNotice('');setEditing(profile);}}><PanelIcon name="edit"/></button></td></tr>)}</tbody>
    </table>
   </div>
   <InviteUserSection open={inviteOpen} id={inviteId}>{invitationForm}</InviteUserSection>

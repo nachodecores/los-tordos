@@ -10,7 +10,7 @@ export function getPanelContent(roles) {
   const stockManage = hasPermission(roles, "stock.manage");
 
   const navigation = [
-    ...(hasPermission(roles, "production.manage") ? [{ href: "/admin/production", label: "Elaboraciones", icon: "orders" }] : []),
+    ...(hasPermission(roles, "production.edit") ? [{ href: "/admin/production", label: "Elaboraciones", icon: "orders" }] : []),
     ...(PORTIONING_ENABLED && hasPermission(roles, "production.manage") ? [{ href: "/admin/portioning", label: "Fraccionamiento", icon: "stock" }] : []),
     ...(hasPermission(roles, "dispatches.read") ? [{ href: "/admin/dispatches", label: "Despachos", icon: "delivery" }] : []),
     ...(customers ? [{ href: "/admin/customers", label: "Clientes particulares", icon: "users", group: "retail" }] : []),

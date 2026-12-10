@@ -1,11 +1,13 @@
 // "reparto" conserva los ids y roles existentes; su funcion vigente es Vendedor.
 export const ROLES = Object.freeze({
+  produccion: "Producción",
   admin: "Administración", reparto: "Vendedor",
   cobranzas: "Cobranzas", logistica: "Logística",
 });
 const grants = {
+  produccion: ["production.edit", "dispatches.read", "dispatches.edit", "dispatches.create"],
   logistica: ["dispatches.read", "dispatches.edit", "dispatches.deliver"],
-  admin: ["costs.manage", "dispatches.read", "dispatches.edit", "dispatches.deliver", "dairy_customers.manage", "production.manage", "stock.manage", "stock.read", "catalog.manage", "customers.manage", "users.manage", "seller_clients.read", "seller_clients.manage", "collections.manage"],
+  admin: ["production.edit", "dispatches.create", "costs.manage", "dispatches.read", "dispatches.edit", "dispatches.deliver", "dairy_customers.manage", "production.manage", "stock.manage", "stock.read", "catalog.manage", "customers.manage", "users.manage", "seller_clients.read", "seller_clients.manage", "collections.manage"],
   reparto: ["stock.read", "seller_clients.read", "seller_clients.manage"],
   cobranzas: ["collections.manage", "seller_clients.read"],
 };

@@ -119,7 +119,7 @@ export default function DairyStock({initial,today}){
   <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ACTUAL</div><CheeseQuantities values={stockValues} notes={brineNotes} fallback="Sin conteo" provisional={data.pending_count>0}/>
   {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={()=>setHistoryOpen(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Últimos movimientos de stock</span></button></h2>{historyOpen&&<div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div>}</div>}
   {data.opening&&<>
-   <div id={historyId} hidden={!historyOpen}>{historyOpen&&<>
+   <div id={historyId} aria-hidden={!historyOpen} inert={!historyOpen} className={`stock-animated-details${historyOpen?" is-open":""}`}><div className="stock-animated-details-inner">
    <div className="commerce-table-wrap dairy-stock-history"><table className="commerce-table"><colgroup><col className="stock-date-column"/><col className="stock-origin-column"/><col className="stock-count-column"/><col className="stock-count-column"/><col className="stock-actor-column"/></colgroup><thead><tr><th scope="col">Fecha</th><th scope="col">Origen / motivo</th><th scope="col">Provo</th><th scope="col">Parme</th><th scope="col" className="stock-actor-cell"><span className="commerce-visually-hidden">Responsable</span><PanelIcon name="account"/></th></tr></thead><tbody><tr className="stock-current-total"><th scope="row" colSpan={2}>Stock teórico actual</th><td>{units(data.provolone)}</td><td>{units(data.parmesan)}</td><td>—</td></tr>{movements.map(row=>{
     const cutoff=row.effective_date===data.opening.date&&row.leg!=='reversal'?data.cutoff.find(item=>item.source_type===row.source_type&&item.source_id===row.source_id):null;
     const label=origins[row.source_type]+(row.destination?` · ${row.destination}`:'');
@@ -127,7 +127,7 @@ export default function DairyStock({initial,today}){
     return <tr key={row.id} className={row.inclusion==='opening'?'dairy-stock-opening':row.inclusion==='included'?'':'dairy-stock-excluded'}><td>{formatDateOnly(row.effective_date)}</td><td><div className="stock-movement-label"><strong>{label}</strong>{comment!=null&&String(comment).trim()!==''&&<MovementInfo text={comment} label={`${label} del ${formatDateOnly(row.effective_date)}`} cutoff={cutoff} pending={pending} onClassify={classify}/>}</div></td><td>{units(row.provolone_delta,true)}</td><td>{units(row.parmesan_delta,true)}</td><td className="stock-actor-cell"><UserAvatar name={row.actor_name}/></td></tr>;
    })}</tbody></table></div>
    {hasMore&&<button type="button" disabled={pending} onClick={loadEarlier}>Ver movimientos anteriores</button>}
-   </>}</div>
+   </div></div>
   </>}
   </div>
   {!data.opening&&<p className="dairy-stock-warning">Falta el conteo inicial. Las elaboraciones y los despachos se registran, pero todavía no hay un saldo de cámara calculado.</p>}

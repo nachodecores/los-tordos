@@ -11,7 +11,7 @@ export default function AdminShell({ profile, children, indicatorPeriod,backHref
   return <div className="panel-shell">
     {hasPermission(profile.roles,"users.manage")&&<FloatingSettings canManage/>}
     <a href="#panel-content" className="panel-skip">Ir al contenido</a>
-    <MobileHeader backHref={backHref} metrics={hasPermission(profile.roles,"production.manage")&&hasPermission(profile.roles,"dairy_customers.manage")?<Suspense fallback={<LoadingSpinner label="Cargando precios"/>}><HeaderPriceMetrics period={indicatorPeriod}/></Suspense>:null} />
+    <MobileHeader userName={profile.name} backHref={backHref} metrics={hasPermission(profile.roles,"production.manage")&&hasPermission(profile.roles,"dairy_customers.manage")?<Suspense fallback={<LoadingSpinner label="Cargando precios"/>}><HeaderPriceMetrics period={indicatorPeriod}/></Suspense>:null} />
     <div className="panel-workspace">
       <div id="panel-content" className="panel-content" tabIndex={-1}>{children}</div>
     </div>

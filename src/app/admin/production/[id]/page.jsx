@@ -7,7 +7,7 @@ import ProductionForm from "@/components/production/ProductionForm";
 import { PageHeading, LoadError } from "@/components/commercial/CommercePage";
 
 export default async function ProductionDetailPage({ params }) {
-  const { profile, supabase } = await requireActor({ permission: "production.manage" });
+  const { profile, supabase } = await requireActor({ permission: "production.edit" });
   const { id } = await params;
   try { uuid(id, true); } catch { notFound(); }
   const { data: batch, error } = await supabase.from("production_batches").select("*").eq("id", id).maybeSingle();

@@ -10,7 +10,7 @@ export default function HeaderPriceTicker({items,month,partial}){
   return()=>clearTimeout(timer);
  },[leaving,reduced,items.length]);
  const current=items[index%items.length];
- return <button type="button" className="header-price-ticker" onClick={()=>{if(items.length>1)setLeaving(true);}} onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)} aria-label={`${current.label}: ${current.value}. ${month}${partial?'. Datos incompletos':''}. Ver siguiente indicador`}>
-  <span className={`header-price-slide${leaving?" is-leaving":""}`} key={index}><strong>{current.value}</strong><span className="header-price-period">Promedio <b>{current.label.replace(/^Promedio /,'')}</b></span></span>
- </button>;
+ return <div className="header-metrics-with-month"><span className="header-metrics-month">{month}</span><button type="button" className="header-price-ticker" onClick={()=>{if(items.length>1)setLeaving(true);}} onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)} aria-label={`${current.label}: ${current.value}. ${month}${partial?'. Datos incompletos':''}. Ver siguiente indicador`}>
+  <span className={`header-price-slide${leaving?" is-leaving":""}`} key={index}><strong>{current.value}</strong><span className="header-price-period">{current.label}{partial?" *":""}</span></span>
+ </button></div>;
 }

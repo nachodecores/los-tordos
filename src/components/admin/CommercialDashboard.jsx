@@ -19,7 +19,7 @@ export default async function CommercialDashboard({supabase,params}){
   supabase.rpc('commercial_dashboard_weekly_all_dispatches'),
   loadDairyStockData(supabase),
   supabase.rpc('get_monthly_costs',{p_month:comparison.start}),
-  loadPendingWeek(supabase,today),
+  loadPendingWeek(supabase),
  ]);
  const costPanel=<CostsPanel key={`costs:${comparison.month}`} initial={costs.data} error={costs.error?(isSetupError(costs.error)?'Falta aplicar la migración de Costos en Supabase.':'No pudimos cargar los costos del mes. Intentá nuevamente.'):null}/>;
  return <section className="commercial-dashboard" aria-label="Panel comercial">
@@ -28,7 +28,7 @@ export default async function CommercialDashboard({supabase,params}){
   {ranking.error?<><ReportError error={ranking.error} label="las ventas"/>{costPanel}</>:<CustomerRanking key={comparison.month} rows={ranking.data} costPanel={costPanel} costTotal={costs.error?null:costs.data?.total??null} costPartial={Boolean(costs.data?.missing_count)} comparison={comparison} periodStatus={salesPeriodStatus(comparison.month)} monthLabel={salesMonthLabel(comparison.month)}/>}
   </div>
   <div className="stock-dispatch-surface">
-  <StockDemandCarousel stock={stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={today}/>} demand={pendingWeek.error?<ReportError error={weekly.error} label="la demanda semanal"/>:<WeeklyDemand pendingWeek={pendingWeek.data} weeklyError={Boolean(weekly.error)} rows={weekly.data??[]} monthlyRows={monthly.data??[]} monthlyError={Boolean(monthly.error)}/>}/>
+  <StockDemandCarousel stock={stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={today}/>} demand={pendingWeek.error?<ReportError error={pendingWeek.error} label="los pedidos del último despacho"/>:<WeeklyDemand pendingWeek={pendingWeek.data} weeklyError={Boolean(weekly.error)} rows={weekly.data??[]} monthlyRows={monthly.data??[]} monthlyError={Boolean(monthly.error)}/>}/>
   <DispatchShortcut/>
   </div>
   </div>

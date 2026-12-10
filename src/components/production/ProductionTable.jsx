@@ -13,7 +13,7 @@ function CommentPreview({text}){
 function fields(record) {
   return { elaboration_date: record?.elaboration_date ?? "", milk_liters: String(record?.milk_liters ?? ""), provolone_count: String(record?.provolone_count ?? 0), parmesan_count: String(record?.parmesan_count ?? 0), comment:record?.comment??'' };
 }
-function ProductionModal({ record,defaults, onClose, onSaved, onDeleted }) {
+function ProductionModal({ record,defaults,canDelete, onClose, onSaved, onDeleted }) {
   const dialog = useRef(null);
   const titleId = useId();
   const [values, setValues] = useState(() => fields(record??defaults));
@@ -63,7 +63,7 @@ function ProductionModal({ record,defaults, onClose, onSaved, onDeleted }) {
     } finally { setPending(false); }
   }
   async function remove() {
-    if (!record || pending || blocked) return;
+    if (!canDelete || !record || pending || blocked) return;
     if (!window.confirm(`¿Eliminar la elaboración del ${formatDateOnly(record.elaboration_date)}?`)) return;
     setPending(true); setError("");
     try {
@@ -87,11 +87,11 @@ function ProductionModal({ record,defaults, onClose, onSaved, onDeleted }) {
         <label>Comentario<textarea className="production-comment-input" name="comment" rows={3} maxLength={1000} value={values.comment} onChange={event=>change('comment',event.target.value)}/></label>
       </fieldset>
       {error && <p role="alert" className="access-error">{error}</p>}
-      <div className="production-modal-actions modal-edit-actions">{record && <button type="button" className="production-modal-delete" disabled={pending || blocked} onClick={remove}><PanelIcon name="delete" />Eliminar</button>}<button type="button" className="production-modal-cancel" disabled={pending} onClick={requestClose}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending || blocked}><PanelIcon name="save" />{pending ? "Procesando…" : "Guardar"}</button></div>
+      <div className="production-modal-actions modal-edit-actions">{record && canDelete && <button type="button" className="production-modal-delete" disabled={pending || blocked} onClick={remove}><PanelIcon name="delete" />Eliminar</button>}<button type="button" className="production-modal-cancel" disabled={pending} onClick={requestClose}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending || blocked}><PanelIcon name="save" />{pending ? "Procesando…" : "Guardar"}</button></div>
     </form>
   </dialog>;
 }
-export default function ProductionTable({ batches }) {
+export default function ProductionTable({ batches,canDelete=false }) {
   const [rows, setRows] = useState(batches);
   const [modal, setModal] = useState(null);
   const [notice, setNotice] = useState("");
@@ -127,6 +127,6 @@ export default function ProductionTable({ batches }) {
       </table>
     </div>
     {!rows.length && <p className="commerce-empty">Todavía no hay elaboraciones registradas.</p>}
-    {modal && <ProductionModal key={modal.record?.id ?? "new"} record={modal.record} defaults={modal.defaults} onClose={() => setModal(null)} onSaved={saved} onDeleted={deleted} />}
+    {modal && <ProductionModal key={modal.record?.id ?? "new"} record={modal.record} defaults={modal.defaults} canDelete={canDelete} onClose={() => setModal(null)} onSaved={saved} onDeleted={deleted} />}
   </section>;
 }

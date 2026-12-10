@@ -8,7 +8,7 @@ import { historyCursor } from "@/lib/production/dispatch-history.mjs";
 import { saveError } from "@/lib/commercial/errors.mjs";
 import {dairyStockWarning} from '@/lib/production/stock-warning';
 export async function saveDispatch(_previous,form){
- const {supabase}=await requireActor({permission:"production.manage"});let args;
+ const {supabase}=await requireActor({permission:"dispatches.create"});let args;
  try{args={p_id:uuid(form.get("id")),p_version:positiveInteger(form.get("version")),p_key:uuid(form.get("request_key"),true),p_data:dispatchData(form)};}catch(error){return {error:error.message};}
  const {data:id,error}=await supabase.rpc("save_dairy_dispatch_with_delivery",{...args,p_delivered:form.has("delivered_present")?form.get("delivered")==="on":null});
  if(error)return {error:saveError(error)};
@@ -16,14 +16,14 @@ export async function saveDispatch(_previous,form){
  revalidatePath("/admin/dispatches");revalidatePath(`/admin/dispatches/${id}`);redirect("/admin/dispatches?saved=1");
 }
 export async function saveDispatchRow(form){
- const {supabase}=await requireActor({permission:"dispatches.edit"});let args;
+ const {supabase,profile}=await requireActor({permission:"dispatches.edit"});let args;
  try{args={p_id:uuid(form.get("id")),p_version:positiveInteger(form.get("version")),p_key:uuid(form.get("request_key"),true),p_data:dispatchData(form)};}catch(error){return {error:error.message};}
  const {data:id,error}=await supabase.rpc("save_dairy_dispatch_with_delivery",{...args,p_delivered:form.has("delivered_present")?form.get("delivered")==="on":null});
  if(error)return {error:saveError(error)};
  revalidatePath("/admin/dashboard");
  const {data:record,error:readError}=await supabase.from("dairy_dispatches").select("*").eq("id",id).single();
  if(readError)return {error:"El despacho se guardó, pero no pudimos actualizar la fila. Recargá antes de editarlo nuevamente.",reloadRequired:true};
- return {record,stockWarning:await dairyStockWarning(supabase)};
+ return {record,stockWarning:profile.roles.includes("admin")?await dairyStockWarning(supabase):null};
 }
 export async function deleteDispatch(date,expected){
  const {supabase}=await requireActor({permission:"production.manage"});
