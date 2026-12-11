@@ -5,7 +5,7 @@ import {database,actor} from './helpers/database.mjs';
 import {standardProduction,nextProductionDate} from '../src/lib/production/defaults.mjs';
 import {productionData} from '../src/lib/production/validation.mjs';
 test('valores estandar y fecha siguiente sin alterar una elaboracion existente',()=>{
- assert.deepEqual(standardProduction('2026-12-04'),{elaboration_date:'2026-12-04',milk_liters:'1000',provolone_count:'18',parmesan_count:'4',comment:''});
+ assert.deepEqual(standardProduction('2026-12-04'),{elaboration_date:'2026-12-04',milk_liters:'1000',provolone_count:'22',parmesan_count:'2',comment:''});
  assert.equal(nextProductionDate('2026-12-31'),'2027-01-01');
  assert.equal(nextProductionDate('2024-02-28'),'2024-02-29');
  assert.equal(nextProductionDate('2026-02-28'),'2026-03-01');

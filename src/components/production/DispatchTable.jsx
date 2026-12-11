@@ -10,6 +10,7 @@ import PanelIcon from "@/components/admin/PanelIcon";
 import {saveDispatchRow,saveDispatchDelivery,deleteDispatch,deleteDispatchRow} from "@/app/admin/dispatches/actions";
 import {DESTINATIONS,dispatchDestinationOptions} from "@/lib/production/dispatch-validation.mjs";
 import {dispatchRows} from '@/lib/production/dispatch-rows.mjs';
+import {deliveryWeightWarning} from '@/lib/production/delivery-warning.mjs';
 import {dispatchTotals} from "@/lib/production/dispatch-totals.mjs";
 import {PORTIONING_ENABLED} from "@/lib/production/features.mjs";
 const products=[["provolone","Provolone"],["parmesan","Parmesano"],["portion","Fraccionado"]].filter(([key])=>PORTIONING_ENABLED||key!=="portion");
@@ -50,6 +51,8 @@ function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,
  const change=(key,value)=>{setValues(previous=>({...previous,[key]:value}));setMessage(null);};
  async function toggleDelivered(){
   if(!canDeliver||!record||pending||blocked||editing)return;
+  const warning=!record.delivered&&deliveryWeightWarning(record);
+  if(warning&&!window.confirm(warning))return;
   const form=new FormData();form.set('id',record.id);form.set('version',String(record.version));
   if(!record.delivered)form.set('delivered','on');
   setPending(true);setMessage(null);onPending?.(1);
@@ -74,6 +77,8 @@ function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,
  }
  async function submit(event){
   event.preventDefault();if(disabled)return;
+  const warning=canDeliver&&values.delivered&&deliveryWeightWarning({...record,...values});
+  if(warning&&!window.confirm(warning))return;
   const form=new FormData(event.currentTarget);
   for(const [key] of products)if(!String(form.get(`${key}_count`)??"").trim())form.set(`${key}_count`,"0");
   setPending(true);setMessage(null);

@@ -13,6 +13,8 @@ export async function saveDispatch(_previous,form){
  const {data:id,error}=await supabase.rpc("save_dairy_dispatch_with_delivery",{...args,p_delivered:form.has("delivered_present")?form.get("delivered")==="on":null});
  if(error)return {error:saveError(error)};
  revalidatePath("/admin/dashboard");
+ revalidatePath("/admin/results");
+ revalidatePath("/admin/stocks");
  revalidatePath("/admin/dispatches");revalidatePath(`/admin/dispatches/${id}`);redirect("/admin/dispatches?saved=1");
 }
 export async function saveDispatchRow(form){
@@ -21,6 +23,8 @@ export async function saveDispatchRow(form){
  const {data:id,error}=await supabase.rpc("save_dairy_dispatch_with_delivery",{...args,p_delivered:form.has("delivered_present")?form.get("delivered")==="on":null});
  if(error)return {error:saveError(error)};
  revalidatePath("/admin/dashboard");
+ revalidatePath("/admin/results");
+ revalidatePath("/admin/stocks");
  const {data:record,error:readError}=await supabase.from("dairy_dispatches").select("*").eq("id",id).single();
  if(readError)return {error:"El despacho se guardó, pero no pudimos actualizar la fila. Recargá antes de editarlo nuevamente.",reloadRequired:true};
  return {record,stockWarning:profile.roles.includes("admin")?await dairyStockWarning(supabase):null};
@@ -32,6 +36,8 @@ export async function deleteDispatch(date,expected){
  const {error}=await supabase.rpc("delete_dairy_dispatch",{p_date:normalized,p_expected:expected});
  if(error)return {error:saveError(error)};
  revalidatePath("/admin/dashboard");
+ revalidatePath("/admin/results");
+ revalidatePath("/admin/stocks");
  return {success:true,stockWarning:await dairyStockWarning(supabase)};
 }
 export async function deleteDispatchRow(id,version){
@@ -40,6 +46,8 @@ export async function deleteDispatchRow(id,version){
  const {error}=await supabase.rpc("delete_dairy_dispatch_row",args);
  if(error)return {error:saveError(error)};
  revalidatePath("/admin/dashboard");
+ revalidatePath("/admin/results");
+ revalidatePath("/admin/stocks");
  return {success:true,stockWarning:await dairyStockWarning(supabase)};
 }
 
@@ -49,6 +57,8 @@ export async function saveDispatchDelivery(form){
  const {data:id,error}=await supabase.rpc("set_dairy_dispatch_delivery",args);
  if(error)return {error:saveError(error)};
  revalidatePath("/admin/dashboard");
+ revalidatePath("/admin/results");
+ revalidatePath("/admin/stocks");
  const {data:record,error:readError}=await supabase.from("dairy_dispatches").select("*").eq("id",id).single();
  if(readError)return {error:"La entrega se guardó. Recargá para ver el estado actualizado.",reloadRequired:true};
  revalidatePath("/admin/dispatches");

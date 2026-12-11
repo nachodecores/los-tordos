@@ -1,14 +1,26 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import {usePathname} from "next/navigation";
-import PanelIcon from "./PanelIcon";
+import {useEffect,useId,useRef,useState} from 'react';
+import PanelIcon from './PanelIcon';
 import UserAvatar from "./UserAvatar";
-export default function MobileHeader({metrics,userName,backHref="/admin/dashboard"}){
- const pathname=usePathname(),isDashboard=pathname==="/admin/dashboard"||pathname==="/admin";
+export default function MobileHeader({userName,canManage=false}){
+ const [open,setOpen]=useState(false),container=useRef(null),trigger=useRef(null),menuId=useId();
+ useEffect(()=>{
+  if(!open)return;
+  function outside(event){if(!container.current?.contains(event.target))setOpen(false);}
+  function escape(event){if(event.key==='Escape'){setOpen(false);trigger.current?.focus();}}
+  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
+  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
+ },[open]);
  return <header className="panel-mobile-header">
-  <Link href={backHref} className="panel-mobile-logo" aria-label={isDashboard?"Los Tordos, Panel de Control":"Volver al Panel de Control"}>{isDashboard?<Image src="/logos/logochicoamarillo.svg" alt="" width={28} height={23}/>:<><PanelIcon name="home"/><span>Volver</span></>}</Link>
-  {metrics&&<div className="header-price-slot">{metrics}</div>}
-  <Link href="/admin/account" className="panel-header-account" aria-label={`Mi cuenta${userName?`: ${userName}`:''}`}><UserAvatar name={userName}/></Link>
+  <Link href="/admin/dashboard" className="panel-mobile-logo" aria-label="Los Tordos, Panel de Control"><Image src="/logos/logochicoamarillo.svg" alt="" width={28} height={23}/></Link>
+  <div ref={container} className="panel-header-user" onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setOpen(false);}}>
+   <button ref={trigger} type="button" className="panel-header-account" aria-label={`Menú de usuario${userName?`: ${userName}`:''}`} aria-expanded={open} aria-controls={menuId} onClick={()=>setOpen(value=>!value)}><UserAvatar name={userName}/></button>
+   <nav id={menuId} className="panel-user-dropdown" aria-label="Opciones de usuario" hidden={!open} onClick={()=>setOpen(false)}>
+    {canManage&&<><Link href="/admin/users"><PanelIcon name="users"/>Usuarios</Link><Link href="/admin/dairy-customers"><PanelIcon name="store"/>Clientes por mayor</Link><Link href="/admin/products"><PanelIcon name="stock"/>Productos por menor</Link></>}
+    <Link href="/admin/account" className="panel-user-account-link"><PanelIcon name="account"/>Mi cuenta</Link>
+   </nav>
+  </div>
  </header>;
 }

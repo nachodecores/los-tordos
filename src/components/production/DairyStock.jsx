@@ -8,6 +8,7 @@ import {formatDateOnly} from '@/lib/commercial/format.mjs';
 import UserAvatar from '@/components/admin/UserAvatar';
 import PanelIcon from '@/components/admin/PanelIcon';
 import CheeseQuantities from './CheeseQuantities';
+import {stockCorrectionNote} from '@/lib/production/stock-corrections.mjs';
 import {saveDairyStock,loadDairyStock,classifyDairyStock} from '@/app/admin/dairy-stock/actions';
 
 const origins={production:'Elaboración',dispatch:'Despacho',manual:'Manual',opening:'Conteo inicial'};
@@ -123,7 +124,8 @@ export default function DairyStock({initial,today}){
    <div className="commerce-table-wrap dairy-stock-history"><table className="commerce-table"><colgroup><col className="stock-date-column"/><col className="stock-origin-column"/><col className="stock-count-column"/><col className="stock-count-column"/><col className="stock-actor-column"/></colgroup><thead><tr><th scope="col">Fecha</th><th scope="col">Origen / motivo</th><th scope="col">Provo</th><th scope="col">Parme</th><th scope="col" className="stock-actor-cell"><span className="commerce-visually-hidden">Responsable</span><PanelIcon name="account"/></th></tr></thead><tbody><tr className="stock-current-total"><th scope="row" colSpan={2}>Stock teórico actual</th><td>{units(data.provolone)}</td><td>{units(data.parmesan)}</td><td>—</td></tr>{movements.map(row=>{
     const cutoff=row.effective_date===data.opening.date&&row.leg!=='reversal'?data.cutoff.find(item=>item.source_type===row.source_type&&item.source_id===row.source_id):null;
     const label=origins[row.source_type]+(row.destination?` · ${row.destination}`:'');
-    const comment=row.source_type==='opening'?initialCountNote:row.source_type==='production'&&row.leg!=='reversal'?row.comment??null:row.comment!==undefined?row.comment:row.reason;
+    const baseComment=row.source_type==='opening'?initialCountNote:row.source_type==='production'&&row.leg!=='reversal'?row.comment??null:row.comment!==undefined?row.comment:row.reason;
+    const comment=[baseComment,stockCorrectionNote(row.corrections)].filter(Boolean).join('\n');
     return <tr key={row.id} className={row.inclusion==='opening'?'dairy-stock-opening':row.inclusion==='included'?'':'dairy-stock-excluded'}><td>{formatDateOnly(row.effective_date)}</td><td><div className="stock-movement-label"><strong>{label}</strong>{comment!=null&&String(comment).trim()!==''&&<MovementInfo text={comment} label={`${label} del ${formatDateOnly(row.effective_date)}`} cutoff={cutoff} pending={pending} onClassify={classify}/>}</div></td><td>{units(row.provolone_delta,true)}</td><td>{units(row.parmesan_delta,true)}</td><td className="stock-actor-cell"><UserAvatar name={row.actor_name}/></td></tr>;
    })}</tbody></table></div>
    {hasMore&&<button type="button" disabled={pending} onClick={loadEarlier}>Ver movimientos anteriores</button>}

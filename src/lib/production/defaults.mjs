@@ -1,5 +1,5 @@
 export function standardProduction(elaborationDate=''){
- return {elaboration_date:elaborationDate,milk_liters:'1000',provolone_count:'18',parmesan_count:'4',comment:''};
+ return {elaboration_date:elaborationDate,milk_liters:'1000',provolone_count:'22',parmesan_count:'2',comment:''};
 }
 export function nextProductionDate(latest,now=new Date()){
  if(latest){

@@ -1,3 +1,5 @@
+import ProductionDefaults from '@/components/production/ProductionDefaults';
+import {nextProductionDate} from '@/lib/production/defaults.mjs';
 import {hasPermission} from '@/lib/auth/permissions.mjs';
 import Image from "next/image";
 import AdminShell from "@/components/admin/AdminShell";
@@ -13,9 +15,11 @@ export default async function ProductionPage({ searchParams }) {
   const { page, from, to } = listingParams(params);
   const { data, error, count } = await supabase.from("production_batches").select("*", { count: "exact" }).is("deleted_at", null).order("elaboration_date", { ascending: false }).order("created_at", { ascending: false }).order("id").range(from, to);
   if (error) return <LoadError profile={profile} error={error} />;
+  const defaults=await supabase.rpc('get_production_defaults',{p_date:nextProductionDate(null)});
   return <AdminShell profile={profile}>
 
     <header className="dashboard-dispatch-banner dispatch-page-banner production-page-banner"><Image src="/images/tachofoto.png" alt="" fill sizes="(max-width: 800px) 100vw, calc(100vw - 238px)" className="dashboard-dispatch-photo dashboard-production-photo"/><h1 className="dashboard-dispatch-title">ELABORACIONES</h1></header>
+    <ProductionDefaults initial={defaults.error?null:defaults.data} canEdit={hasPermission(profile.roles,"production.manage")}/>
     <ProductionTable key={page} batches={data} canDelete={hasPermission(profile.roles,"production.manage")} />
     <Pagination base="/admin/production" page={page} count={count} q="" />
 

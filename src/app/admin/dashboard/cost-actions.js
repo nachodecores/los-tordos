@@ -17,6 +17,7 @@ export async function saveMonthlyCost(input){
   isSetupError(error)?'Falta aplicar la migración de Costos.':
   ['22023','22003'].includes(error.code)?'Ingresá un importe válido, mayor o igual a cero.':'No pudimos guardar el costo. Recargá y comprobá su estado antes de intentar nuevamente.'};
  revalidatePath('/admin/dashboard');
+ revalidatePath('/admin/results');
  revalidatePath('/admin/costs');
  return {data};
 }
