@@ -9,13 +9,17 @@ import DairyStock from '@/components/production/DairyStock';
 import {loadDairyStockData} from '@/lib/production/stock-data.mjs';
 import {nextProductionDate} from '@/lib/production/defaults.mjs';
 function ReportError({error,label}){return <p role="alert" className="access-error">{isSetupError(error)?`Falta habilitar ${label} en la base de datos.`:`No pudimos cargar ${label}. Intentá nuevamente.`}</p>;}
-export default async function CommercialDashboard({supabase,params,view='results'}){
+export default async function CommercialDashboard({supabase,params,view='results',canManageStock=true}){
+ if(view==='stocks'&&!canManageStock){
+  const stock=await loadDairyStockData(supabase);
+  return <section className="commercial-dashboard dashboard-stock-page" aria-label="Stocks"><div className="sales-stock-surface"><div className="stock-dispatch-surface">{stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={nextProductionDate(null)} canManage={false}/>}</div></div></section>;
+ }
  if(view==='stocks'){
-  const [monthly,weekly,stock,pendingWeek]=await Promise.all([
-   supabase.rpc('commercial_dashboard_monthly_all_dispatches'),supabase.rpc('commercial_dashboard_weekly_all_dispatches'),loadDairyStockData(supabase),loadPendingWeek(supabase),
+  const [stock,pendingWeek]=await Promise.all([
+   loadDairyStockData(supabase),loadPendingWeek(supabase),
   ]);
   return <section className="commercial-dashboard dashboard-stock-page" aria-label="Stocks"><div className="sales-stock-surface"><div className="stock-dispatch-surface">
-   <StockDemandCarousel stock={stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={nextProductionDate(null)}/>} demand={pendingWeek.error?<ReportError error={pendingWeek.error} label="los pedidos del último despacho"/>:<WeeklyDemand pendingWeek={pendingWeek.data} weeklyError={Boolean(weekly.error)} rows={weekly.data??[]} monthlyRows={monthly.data??[]} monthlyError={Boolean(monthly.error)}/>}/>
+   <StockDemandCarousel stock={stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={nextProductionDate(null)}/>} demand={pendingWeek.error?<ReportError error={pendingWeek.error} label="los pedidos del último despacho"/>:<WeeklyDemand pendingWeek={pendingWeek.data}/>}/>
   </div></div></section>;
  }
  const comparison=incomePeriod(params);

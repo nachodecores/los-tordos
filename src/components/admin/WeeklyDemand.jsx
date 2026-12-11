@@ -1,24 +1,18 @@
 "use client";
-import {useStockDisclosure} from "./StockCarouselContext";
 import {useId,useState,useRef,useLayoutEffect} from "react";
 import PanelIcon from "./PanelIcon";
-import MonthlyChart from "./MonthlyChart";
 import CheeseQuantities from '@/components/production/CheeseQuantities';
 import {formatQuantity} from '@/lib/admin/dashboard.mjs';
-export default function WeeklyDemand({rows,pendingWeek,weeklyError=false,monthlyRows=[],monthlyError=false}){
+export default function WeeklyDemand({pendingWeek}){
 
- const [metric,setMetric]=useState('count'),[frequency,setFrequency]=useState('week');
  const infoButton=useRef(null),infoTooltip=useRef(null),[popupPosition,setPopupPosition]=useState();
  function positionTooltip(){const button=infoButton.current,popup=infoTooltip.current;if(!button||!popup||!popup.matches(":popover-open"))return;const anchor=button.getBoundingClientRect(),width=popup.offsetWidth,height=popup.offsetHeight,left=Math.max(12,Math.min(window.innerWidth-width-12,anchor.left+anchor.width/2-width/2)),below=anchor.bottom+10+height<=window.innerHeight-12;setPopupPosition({left,top:below?anchor.bottom+10:Math.max(12,anchor.top-height-10),"--info-arrow-left":`${Math.max(10,Math.min(width-18,anchor.left+anchor.width/2-left-4))}px`,"--info-arrow-top":below?"-5px":`${height-5}px`,"--info-arrow-rotation":below?"45deg":"225deg"});}
  const heading=useRef(null),title=useRef(null),[infoPosition,setInfoPosition]=useState();
  useLayoutEffect(()=>{let disposed=false;function position(){if(disposed||!heading.current||!title.current)return;const svg=title.current,box=svg.querySelector("text").getBBox(),bounds=svg.getBoundingClientRect(),parent=heading.current.getBoundingClientRect(),scale=bounds.width/400;setInfoPosition({left:bounds.left-parent.left+box.x*scale-34,top:bounds.top-parent.top+(box.y+box.height/2)*scale});}const observer=new ResizeObserver(position);observer.observe(title.current);document.fonts.ready.then(position);return()=>{disposed=true;observer.disconnect();};},[]);
- const [chartOpen,setChartOpen]=useStockDisclosure('demand'),chartId=useId(),infoId=useId();
+ const infoId=useId();
  const values=Object.fromEntries(['provolone','parmesan'].map(key=>[key,formatQuantity(pendingWeek[key])]));
  return <section className="weekly-demand-section" aria-label="Total del último despacho pendiente">
   <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading" ref={heading}><button type="button" ref={infoButton} className="demand-info-button" style={infoPosition} popoverTarget={infoId} aria-label="Qué pedidos se incluyen"><PanelIcon name="info"/></button><div ref={infoTooltip} id={infoId} popover="auto" className="demand-info-tooltip" style={popupPosition} onToggle={positionTooltip}>Total del despacho más reciente, incluyendo las filas ya entregadas. Vuelve a cero cuando se marca todo el despacho como entregado.</div><h2 className="stock-demand-heading" aria-label="PEDIDOS"><svg ref={title} className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="400" y="100" textAnchor="end" fontSize="94" letterSpacing="-7">PEDIDOS</text></svg></h2></div></div>
-  <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ESTA SEMANA</div><CheeseQuantities values={values}/><div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={chartOpen} aria-controls={chartId} onClick={()=>setChartOpen(previous=>!previous)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Histórico de despachos</span></button></h2></div><div id={chartId} aria-hidden={!chartOpen} inert={!chartOpen} className={`stock-animated-details${chartOpen?" is-open":""}`}><div className="stock-animated-details-inner demand-weekly-chart">
- <div className="demand-chart-controls"><div role="group" aria-label="Unidad del histórico">{[['count','Hormas'],['kg','kg']].map(([value,label])=><button key={value} type="button" aria-pressed={metric===value} onClick={()=>setMetric(value)}>{label}</button>)}</div><div role="group" aria-label="Período del histórico">{[['week','Semana'],['month','Mes']].map(([value,label])=><button key={value} type="button" aria-pressed={frequency===value} onClick={()=>setFrequency(value)}>{label}</button>)}</div></div>
- {frequency==='week'&&weeklyError?<p role="alert">No pudimos cargar el histórico semanal.</p>:frequency==='month'&&monthlyError?<p role="alert">No pudimos cargar el histórico mensual.</p>:frequency==='week'&&metric==='kg'&&rows.some(row=>!Object.hasOwn(row,'provolone_kg'))?<p role="alert">Falta aplicar la migración del histórico semanal en kg.</p>:<MonthlyChart key={`${metric}:${frequency}`} rows={frequency==='week'?rows:monthlyRows} kind={metric} frequency={frequency} chartType={metric==='kg'?'stacked':'line'} hideHeading/>}
-</div></div></div>
+  <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ESTA SEMANA</div><CheeseQuantities values={values}/></div>
  </section>;
 }

@@ -22,7 +22,7 @@ function date(value){
  return raw;
 }
 export async function loadDairyStock(before=null){
- const {supabase}=await requireActor({permission:'production.manage'});
+ const {supabase}=await requireActor({permission:'dairy_stock.read'});
  if(before!==null&&!/^[1-9]\d{0,18}$/.test(String(before)))return {error:'No pudimos identificar la página de movimientos.'};
  const {data,error}=await loadDairyStockData(supabase,before);
  return error?{error:failure(error)}:{data};

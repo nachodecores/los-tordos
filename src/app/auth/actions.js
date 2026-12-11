@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { appUrl, isAuthConfigured } from "@/lib/supabase/config";
 import { normalizeEmail } from "@/lib/auth/permissions.mjs";
 import { validatePassword } from "@/lib/auth/password.mjs";
+import { passwordUpdateError } from "@/lib/auth/password-errors.mjs";
 import { requireActor } from "@/lib/auth/access";
 
 export async function login(_previous, form) {
@@ -51,7 +52,7 @@ export async function setPassword(_previous, form) {
   catch (error) { return { error: error.message }; }
   const { supabase } = await requireActor({ allowSetup: true });
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { error: "No pudimos cambiar la contraseña. Verificá los requisitos e intentá nuevamente." };
+  if (error) return { error: passwordUpdateError(error) };
   const { error: onboardingError } = await supabase.rpc("complete_staff_onboarding");
   if (onboardingError) return { error: "La contraseña cambió, pero falta habilitar tu acceso. Intentá ingresar nuevamente o consultá a un administrador." };
   redirect("/admin/dashboard");

@@ -1,7 +1,7 @@
 "use client";
-import {useStockDisclosure} from "@/components/admin/StockCarouselContext";
+import {StockCarouselContext,useStockDisclosure} from "@/components/admin/StockCarouselContext";
 
-import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
+import {useContext,useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import DateInput from '@/components/commercial/DateInput';
 import {formatDateOnly} from '@/lib/commercial/format.mjs';
@@ -87,7 +87,8 @@ function StockModal({mode,today,onClose,onSaved}){
  </dialog>;
 }
 
-export default function DairyStock({initial,today}){
+export default function DairyStock({initial,today,canManage=true}){
+ const carousel=useContext(StockCarouselContext);
  const [data,setData]=useState(initial),[history,setHistory]=useState(initial.movements),[hasMore,setHasMore]=useState(initial.movements.length===50);
  const [modal,setModal]=useState(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [historyOpen,setHistoryOpen]=useStockDisclosure('stock'),historyId=useId();
@@ -115,14 +116,12 @@ export default function DairyStock({initial,today}){
  // y aparece una única vez, al terminar de cargar los movimientos anteriores.
  const openingRow=data.opening?{id:'opening',effective_date:data.opening.date,source_type:'opening',provolone_delta:String(data.opening.provolone),parmesan_delta:String(data.opening.parmesan),reason:'Stock al inicio del registro',actor_name:null,inclusion:'opening'}:null;
  const movements=openingRow&&!hasMore?[...history,openingRow]:history;
- return <section id="stock" aria-label="Cuenta corriente de stock quesería">
-  <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="STOCK"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="400" y="100" textAnchor="end" fontSize="94" letterSpacing="-7">STOCK</text></svg></h1></div>{!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
-  <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ACTUAL</div><CheeseQuantities values={stockValues} notes={brineNotes} fallback="Sin conteo" provisional={data.pending_count>0}/>
-  {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={()=>setHistoryOpen(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Últimos movimientos de stock</span></button></h2>{historyOpen&&<div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div>}</div>}
+ const historyContent=<>
+  {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={()=>setHistoryOpen(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Últimos movimientos de stock</span></button></h2>{canManage&&historyOpen&&<div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div>}</div>}
   {data.opening&&<>
    <div id={historyId} aria-hidden={!historyOpen} inert={!historyOpen} className={`stock-animated-details${historyOpen?" is-open":""}`}><div className="stock-animated-details-inner">
    <div className="commerce-table-wrap dairy-stock-history"><table className="commerce-table"><colgroup><col className="stock-date-column"/><col className="stock-origin-column"/><col className="stock-count-column"/><col className="stock-count-column"/><col className="stock-actor-column"/></colgroup><thead><tr><th scope="col">Fecha</th><th scope="col">Origen / motivo</th><th scope="col">Provo</th><th scope="col">Parme</th><th scope="col" className="stock-actor-cell"><span className="commerce-visually-hidden">Responsable</span><PanelIcon name="account"/></th></tr></thead><tbody><tr className="stock-current-total"><th scope="row" colSpan={2}>Stock teórico actual</th><td>{units(data.provolone)}</td><td>{units(data.parmesan)}</td><td>—</td></tr>{movements.map(row=>{
-    const cutoff=row.effective_date===data.opening.date&&row.leg!=='reversal'?data.cutoff.find(item=>item.source_type===row.source_type&&item.source_id===row.source_id):null;
+    const cutoff=canManage&&row.effective_date===data.opening.date&&row.leg!=='reversal'?data.cutoff.find(item=>item.source_type===row.source_type&&item.source_id===row.source_id):null;
     const label=origins[row.source_type]+(row.destination?` · ${row.destination}`:'');
     const baseComment=row.source_type==='opening'?initialCountNote:row.source_type==='production'&&row.leg!=='reversal'?row.comment??null:row.comment!==undefined?row.comment:row.reason;
     const comment=[baseComment,stockCorrectionNote(row.corrections)].filter(Boolean).join('\n');
@@ -131,11 +130,15 @@ export default function DairyStock({initial,today}){
    {hasMore&&<button type="button" disabled={pending} onClick={loadEarlier}>Ver movimientos anteriores</button>}
    </div></div>
   </>}
-  </div>
+ </>;
+ return <section id="stock" aria-label="Cuenta corriente de stock quesería">
+  <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="STOCK"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="400" y="100" textAnchor="end" fontSize="94" letterSpacing="-7">STOCK</text></svg></h1></div>{canManage&&!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
+  <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ACTUAL</div><CheeseQuantities values={stockValues} notes={brineNotes} fallback="Sin conteo" provisional={data.pending_count>0}/></div>
+  {carousel?(carousel.detailsTarget?createPortal(historyContent,carousel.detailsTarget):null):historyContent}
   {!data.opening&&<p className="dairy-stock-warning">Falta el conteo inicial. Las elaboraciones y los despachos se registran, pero todavía no hay un saldo de cámara calculado.</p>}
   {negative&&<p role="alert" className="dairy-stock-warning">Hay stock negativo. El movimiento se registró; revisá entradas pendientes o cargá el ajuste correspondiente.</p>}
-  {data.pending_count>0&&<div className="dairy-stock-warning"><p role="alert">Hay {data.pending_count} movimiento(s) del día del conteo por revisar. Hasta entonces no se incluyen en el saldo.</p><div className="stock-cutoff-review">{data.cutoff.filter(row=>row.after_count===null).map((row,index)=><MovementInfo key={row.source_type+row.source_id} triggerLabel={`Revisar ${origins[row.source_type].toLowerCase()} ${index+1}`} cutoff={row} pending={pending} onClassify={classify}/>)}</div></div>}
+  {data.pending_count>0&&<div className="dairy-stock-warning"><p role="alert">Hay {data.pending_count} movimiento(s) del día del conteo por revisar. Hasta entonces no se incluyen en el saldo.</p>{canManage&&<div className="stock-cutoff-review">{data.cutoff.filter(row=>row.after_count===null).map((row,index)=><MovementInfo key={row.source_type+row.source_id} triggerLabel={`Revisar ${origins[row.source_type].toLowerCase()} ${index+1}`} cutoff={row} pending={pending} onClassify={classify}/>)}</div>}</div>}
   {error&&<p role="alert" className="access-error">{error}</p>}{notice&&<p role="status">{notice}</p>}
-  {modal&&<StockModal mode={modal} today={today} onClose={()=>setModal(null)} onSaved={next=>{apply(next);setHistoryOpen(true);setModal(null);setNotice('Guardado');}}/>}
+  {canManage&&modal&&<StockModal mode={modal} today={today} onClose={()=>setModal(null)} onSaved={next=>{apply(next);setHistoryOpen(true);setModal(null);setNotice('Guardado');}}/>}
  </section>;
 }
