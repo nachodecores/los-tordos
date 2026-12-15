@@ -49,11 +49,20 @@ export async function deleteCustomerRow(id, version) {
   if(error)return {error:error.code==='23514'?'El cliente tiene ventas pendientes de entrega o cobro. No se puede eliminar.':saveError(error),reloadRequired:!error.code};
   return {success:true};
 }
-export async function saleOptions(){
+export async function saleOptions(includeCustomers=false){
   const {supabase}=await requireActor({permission:'seller_clients.manage'});
   const {data,error}=await supabase.rpc('seller_sale_products');
   if(error)return {error:saveError(error)};
-  return {products:data,key:randomUUID()};
+  const customers=[];
+  if(includeCustomers){
+    for(let offset=0;;offset+=500){
+      const {data:page,error:customerError}=await supabase.from('commercial_customers').select('id,name,phone').is('deleted_at',null).order('name').order('id').range(offset,offset+499);
+      if(customerError)return {error:saveError(customerError)};
+      customers.push(...page);
+      if(page.length<500)break;
+    }
+  }
+  return {products:data.filter(product=>! /\btambor\b/i.test(product.name)),customers,key:randomUUID()};
 }
 export async function registerSale(form){
   const {supabase}=await requireActor({permission:'seller_clients.manage'});
@@ -68,6 +77,30 @@ export async function registerSale(form){
   const {data:record,error:readError}=await supabase.from('seller_sales').select('id,number,total_amount,total_kg,package_count').eq('id',id).single();
   if(readError)return {error:'La venta se registró. Recargá antes de cargar otra para evitar duplicarla.',reloadRequired:true};
   return {record};
+}
+export async function registerPurchase(form){
+  const {supabase}=await requireActor({permission:'seller_clients.manage'});
+  let args;
+  try{
+    const items=JSON.parse(String(form.get('items')??''));
+    if(!Array.isArray(items)||items.length<1||items.length>100)throw new Error('Seleccioná al menos una unidad.');
+    const seen=new Set();
+    const validated=items.map(item=>{
+      const id=uuid(item.product_id,true);
+      if(seen.has(id))throw new Error('Producto repetido.');
+      seen.add(id);
+      return {product_id:id,version:positiveInteger(item.version,true),quantity:positiveInteger(item.quantity,true)};
+    });
+    const method=String(form.get('payment_method')??'');
+    if(!['transfer','mercadopago'].includes(method))throw new Error('Elegí la forma de pago.');
+    if(method==='mercadopago')throw new Error('Falta conectar Mercado Pago para generar el link de pago.');
+    args={p_key:uuid(form.get('request_key'),true),p_customer:uuid(form.get('customer_id'),true),p_items:validated,p_method:method};
+  }catch(error){return {error:error.message||'Revisá los productos y unidades.'};}
+  const {data,error}=await supabase.rpc('register_seller_purchase',args);
+  if(error)return {error:saveError(error),reloadRequired:error.code==='40001'};
+  revalidatePath('/admin/dashboard');
+  revalidatePath('/admin/customers');
+  return {record:data};
 }
 export async function customerBalances(ids){
   const {supabase}=await requireActor({permission:'seller_clients.read'});

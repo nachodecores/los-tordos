@@ -21,7 +21,7 @@ export default function CostEditor({row,month,onClose,onSaved}){
   const override=!reset&&(row.manual||value!==normalizedCostAmount(row.amount));
   setPending(true);setError('');
   try{
-   const result=await saveMonthlyCost({month,key:row.key,version:row.version,fingerprint:row.fingerprint,override,amount:value,validate:!reset});
+   const result=await saveMonthlyCost({month,key:row.key,version:row.version,fingerprint:row.fingerprint,override,amount:value,validate:!reset&&!(Number(row.consumption_pending)>0)});
    if(result.error)setError(result.error);else onSaved(result.data);
   }catch{setError('No pudimos confirmar el guardado. Recargá la página para comprobar su estado.');}
   finally{setPending(false);}
@@ -36,7 +36,7 @@ export default function CostEditor({row,month,onClose,onSaved}){
    <label>Monto ($)<DecimalInput name="amount" value={amount} decimals={0} required maxLength={17} disabled={pending} onChange={event=>{setAmount(event.target.value);setError('');}}/></label>
    {row.manual&&row.suggested_amount!==null&&<button type="button" className="cost-reset" disabled={pending} onClick={()=>submit(null,true)}><PanelIcon name="refresh"/>Volver al importe sugerido</button>}
    {error&&<p role="alert" className="access-error">{error}</p>}
-   <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending}>{pending?<LoadingSpinner label="Guardando costo"/>:<PanelIcon name="save"/>}Guardar y validar</button></div>
+   <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending}>{pending?<LoadingSpinner label="Guardando costo"/>:<PanelIcon name="save"/>}{Number(row.consumption_pending)>0?'Guardar':'Guardar y validar'}</button></div>
   </form>
  </dialog>;
 }

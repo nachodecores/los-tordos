@@ -1,36 +1,64 @@
 "use client";
-import PanelIcon from "@/components/admin/PanelIcon";
+import PanelIcon from '@/components/admin/PanelIcon';
 import {useEffect,useId,useRef,useState} from 'react';
-import {saleOptions,registerSale} from '@/app/admin/commercial-actions';
+import {saleOptions,registerPurchase} from '@/app/admin/commercial-actions';
 import {formatMoney} from '@/lib/commercial/format.mjs';
-import DecimalInput from './DecimalInput';
+import CustomerDetailModal from './CustomerDetailModal';
 export default function SaleModal({customer,onClose,onSaved}){
  const dialog=useRef(null),title=useId();
- const [options,setOptions]=useState(null),[productId,setProduct]=useState(''),[count,setCount]=useState('1'),[kg,setKg]=useState(''),[manual,setManual]=useState(false),[pending,setPending]=useState(false),[blocked,setBlocked]=useState(false),[error,setError]=useState('');
- const product=options?.products.find(item=>item.id===productId);
- const ready=product&&product.nominal_weight_grams&&product.price_per_kg&&product.unit_price;
- const calculated=ready&&/^\d+$/.test(count)?String(Number(product.nominal_weight_grams)*Number(count)/1000):'';
- const total=ready&&/^\d+$/.test(count)?(()=>{const [whole,fraction='']=product.unit_price.split('.');const cents=(BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0')))*BigInt(count);return `${cents/100n}.${String(cents%100n).padStart(2,'0')}`;})():null;
- useEffect(()=>{const element=dialog.current,focus=document.activeElement,overflow=document.body.style.overflow;element.showModal();document.body.style.overflow='hidden';let active=true;saleOptions().then(result=>{if(!active)return;if(result.error)setError(result.error);else{setOptions(result);setProduct(result.products[0]?.id??'');}}).catch(()=>{if(active)setError('No pudimos cargar los productos. Cerrá y volvé a intentar.');});return()=>{active=false;element.close();document.body.style.overflow=overflow;if(focus?.isConnected)focus.focus();};},[]);
- function close(){if(!pending&&(!manual&&count==='1'||window.confirm('¿Cerrar sin registrar la venta?')))onClose();}
- async function save(event){event.preventDefault();if(pending||blocked)return;const form=new FormData(event.currentTarget);setPending(true);setError('');try{const result=await registerSale(form);if(result.error){setError(result.error);setBlocked(Boolean(result.reloadRequired));}else onSaved(result.record);}catch{setError('No pudimos confirmar el registro. Podés reintentar este mismo formulario sin duplicar la venta.');}finally{setPending(false);}}
- return <dialog ref={dialog} className="production-modal seller-customer-modal" aria-labelledby={title} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target!==event.currentTarget)return;const rect=event.currentTarget.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}}>
-  <div className="production-modal-heading"><h2 id={title}>Agregar pedido · {customer.name}</h2><button type="button" className="production-modal-close" aria-label="Cerrar formulario" disabled={pending} onClick={close}>×</button></div>
+ const [customerId,setCustomerId]=useState(customer?.id??'');
+ const [search,setSearch]=useState(''),[searchOpen,setSearchOpen]=useState(false),[creating,setCreating]=useState(false),[method,setMethod]=useState('');
+ const [options,setOptions]=useState(null),[counts,setCounts]=useState({}),[pending,setPending]=useState(false),[blocked,setBlocked]=useState(false),[error,setError]=useState('');
+ const products=options?.products??[];
+ const selectedCustomer=customer??options?.customers.find(item=>item.id===customerId);
+ const normalized=search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const matches=(options?.customers??[]).filter(item=>!normalized||item.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(normalized)||item.phone.includes(search.replace(/[\s()-]/g,''))).slice(0,20);
+ const items=products.filter(product=>(counts[product.id]??0)>0).map(product=>({product_id:product.id,version:product.version,quantity:counts[product.id]}));
+ const cents=products.reduce((sum,product)=>{
+  if(!product.unit_price)return sum;
+  const [whole,fraction='']=product.unit_price.split('.');
+  return sum+(BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0')))*BigInt(counts[product.id]??0);
+ },0n);
+ const total=`${cents/100n}.${String(cents%100n).padStart(2,'0')}`;
+ useEffect(()=>{
+  const element=dialog.current,focus=document.activeElement,overflow=document.body.style.overflow;
+  element.showModal();document.body.style.overflow='hidden';let active=true;
+  saleOptions(!customer).then(result=>{if(!active)return;if(result.error)setError(result.error);else setOptions(result);}).catch(()=>{if(active)setError('No pudimos cargar el formulario. Cerrá y volvé a intentar.');});
+  return()=>{active=false;element.close();document.body.style.overflow=overflow;if(focus?.isConnected)focus.focus();};
+ },[customer]);
+ function close(){if(!pending&&!creating&&(!items.length||window.confirm('¿Cerrar sin registrar la venta?')))onClose();}
+ function adjust(id,delta){setCounts(previous=>({...previous,[id]:Math.max(0,Math.min(9999,(previous[id]??0)+delta))}));}
+ async function save(event){
+  event.preventDefault();if(pending||blocked||!items.length)return;
+  const form=new FormData(event.currentTarget);setPending(true);setError('');
+  try{const result=await registerPurchase(form);if(result.error){setError(result.error);setBlocked(Boolean(result.reloadRequired));}else onSaved(result.record);}
+  catch{setError('No pudimos confirmar el registro. Podés reintentar este formulario sin duplicar la compra.');}
+  finally{setPending(false);}
+ }
+ return <dialog ref={dialog} className="production-modal seller-customer-modal" aria-labelledby={title} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target!==event.currentTarget)return;const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}}>
+  <div className="production-modal-heading"><h2 id={title}>Registrar venta{customer?' · '+customer.name:''}</h2><button type="button" className="production-modal-close" aria-label="Cerrar formulario" disabled={pending} onClick={close}>×</button></div>
   <form className="access-form production-modal-form" onSubmit={save} aria-busy={pending}>
-   <input type="hidden" name="customer_id" value={customer.id}/><input type="hidden" name="request_key" value={options?.key??''}/><input type="hidden" name="product_version" value={product?.version??''}/>
+   <input type="hidden" name="request_key" value={options?.key??''}/><input type="hidden" name="items" value={JSON.stringify(items)}/>
+   <input type="hidden" name="customer_id" value={customerId}/>
    <fieldset disabled={pending||blocked||!options}>
-    <label>Producto<select name="product_id" value={productId} required onChange={event=>{setProduct(event.target.value);setManual(false);}}>{options?.products.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-    <label>Paquetes<input type="text" inputMode="numeric" pattern="[0-9]+" maxLength={10} name="package_count" required value={count} onChange={event=>{setCount(event.target.value);setManual(false);}}/></label>
-    <label>Kg totales<DecimalInput name="total_kg" decimals={3} required maxLength={13} value={manual?kg:calculated} onChange={event=>{setManual(true);setKg(event.target.value);}}/></label>
-    {manual&&<button type="button" onClick={()=>setManual(false)}>Usar peso de referencia</button>}
+    {!customer&&<div className="sale-customer-search"><label>Cliente<input type="search" placeholder="Buscar por nombre o teléfono" value={search} onFocus={()=>setSearchOpen(true)} onChange={event=>{setSearch(event.target.value);setSearchOpen(true);}}/></label>
+     {searchOpen&&<div className="sale-customer-results"><ul aria-label="Resultados de clientes">{matches.map(item=><li key={item.id}><button type="button" onClick={()=>{setCustomerId(item.id);setSearch('');setSearchOpen(false);}}><strong>{item.name}</strong><small>{item.phone}</small></button></li>)}</ul>{!matches.length&&<p>No encontramos ese cliente.</p>}<button type="button" onClick={()=>setCreating(true)}>+ Nuevo</button></div>}
+     {selectedCustomer&&<p className="sale-selected-customer"><strong>{selectedCustomer.name}</strong> · {selectedCustomer.phone}</p>}
+    </div>}
+    <div className="sale-product-counters">{products.map(product=>{
+     const ready=Boolean(product.nominal_weight_grams&&product.price_per_kg&&product.unit_price),count=counts[product.id]??0;
+     return <div className="sale-product-counter" key={product.id}><div><strong>{product.name}</strong><small>{ready?`${formatMoney(product.unit_price)} / un.`:'Falta configurar peso o precio'}</small></div><div className="sale-unit-stepper" role="group" aria-label={`Unidades de ${product.name}`}><button type="button" aria-label={`Quitar una unidad de ${product.name}`} disabled={!ready||count===0} onClick={()=>adjust(product.id,-1)}>−</button><output aria-live="polite" aria-label={`Cantidad de ${product.name}`}>{count}</output><button type="button" aria-label={`Agregar una unidad de ${product.name}`} disabled={!ready||count===9999} onClick={()=>adjust(product.id,1)}>+</button></div></div>;
+    })}</div>
+    <label>Forma de pago<select name="payment_method" required value={method} onChange={event=>setMethod(event.target.value)}><option value="">Seleccionar</option><option value="transfer">Transferencia bancaria</option><option value="mercadopago">Mercado Pago</option></select></label>
+    {method==='mercadopago'&&<p role="status">Falta conectar Mercado Pago para generar el link de pago.</p>}
    </fieldset>
-   {product&&<p>{formatMoney(product.unit_price)} por paquete · <strong>Total: {formatMoney(total)}</strong></p>}
-   <p className="panel-muted">Los kg se calculan por defecto y podés corregirlos. El importe se cobra por paquete. Registrar no confirma entrega ni cobro.</p>
-   {!options&&!error&&<p role="status">Cargando productos…</p>}
-   {options&&!options.products.length&&<p role="status">Primero agregá un producto en Configuración.</p>}
-   {product&&!ready&&<p role="status">Completá el peso y el precio por kg de este producto en Configuración para registrar la venta.</p>}
+   <p className="sale-purchase-total">Total <strong>{formatMoney(total)}</strong></p>
+   {!options&&!error&&<p role="status">Cargando formulario…</p>}
+   {options&&!customer&&!options.customers.length&&<p role="status">Primero agregá un cliente.</p>}
+   {options&&!products.length&&<p role="status">No hay productos disponibles.</p>}
    {error&&<p role="alert" className="access-error">{error}</p>}
-   <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending||blocked||!ready}>{pending?'Registrando…':'Registrar pedido'}</button></div>
+   <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending||blocked||!items.length||!customerId||!method||method==='mercadopago'}>{pending?'Registrando…':'Registrar venta'}</button></div>
   </form>
+  {creating&&<CustomerDetailModal customer={null} authors={[]} canManage canCollect={false} onClose={()=>setCreating(false)} onSaved={record=>{setOptions(previous=>({...previous,customers:[...previous.customers,record]}));setCustomerId(record.id);setSearch('');setSearchOpen(false);setCreating(false);}} onDeleted={()=>{}} onChanged={()=>{}}/>}
  </dialog>;
 }

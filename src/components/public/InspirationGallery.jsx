@@ -2,6 +2,7 @@
 import {useRef,useState} from "react";
 import Image from "next/image";
 import {inspirations} from "@/lib/public-site/config.mjs";
+import {heroPhotoStyle} from '@/lib/public-site/hero-photo.mjs';
 import Arrow from "./Arrow";
 const photos=inspirations.filter(item=>item.image);
 export default function InspirationGallery(){
@@ -16,20 +17,19 @@ export default function InspirationGallery(){
   if(Object.hasOwn(positions,event.key)){event.preventDefault();event.stopPropagation();move(positions[event.key]);}
  }
  return <section id="inspirate" className="public-panel public-inspiration" aria-labelledby="inspiration-title">
+  <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs>{photos.filter(photo=>photo.heroTreatment&&photo.sharpness>0).map(photo=>{
+   const amount=photo.sharpness;
+   return <filter key={photo.id} id={'hero-sharp-'+photo.id} colorInterpolationFilters="sRGB"><feConvolveMatrix order="3" kernelMatrix={`0 ${-amount} 0 ${-amount} ${1+4*amount} ${-amount} 0 ${-amount} 0`} preserveAlpha="true" edgeMode="duplicate"/></filter>;
+  })}</defs></svg>
   <div className="public-gallery" data-public-gallery ref={track} tabIndex={0} aria-roledescription="carrusel" aria-label="Formas de disfrutar el queso. Usá las flechas para recorrer las fotos." onKeyDown={keys} onScroll={()=>{const el=track.current;if(el)setActive(Math.round(el.scrollLeft/el.clientWidth));}}>
-   {photos.map((photo,index)=><figure className="public-gallery-slide" key={photo.id} role="group" aria-roledescription="diapositiva" aria-label={(index+1)+" de "+photos.length+": "+photo.label}>
+   {photos.map((photo,index)=><figure className={`public-gallery-slide${photo.heroTreatment?' public-provo-slide':''}`} style={photo.heroTreatment?heroPhotoStyle(photo):undefined} key={photo.id} role="group" aria-roledescription="diapositiva" aria-label={(index+1)+" de "+photos.length+": "+photo.label}>
     <div className="public-photo-frame public-food-frame">
      <Image src={photo.image} alt={photo.alt} fill sizes="100vw" className="public-food-photo" style={{"--food-position":photo.position,"--food-mobile-position":photo.mobilePosition||photo.position}}/>
     </div>
-    <figcaption><span className="public-food-name">{photo.label}</span></figcaption>
    </figure>)}
   </div>
   <div className="public-inspiration-heading"><h2 id="inspiration-title">Inspirate<span>.</span></h2></div>
   <div className="public-gallery-bottom">
-   <div className="public-categories" aria-label="Elegir preparación">{inspirations.map(item=>{
-    const index=photos.findIndex(photo=>photo.id===item.id);
-    return <button key={item.id} type="button" disabled={index<0} aria-pressed={index===active} onClick={()=>move(index)} title={index<0?"Fotografía próximamente":undefined}>{item.label}{index<0&&<span className="public-category-soon">Próximamente</span>}</button>;
-   })}</div>
    <div className="public-gallery-arrows">
     <button type="button" className="public-arrow-button" aria-label="Preparación anterior" disabled={active===0} onClick={()=>move(active-1)}><Arrow direction="left"/></button>
     <button type="button" className="public-arrow-button" aria-label="Preparación siguiente" disabled={active===photos.length-1} onClick={()=>move(active+1)}><Arrow/></button>

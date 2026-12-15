@@ -1,0 +1,14 @@
+.login-modal,.login-standalone {box-sizing:border-box;background:#21151F;color:#FFFDF6;font-family:Arial,sans-serif;padding:48px 28px 28px;border:1px solid #80657866;border-radius:16px;}
+.login-modal {position:fixed;inset:0;margin:auto;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;box-shadow:0 24px 80px #0007;}
+.login-modal::backdrop {background:transparent;}
+.login-modal .access-form,.login-standalone .access-form {display:grid;gap:20px;}
+.login-modal label,.login-standalone label {display:grid;gap:8px;font-size:14px;}
+.login-modal input,.login-standalone input {box-sizing:border-box;width:100%;min-height:48px;border:1px solid #806578;border-radius:6px;padding:10px 12px;background:#331B30;color:#FFFDF6;font:400 16px Arial,sans-serif;}
+.login-modal .access-form button,.login-standalone .access-form button {min-height:48px;border:0;border-radius:6px;background:#F3DB7E;color:#331B30;font:700 16px Arial,sans-serif;cursor:pointer;}
+.login-modal .access-form button:disabled,.login-standalone .access-form button:disabled {opacity:.6;cursor:wait;}
+.login-close {position:absolute;right:12px;top:8px;width:36px;height:36px;border:0;background:transparent;color:#F3DB7E;font-size:28px;cursor:pointer;}
+.login-recovery {display:block;margin-top:22px;color:#E9DFCE;font-size:13px;text-underline-offset:4px;}
+.login-modal .access-error,.login-standalone .access-error {color:#ffb9b1;font-size:14px;}
+.login-modal :focus-visible,.login-standalone :focus-visible {outline:2px solid #F3DB7E;outline-offset:3px;}
+.access-card:has(.login-standalone) {padding:0;background:transparent;border:0;box-shadow:none;max-width:400px;width:100%;}
+.public-buy button.public-staff-access {padding:0;border:0;background:transparent;cursor:pointer;}

@@ -37,7 +37,7 @@
   -webkit-mask-image: linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);
   mask-image: linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);
 }
-.public-hero { background: #08060a; }
+.public-hero { background: #08060a; margin-block:clamp(40px,6svh,80px); }
 .public-hero-frame {
   --hero-vignette: radial-gradient(ellipse closest-side at 50% 54%,#000 45%,rgba(0,0,0,.95) 67%,rgba(0,0,0,.3) 88%,transparent 110%);
   inset: 16% 6%;
@@ -93,7 +93,6 @@
   font-size: clamp(46px,12vw,72px); font-weight: 400; line-height: 1; text-transform: uppercase;
 }
 .public-gallery-bottom { position: absolute; left: 24px; right: 24px; bottom: 77px; z-index: 3; }
-.public-categories { display: none; }
 .public-gallery-arrows { display: flex; justify-content: flex-end; gap: 10px; }
 .public-arrow-button {
   display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
@@ -150,12 +149,26 @@
   transition: opacity .8s ease-in-out;
 }
 .public-buy.is-inverted::before { opacity: 1; }
+.public-buy::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: #b48628;
+  -webkit-mask: url('/images/sinfingris.png') center / 360px auto repeat;
+  mask: url('/images/sinfingris.png') center / 360px auto repeat;
+  opacity: 0;
+  transition: opacity .25s ease-out;
+}
+.public-buy.is-inverted::after {
+  opacity: .18;
+  transition: opacity 1s ease-in-out .85s;
+}
 .public-buy.is-inverted .public-buy-button,
 .public-buy.is-inverted .public-buy-claim { color: var(--public-purple); }
-.public-buy .public-buy-button { position: relative; transition: color .8s ease-in-out,transform .2s,filter .2s; }
-.public-buy .public-buy-claim { transition: color .8s ease-in-out; }
+.public-buy .public-buy-button { position: relative; z-index: 1; transition: color .8s ease-in-out,transform .2s,filter .2s; }
+.public-buy .public-buy-claim { z-index: 1; transition: color .8s ease-in-out; }
 @media(prefers-reduced-motion:reduce) {
   .public-buy::before,
+  .public-buy::after,
+  .public-buy.is-inverted::after,
   .public-buy .public-buy-button,
   .public-buy .public-buy-claim { transition: none; }
 }
@@ -176,8 +189,8 @@
 .public-buy-mark {
   display: block; width: 100%; height: 100%;
   background: currentColor;
-  -webkit-mask: var(--public-whatsapp-mark) center / contain no-repeat;
-  mask: var(--public-whatsapp-mark) center / contain no-repeat;
+  -webkit-mask: url('/logos/logochico.svg') center / contain no-repeat;
+  mask: url('/logos/logochico.svg') center / contain no-repeat;
 }
 .public-sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
@@ -205,13 +218,7 @@
   .public-gallery-slide::after { background: linear-gradient(90deg,rgba(12,8,12,.86) 0%,rgba(12,8,12,.25) 43%,transparent 72%),linear-gradient(0deg,rgba(12,8,12,.94),transparent 47%); }
   .public-gallery-slide figcaption { left: 5vw; right: 5vw; bottom: 167px; gap: 14px; }
   .public-food-name { font-size: 61px; }
-  .public-gallery-bottom { left: 5vw; right: 5vw; bottom: 95px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  .public-categories { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 26px; }
-  .public-categories button { position: relative; padding: 14px 0; font-size: 10px; line-height: 1.4; letter-spacing: .08em; color: rgba(246,240,226,.6); background: transparent; border: 0; cursor: pointer; }
-  .public-categories button[aria-pressed=true] { color: var(--public-gold); }
-  .public-categories button[aria-pressed=true]::after { content: ""; position: absolute; bottom: 5px; left: 0; right: 0; height: 1px; background: var(--public-gold); }
-  .public-categories button:disabled { color: rgba(246,240,226,.38); }
-  .public-category-soon { display: block; font-size: 7px; letter-spacing: .08em; }
+  .public-gallery-bottom { left: 5vw; right: 5vw; bottom: 95px; display: flex; align-items: center; justify-content: flex-end; gap: 20px; }
   .public-gallery-arrows { gap: 14px; }
   .public-arrow-button { width: 48px; height: 48px; }
   .public-product { display: flex; overflow-y: auto; overflow-x: hidden; }
@@ -251,10 +258,80 @@
 .public-buy .public-staff-access {
   position:absolute; right:max(14px,env(safe-area-inset-right)); bottom:max(14px,env(safe-area-inset-bottom)); z-index:1;
   display:grid; place-items:center; width:44px; height:44px;
-  color:var(--public-gold); opacity:.55; border-radius:50%; text-decoration:none;
-  transition:color .8s ease-in-out,opacity .2s;
+  color:#b48628; opacity:0; visibility:hidden; border-radius:50%; text-decoration:none;
+  transition:opacity .25s ease-out,visibility 0s .25s,filter .2s;
 }
-.public-buy.is-inverted .public-staff-access { color:var(--public-purple); }
-.public-staff-access:hover,.public-staff-access:focus-visible { opacity:1; }
+.public-staff-bird {
+  display:block; width:40px; height:40px; background:currentColor;
+  -webkit-mask:url('/images/tordito1-0.svg') center / contain no-repeat;
+  mask:url('/images/tordito1-0.svg') center / contain no-repeat;
+}
+.public-staff-bird.is-login-open {
+  -webkit-mask-image:url('/images/tordito1-1.svg');
+  mask-image:url('/images/tordito1-1.svg');
+}
+.public-buy.is-inverted .public-staff-access {
+  visibility:visible;
+  transition:visibility 0s 1.9s,filter .2s;
+  animation:public-staff-reveal 1.8s ease-in-out 1.9s both;
+}
+@keyframes public-staff-reveal {
+  0% {opacity:0;color:#b48628;}
+  55% {opacity:.18;color:#b48628;}
+  100% {opacity:.85;color:#80591f;}
+}
+.public-staff-access:hover,.public-staff-access:focus-visible { filter:brightness(.65); }
 .public-buy .public-staff-access:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
-@media(prefers-reduced-motion:reduce) { .public-staff-access { transition:none; } }
+@media(prefers-reduced-motion:reduce) {
+ .public-buy.is-inverted .public-staff-access {animation:none;transition:none;opacity:.85;color:#80591f;}
+}
+
+/* Tres presentaciones del Provo LT, con imagenes protagonistas. */
+.public-product.public-product-range { display:block; height:auto; min-height:100%; overflow:visible; padding:96px 24px 64px; }
+.public-range-heading { margin-bottom:28px; }
+.public-range-heading h2 { margin:0; font:400 clamp(58px,14vw,100px)/1 var(--public-display-font),Impact,sans-serif; text-transform:uppercase; letter-spacing:-.015em; }
+.public-range-heading h2 span { color:var(--public-gold); }
+.public-range-heading > p { margin:12px 0 0; color:#e9dfce; font-size:14px; line-height:1.5; }
+.public-range-products { display:grid; grid-template-columns:minmax(0,1fr); gap:36px; }
+.public-range-product { min-width:0; padding-bottom:28px; border-bottom:1px solid #e9dfce26; }
+.public-range-image { position:relative; height:230px; }
+.public-range-photo { object-fit:contain; filter:brightness(.9) contrast(1.05); }
+.public-range-medium .public-range-photo,.public-range-small .public-range-photo {
+ -webkit-mask-image:radial-gradient(ellipse 72% 72% at center,#000 45%,transparent 100%);
+ mask-image:radial-gradient(ellipse 72% 72% at center,#000 45%,transparent 100%);
+}
+.public-range-small .public-range-photo { padding:18px; }
+.public-range-description { max-width:340px; margin:14px auto 0; }
+.public-range-description h3 { margin:0; color:#fffdf6; font-size:18px; line-height:1.4; font-weight:500; }
+.public-range-description .public-range-weight { margin:6px 0 12px; color:var(--public-gold); font-family:var(--public-number-font),'Arial Black',sans-serif; font-size:clamp(32px,5vw,44px); font-weight:1000; font-variation-settings:'wght' 1000,'GRAD' 150; font-variant-numeric:tabular-nums; letter-spacing:-.035em; line-height:1.2; }
+.public-range-description > p:last-child { margin:0; max-width:32ch; color:#e9dfce; font-size:13px; line-height:1.7; }
+.public-range-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 24px; margin-top:28px; }
+.public-range-footer p { margin:0; color:#e9dfce99; font-size:10px; line-height:1.7; }
+@media(min-width:900px) {
+ .public-product.public-product-range { padding:110px 5vw 64px; }
+ .public-range-heading { margin-bottom:40px; }
+ .public-range-products { grid-template-columns:repeat(var(--product-columns,3),minmax(0,1fr)); gap:32px; }
+ .public-range-image { height:clamp(210px,29vw,330px); }
+ .public-range-description { margin-top:18px; }
+ .public-range-footer { margin-top:32px; }
+}
+
+/* La presentacion intermedia contrasta con el entorno oscuro. */
+.public-range-product.public-range-medium {
+ padding-inline:20px;
+ background:#f5f3ed;
+ border-bottom-color:#f5f3ed;
+}
+.public-range-medium .public-range-description h3,
+.public-range-medium .public-range-description .public-range-weight { color:#331b30; }
+.public-range-medium .public-range-description > p:last-child { color:#65545f; }
+/* Las tomas que pasan de Inicio a Inspirate conservan sus ajustes. */
+.public-provo-slide .public-food-photo {
+ filter:var(--hero-sharpen,brightness(1)) brightness(var(--hero-brightness,.83)) brightness(.88) contrast(var(--hero-contrast,1.23)) saturate(var(--hero-saturation,.85)) sepia(var(--hero-warmth,0));
+ transform:scale(var(--hero-mobile-zoom,1));
+ transform-origin:var(--food-mobile-position);
+}
+.public-provo-slide::after { opacity:var(--hero-shadows,1); }
+@media(min-width:1024px) {
+ .public-provo-slide .public-food-photo { transform:scale(var(--hero-zoom,1)); transform-origin:var(--food-position); }
+}

@@ -3,7 +3,7 @@ import AdminShell from "@/components/admin/AdminShell";
 import {requireActor} from "@/lib/auth/access";
 import {hasPermission} from "@/lib/auth/permissions.mjs";
 import {PageHeading,LoadError,SavedNotice,EmptyState} from "@/components/commercial/CommercePage";
-import StockTable from "@/components/stock/StockTable";
+
 import StockBalancesTable from "@/components/stock/StockBalancesTable";
 import {SELLER_STOCK_WRITES_ENABLED} from '@/lib/admin/features.mjs';
 export default async function StockPage({searchParams}){
@@ -20,10 +20,8 @@ export default async function StockPage({searchParams}){
  const requestKey=randomUUID();
  return <AdminShell profile={profile}><PageHeading title="Vendedores e Inventarios"/>
  <SavedNotice saved={query.saved==="1"}/>
- {manage&&SELLER_STOCK_WRITES_ENABLED?<section className="commerce-section"><h2>Vendedores</h2>
- <p className="panel-muted">Editá el stock desde cada fila. Los vendedores sin movimientos aparecen con saldo cero.</p>
- {!couriers.length?<EmptyState>Primero habilitá un usuario con el rol Vendedor desde Usuarios.</EmptyState>:<StockTable key={requestKey} requestKey={requestKey} couriers={couriers} products={products} accounts={accounts}/>}
- </section>:<section className="commerce-section"><h2>Saldos registrados</h2>
- <StockBalancesTable accounts={accounts} couriers={manage?couriers:[]} products={products}/></section>}
- </AdminShell>;
+ <section className="commerce-section"><h2>Saldos registrados</h2>
+ {manage&&SELLER_STOCK_WRITES_ENABLED&&<p className="panel-muted">Tocá el saldo de un producto para registrar una entrada o corregir el inventario del vendedor.</p>}
+ {!couriers.length&&manage?<EmptyState>Primero habilitá un usuario con el rol Vendedor desde Usuarios.</EmptyState>:<StockBalancesTable key={requestKey} requestKey={requestKey} canManage={manage&&SELLER_STOCK_WRITES_ENABLED} accounts={accounts} couriers={manage?couriers:[]} products={products}/>}
+ </section> </AdminShell>;
 }

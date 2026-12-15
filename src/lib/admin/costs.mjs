@@ -6,6 +6,7 @@ export function normalizedCostAmount(value){
  return `${BigInt(whole)}.${fraction.padEnd(2,'0')}`;
 }
 export function costBasis(row){
+ if(row.key==='other'&&row.automatic_consumption!==undefined)return `Incluye $ ${formatDecimal(row.automatic_consumption,0)} de consumos registrados, más los otros gastos del mes. El importe no puede ser menor al consumo automático.${Number(row.consumption_pending)>0?' Hay consumos con pesos o precios pendientes.':''}`;
  if(row.kind==='purchase')return 'Total de compras del mes. Por defecto es cero; ajustalo si hubo compras.';
  if(row.kind==='monthly')return `Importe mensual sugerido: $ ${formatDecimal(row.suggested_amount,0)}.`;
  const units={milk:'litros',batches:'elaboraciones',dispatches:'fechas de despacho'};

@@ -1,6 +1,9 @@
 import localFont from "next/font/local";
+import {Roboto_Flex} from 'next/font/google';
 import PublicExperience from "@/components/public/PublicExperience";
 import "./public-site.css";
+
+const numbers=Roboto_Flex({weight:'variable',axes:['GRAD'],subsets:['latin'],display:'swap',variable:'--public-number-font'});
 
 const display = localFont({
   src: "./Knockout-HTF28-JuniorFeatherwt.otf",
@@ -14,5 +17,5 @@ export const metadata = {
 };
 
 export default function Home() {
-  return <PublicExperience fontClass={display.variable} />;
+  return <PublicExperience fontClass={`${display.variable} ${numbers.variable}`} />;
 }

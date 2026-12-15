@@ -32,7 +32,7 @@ export default function CustomerHistoryModal({customer,canCollect,onClose,onChan
   {error&&<p role="alert" className="access-error">{error}</p>}
   {!sales&&!error&&<p role="status">Cargando historial…</p>}
   {sales?.length===0&&<p>{pendingDeliveries?'No quedan ventas pendientes de entrega en esta página.':'Todavía no hay compras registradas.'}</p>}
-  {sales?.map(sale=><article className="customer-history-sale" key={sale.id}><h3>Venta #{sale.number} · {formatDate(sale.created_at)}</h3><p>{sale.product_name} · {sale.package_count} paq. · {formatKg(sale.total_kg)} kg</p><p>Vendedor: {sale.seller_name}</p><p><strong>{formatMoney(sale.total_amount)} · {sale.payment_status==='paid'?'Cobrada':'Pendiente de cobro'}</strong></p>
+  {sales?.map(sale=><article className="customer-history-sale" key={sale.id}><h3>Venta #{sale.number} · {formatDate(sale.created_at)}</h3>{(sale.items??[sale]).map((item,index)=><p key={index}>{item.product_name} · {item.package_count} un. · {formatKg(item.total_kg)} kg</p>)}<p>Vendedor: {sale.seller_name}</p><p><strong>{formatMoney(sale.total_amount)} · {sale.payment_status==='paid'?'Cobrada':'Pendiente de cobro'}</strong></p>
    <p>{sale.delivered_at?`Entregada · ${formatDate(sale.delivered_at)} · ${sale.delivered_by_name}`:'Pendiente de entrega'}</p>
    {pendingDeliveries&&sale.can_deliver&&<button type="button" disabled={pending||loading} onClick={()=>deliver(sale)}>{pending?'Confirmando…':'Marcar entregada'}</button>}
    {sale.payment_status==='paid'?<p>Confirmó {sale.paid_by_name} · {formatDate(sale.paid_at)}<br/>Referencia: {sale.payment_reference}</p>:canCollect&&<button type="button" disabled={pending||loading} onClick={()=>{setSelected(sale);setReference('');setError('');}}>Confirmar pago</button>}
