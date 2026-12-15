@@ -8,7 +8,7 @@ export const publicSite = {
     presentations: [
       {id:'whole',name:'Horma',weight:'3,6 kg aprox.',description:'El que corta, reparte. Y se guarda la mejor parte.',image:'/images/Provolone Cheese Log-1.png',alt:'Imagen ilustrativa de una horma entera de provolone'},
       {id:'medium',visible:false,name:'Tambor',weight:'450–500 g',description:'Parece inocente. Hasta que toca la plancha.',image:'/images/provo-lt-placeholder.png',alt:'Imagen ilustrativa del tambor de provolone envasado al vacío'},
-      {id:'small',name:'Discos',weight:'300 g',description:'El primero se comparte. El último se negocia.',image:'/images/provo-lt-placeholder.png',alt:'Imagen provisoria de la presentación de discos de provolone'},
+      {id:'small',name:'Fetas',weight:'300 g',description:'El primero se comparte. El último se negocia.',image:'/images/provo-lt-placeholder.png',alt:'Imagen provisoria de la presentación de fetas de provolone'},
     ],
   },
   // Completar solamente con el numero empresarial confirmado, con codigo de pais.

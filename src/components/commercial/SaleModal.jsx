@@ -4,11 +4,12 @@ import {useEffect,useId,useRef,useState} from 'react';
 import {saleOptions,registerPurchase} from '@/app/admin/commercial-actions';
 import {formatMoney} from '@/lib/commercial/format.mjs';
 import CustomerDetailModal from './CustomerDetailModal';
-export default function SaleModal({customer,onClose,onSaved}){
+import {newRequestKey} from '@/lib/commercial/request-key.mjs';
+export default function SaleModal({customer,onClose,onSaved,initialOptions}){
  const dialog=useRef(null),title=useId();
  const [customerId,setCustomerId]=useState(customer?.id??'');
  const [search,setSearch]=useState(''),[searchOpen,setSearchOpen]=useState(false),[creating,setCreating]=useState(false),[method,setMethod]=useState('');
- const [options,setOptions]=useState(null),[counts,setCounts]=useState({}),[pending,setPending]=useState(false),[blocked,setBlocked]=useState(false),[error,setError]=useState('');
+ const [options,setOptions]=useState(()=>initialOptions?{...initialOptions,key:newRequestKey()}:null),[counts,setCounts]=useState({}),[pending,setPending]=useState(false),[blocked,setBlocked]=useState(false),[error,setError]=useState('');
  const products=options?.products??[];
  const selectedCustomer=customer??options?.customers.find(item=>item.id===customerId);
  const normalized=search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -23,9 +24,9 @@ export default function SaleModal({customer,onClose,onSaved}){
  useEffect(()=>{
   const element=dialog.current,focus=document.activeElement,overflow=document.body.style.overflow;
   element.showModal();document.body.style.overflow='hidden';let active=true;
-  saleOptions(!customer).then(result=>{if(!active)return;if(result.error)setError(result.error);else setOptions(result);}).catch(()=>{if(active)setError('No pudimos cargar el formulario. Cerrá y volvé a intentar.');});
+  if(!initialOptions)saleOptions(!customer).then(result=>{if(!active)return;if(result.error)setError(result.error);else setOptions(result);}).catch(()=>{if(active)setError('No pudimos cargar el formulario. Cerrá y volvé a intentar.');});
   return()=>{active=false;element.close();document.body.style.overflow=overflow;if(focus?.isConnected)focus.focus();};
- },[customer]);
+ },[customer,initialOptions]);
  function close(){if(!pending&&!creating&&(!items.length||window.confirm('¿Cerrar sin registrar la venta?')))onClose();}
  function adjust(id,delta){setCounts(previous=>({...previous,[id]:Math.max(0,Math.min(9999,(previous[id]??0)+delta))}));}
  async function save(event){

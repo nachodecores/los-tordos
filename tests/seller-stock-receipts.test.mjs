@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {database,actor,ids} from './helpers/database.mjs';
+test('entregas suman stock e historial, completas y sin duplicados; sólo administración',async()=>{
+ const db=await database({through:'202612020007_seller_deliveries.sql'});
+ try{
+  await db.exec(await readFile(new URL('../supabase/migrations/202612150006_seller_stock_receipts.sql',import.meta.url),'utf8'));
+  await actor(db,'admin');
+  const products=[];
+  for(const [sku,name] of [['F','Fetas'],['H','Horma']])products.push((await db.query('select save_commercial_product(null,null,$1) id',[{sku,name,nominal_weight_grams:300,price_per_kg:'1000'}])).rows[0].id);
+  const sql='select receive_seller_stock($1,$2,$3,$4) result';
+  const key=randomUUID(),items=products.map((id,index)=>({product_id:id,quantity:index===0?2:1}));
+  let result=(await db.query(sql,[key,ids.reparto,items,'Entrega semanal'])).rows[0].result;
+  assert.equal(result.receipt_id,key);
+  assert.deepEqual(result.accounts.map(row=>row.balance).sort(),[1,2]);
+  await db.query(sql,[key,ids.reparto,[...items].reverse(),'Entrega semanal']);
+  assert.equal((await db.query('select count(*)::int n from commercial_stock_movements')).rows[0].n,2);
+  await db.query(sql,[randomUUID(),ids.reparto,products.map((id,index)=>({product_id:id,quantity:index===0?3:4})),null]);
+  result=(await db.query(sql,[key,ids.reparto,items,'Entrega semanal'])).rows[0].result;
+  assert.deepEqual(result.accounts.map(row=>row.balance),[5,5]);
+  await assert.rejects(()=>db.query(sql,[key,ids.reparto,[{...items[0],quantity:99}],null]),e=>e.code==='22023');
+  const before=(await db.query('select * from commercial_stock_accounts order by product_id')).rows;
+  await assert.rejects(()=>db.query(sql,[randomUUID(),ids.reparto,[{product_id:products[0],quantity:8},{product_id:'ffffffff-ffff-4fff-8fff-ffffffffffff',quantity:1}],null]),e=>e.code==='P0002');
+  assert.deepEqual((await db.query('select * from commercial_stock_accounts order by product_id')).rows,before);
+  await assert.rejects(()=>db.query(sql,[randomUUID(),ids.reparto,[items[0],items[0]],null]),e=>e.code==='22023');
+  await assert.rejects(()=>db.query(sql,[randomUUID(),ids.reparto,[],null]),e=>e.code==='22023');
+  await assert.rejects(()=>db.query(sql,[randomUUID(),ids.reparto,[{product_id:products[0],quantity:0}],null]),e=>e.code==='22023');
+  assert.equal((await db.query("select count(*)::int n from commercial_stock_movements where kind='entry' and actor_id=$1 and reason like 'Entrega de mercadería%'",[ids.admin])).rows[0].n,4);
+  await actor(db,'reparto');
+  assert.deepEqual((await db.query('select balance from commercial_stock_balances() order by product_id')).rows.map(row=>row.balance),[5,5]);
+  await assert.rejects(()=>db.query(sql,[randomUUID(),ids.reparto,items,null]),e=>e.code==='42501');
+  await assert.rejects(()=>db.exec('select * from private.seller_stock_receipts'),e=>e.code==='42501');
+  await actor(db,'cobranzas');await assert.rejects(()=>db.query(sql,[randomUUID(),ids.reparto,items,null]),e=>e.code==='42501');
+  await db.exec('reset role');await db.query('update staff_profiles set active=false where id=$1',[ids.reparto]);
+  await actor(db,'admin');await assert.rejects(()=>db.query(sql,[randomUUID(),ids.reparto,items,null]),/Active courier required/);
+  await db.exec('reset role');assert.equal((await db.query('select count(*)::int n from private.seller_stock_receipts')).rows[0].n,2);
+ }finally{await db.close();}
+});

@@ -5,7 +5,20 @@ import {requireActor} from "@/lib/auth/access";
 import {stockData} from "@/lib/stock/validation.mjs";
 import {saveError} from "@/lib/commercial/errors.mjs";
 import {SELLER_STOCK_WRITES_ENABLED} from '@/lib/admin/features.mjs';
-import {uuid} from '@/lib/commercial/validation.mjs';
+import {uuid,positiveInteger,text} from '@/lib/commercial/validation.mjs';
+export async function receiveSellerStock(form){
+ const {supabase}=await requireActor({permission:'stock.manage'});
+ let args;
+ try{
+  const items=JSON.parse(String(form.get('items')??''));
+  if(!Array.isArray(items)||items.length<1||items.length>100)throw new Error('Seleccioná las unidades que entregás.');
+  args={p_key:uuid(form.get('request_key'),true),p_seller:uuid(form.get('seller_id'),true),p_items:items.map(item=>({product_id:uuid(item.product_id,true),quantity:positiveInteger(item.quantity,true)})),p_reason:text(form.get('reason'),'las observaciones',950,false)};
+ }catch(error){return {error:error.message};}
+ const {data,error}=await supabase.rpc('receive_seller_stock',args);
+ if(error)return {error:error.message==='Active courier required'?'Las entregas requieren un vendedor activo.':error.message==='Request key already used'?'Esta entrega ya se registró con otros datos. Cerrá y volvé a abrir el detalle.':saveError(error)};
+ revalidatePath('/admin/stock');revalidatePath('/admin/dashboard');revalidatePath(`/admin/stock/${args.p_seller}`);
+ return {receipt:data};
+}
 export async function stockHistory(sellerId,page=1){
  const {supabase}=await requireActor({permission:'stock.read'});
  let id;
@@ -28,5 +41,7 @@ export async function recordStock(_previous,form){
   return {error:known[error.message]||saveError(error)};
  }
  revalidatePath("/admin/stock");
+ const detailPath=`/admin/stock/${args.p_courier_id}`;
+ if(form.get('return_to')===detailPath){revalidatePath(detailPath);redirect(detailPath);}
  redirect("/admin/stock?saved=1");
 }

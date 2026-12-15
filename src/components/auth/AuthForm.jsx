@@ -1,7 +1,8 @@
 "use client";
-import { useActionState } from "react";
-export default function AuthForm({ action, children, submitLabel, pendingLabel = "Procesando...", disabled = false }) {
+import { useActionState, useEffect } from "react";
+export default function AuthForm({ action, children, submitLabel, pendingLabel = "Procesando...", disabled = false,onPending }) {
   const [state, formAction, pending] = useActionState(action, {});
+  useEffect(()=>{onPending?.(pending);},[pending,onPending]);
   return <form action={formAction} className="access-form">
     {children}
     {state.error && <p role="alert" className="access-error">{state.error}</p>}

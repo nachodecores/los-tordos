@@ -156,7 +156,7 @@
 @media(max-width:800px) { .dashboard-main-navigation { --home-button-spacing:40px; } }
 .access-root .dashboard-main-navigation > .dashboard-dispatch-banner { margin-block:0; container-type:inline-size; }
 .dashboard-main-navigation .dashboard-dispatch-title { font-size:clamp(28px,10cqw,120px); }
-.access-root .dashboard-main-navigation > .dashboard-results-shortcut { background:#35483e; }
+.access-root .dashboard-main-navigation > .dashboard-results-shortcut { background:#35483e url('/images/resultados-background.svg') center / cover no-repeat; }
 .access-root .dashboard-main-navigation > .dashboard-stocks-shortcut {
  background-color:#331b30;
 }
@@ -175,8 +175,8 @@
  .access-root .dashboard-main-navigation > .dashboard-dispatch-banner { margin-inline:0; border-radius:18px; aspect-ratio:1.4; padding:24px; box-shadow:0 8px 24px #24122018; }
  .dashboard-main-navigation .dashboard-dispatch-title { font-size:clamp(26px,10cqw,100px); }
 }
-.access-root .dashboard-main-navigation > .dashboard-retail-shortcut { background:linear-gradient(135deg,#16396d,#0a142c); }
-.dashboard-main-navigation .dashboard-retail-shortcut .dashboard-dispatch-title { font-size:clamp(24px,8cqw,88px); }
+.access-root .dashboard-main-navigation > .dashboard-retail-shortcut { background:linear-gradient(90deg,#FFFDF6,#E9DFCE); }
+.dashboard-main-navigation .dashboard-retail-shortcut .dashboard-dispatch-title { font-size:clamp(24px,8cqw,88px); color:#331b30e6; }
 .retail-detail-page .dashboard-retail-section { margin-block:32px; padding-block:60px; }
 /* Degrad� horizontal m�s oscuro detr�s de los textos de los accesos. */
 .dashboard-main-navigation .dashboard-stocks-shortcut .dashboard-dispatch-title { text-align:left; }
@@ -190,8 +190,10 @@
 .dashboard-main-navigation > .dashboard-production-banner { --shortcut-shade-direction:270deg; }
 .dashboard-main-navigation > .dashboard-retail-shortcut { --shortcut-texture:url('/images/sinfingris.png'); }
 .dashboard-main-navigation > .dashboard-retail-shortcut::before {
- background-image:linear-gradient(90deg,#21151f26 0%,#21151f85 45%,#21151ff2 100%),linear-gradient(#10295299,#10295299),var(--shortcut-texture);
- background-size:auto,auto,260px auto;
+ background:#56354b;
+ -webkit-mask:url('/images/sinfingris.png') center / 260px auto repeat;
+ mask:url('/images/sinfingris.png') center / 260px auto repeat;
+ opacity:.25;
 }
 .dashboard-main-navigation > .dashboard-results-shortcut::before {
  background:linear-gradient(90deg,#15251d26,#15251de6);
@@ -252,3 +254,16 @@ main.access-root.admin-root:has(.dashboard-results-page) .panel-workspace { back
  .dashboard-main-navigation .dashboard-retail-shortcut .dashboard-dispatch-title { font-size:clamp(16px,8cqw,44px); }
 }
 .dashboard-section-shortcuts:empty { display:none; }
+
+.dashboard-main-navigation .dashboard-results-shortcut .results-title {text-align:left;}
+
+@media(min-width:900px){
+ .dashboard-main-navigation .dashboard-dispatch-banner .dashboard-dispatch-title,
+ .dashboard-main-navigation .dashboard-results-shortcut .results-title {text-align:center;align-items:center;}
+}
+.retail-detail-page .dashboard-retail-section::before {background:linear-gradient(90deg,#FFFDF6,#E9DFCE);}
+.retail-detail-page .dashboard-retail-section::after {content:"";position:absolute;inset:14px 0;z-index:-1;pointer-events:none;background:#56354B;-webkit-mask:url('/images/sinfingris.png') center / 260px auto repeat;mask:url('/images/sinfingris.png') center / 260px auto repeat;opacity:.25;}
+.access-root .retail-detail-page .dashboard-retail-section>h2 {color:#331B30;}
+.panel-shell:has(.seller-dashboard) {position:relative;isolation:isolate;background:linear-gradient(90deg,#FFFDF6,#E9DFCE);}
+.panel-shell:has(.seller-dashboard)::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:#56354B;-webkit-mask:url('/images/sinfingris.png') center / 260px auto repeat;mask:url('/images/sinfingris.png') center / 260px auto repeat;opacity:.25;}
+.panel-shell:has(.seller-dashboard) .panel-workspace,.panel-shell:has(.seller-dashboard) .panel-content {background:transparent;}

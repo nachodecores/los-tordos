@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {database,actor,ids} from './helpers/database.mjs';
+
+test('comisiones nuevas cobradas, tarifas históricas, pagos parciales e idempotencia con permisos',async()=>{
+ const db=await database({through:'202612020007_seller_deliveries.sql'});
+ async function sqlMigration(name){await db.exec(await readFile(new URL(`../supabase/migrations/${name}`,import.meta.url),'utf8'));}
+ const purchaseSql='select register_seller_purchase($1,$2,$3) result';
+ const summary=async()=> (await db.query('select seller_account_detail($1) result',[ids.reparto])).rows[0].result;
+ try{
+  await sqlMigration('202612150002_multi_product_purchases.sql');
+  await sqlMigration('202612150003_purchase_payment_method.sql');
+  await actor(db,'admin');
+  const products=[];
+  for(const [sku,name,grams] of [['F','Fetas',300],['H','Horma',3600],['X','Especial',450]]){
+   products.push((await db.query('select save_commercial_product(null,null,$1) id',[{sku,name,nominal_weight_grams:grams,price_per_kg:'1000'}])).rows[0].id);
+  }
+  const customer=(await db.query('select save_seller_customer(null,null,null,$1) id',[{name:'Cliente comisiones',phone:'+59899123456',address_text:'Calle 123'}])).rows[0].id;
+  await actor(db,'reparto');
+  const oldSale=(await db.query('select register_seller_sale($1,$2,$3,1,1,null) id',[randomUUID(),customer,products[0]])).rows[0].id;
+  await actor(db,'cobranzas');await db.query('select confirm_seller_sale_payment($1,$2)',[oldSale,'Pago anterior']);
+  await db.exec('reset role');await sqlMigration('202612150005_seller_commissions.sql');
+  await sqlMigration('202612150007_seller_commission_statement.sql');
+  await actor(db,'admin');
+  let account=await summary();
+  assert.equal(account.commissions.earned,'0');assert.equal(account.commissions.balance,'0');
+  await actor(db,'reparto');
+  const key=randomUUID(),items=products.slice(0,2).map((id,index)=>({product_id:id,version:1,quantity:index===0?2:1}));
+  await db.query(purchaseSql,[key,customer,items]);
+  const lines=(await db.query('select id,commission_unit_amount,commission_eligible from seller_sales where purchase_id=$1 order by product_name',[key])).rows;
+  assert.deepEqual(lines.map(row=>row.commission_unit_amount),['100.00','250.00']);
+  assert.ok(lines.every(row=>row.commission_eligible));
+  assert.equal((await summary()).commissions.earned,'0');
+  await db.exec('reset role');await db.exec('update private.seller_commission_rates set unit_amount=999');
+  await actor(db,'cobranzas');
+  await db.query('select confirm_seller_sale_payment($1,$2)',[lines[0].id,'Banco']);
+  await db.query('select confirm_seller_sale_payment($1,$2)',[lines[1].id,'Banco']);
+  await assert.rejects(()=>summary(),e=>e.code==='42501');
+  await actor(db,'admin');account=await summary();
+  assert.equal(account.commissions.earned,'450.00');assert.equal(account.commissions.balance,'450.00');
+  assert.equal(account.sales_summary.count,2);assert.equal(account.sales_summary.amount,'4500.00');
+  assert.equal(account.sales.length,2);assert.ok(account.sales.every(sale=>sale.paid));
+  const paySql='select record_seller_commission_payment($1,$2,$3,$4,$5,$6) id';
+  const payKey=randomUUID(),args=[payKey,ids.reparto,'150',account.today,'transfer','Comprobante 123'];
+  const paymentId=(await db.query(paySql,args)).rows[0].id;
+  assert.equal((await db.query(paySql,args)).rows[0].id,paymentId);
+  account=await summary();assert.equal(account.commissions.paid,'150.00');assert.equal(account.commissions.balance,'300.00');assert.equal(account.payment_count,1);
+  assert.equal(account.payments[0].actor_name,'admin');
+  let statement=(await db.query('select seller_commission_statement($1) result',[ids.reparto])).rows[0].result;
+  assert.equal(statement.balance,'300.00');assert.equal(statement.total_count,2);
+  assert.equal(statement.movements[0].kind,'payment');assert.equal(statement.movements[0].amount,'-150.00');assert.equal(statement.movements[0].balance,'300.00');
+  assert.equal(statement.movements[1].kind,'commission');assert.equal(statement.movements[1].amount,'450.00');assert.equal(statement.movements[1].balance,'450.00');
+  assert.equal(statement.movements[1].items.length,2);
+  await assert.rejects(()=>db.query(paySql,[payKey,ids.reparto,'160',account.today,'transfer','Comprobante 123']),e=>e.code==='22023');
+  await assert.rejects(()=>db.query(paySql,[randomUUID(),ids.reparto,'301',account.today,'transfer','Exceso']),e=>e.code==='23514');
+  await assert.rejects(()=>db.query(paySql,[randomUUID(),ids.reparto,'0',account.today,'transfer','Cero']),e=>e.code==='22023');
+  await assert.rejects(()=>db.query(paySql,[randomUUID(),ids.reparto,'1','2999-01-01','transfer','Futuro']),e=>e.code==='22023');
+  assert.equal((await summary()).commissions.balance,'300.00');
+  await assert.rejects(()=>db.exec('delete from seller_commission_payments'),e=>e.code==='42501');
+  await actor(db,'reparto');
+  assert.equal((await summary()).commissions.balance,'300.00');
+  await assert.rejects(()=>db.query('select seller_account_detail($1)',[ids.admin]),e=>e.code==='42501');
+  await assert.rejects(()=>db.query('select seller_commission_statement($1)',[ids.admin]),e=>e.code==='42501');
+  await assert.rejects(()=>db.query(paySql,[randomUUID(),ids.reparto,'1',account.today,'transfer','No autorizado']),e=>e.code==='42501');
+  assert.equal((await db.query('select count(*)::int n from seller_commission_payments')).rows[0].n,1);
+  await assert.rejects(()=>db.exec('update seller_commission_earnings set amount=9999'),e=>e.code==='42501');
+  // Un producto sin tarifa se indica explícitamente: no inventa una comisión cero.
+  const unknown=(await db.query('select register_seller_sale($1,$2,$3,1,1,null) id',[randomUUID(),customer,products[2]])).rows[0].id;
+  await actor(db,'cobranzas');await db.query('select confirm_seller_sale_payment($1,$2)',[unknown,'Sin tarifa']);
+  await actor(db,'admin');assert.equal((await summary()).commissions.missing_rates,1);
+  await db.query(paySql,[randomUUID(),ids.reparto,'300',account.today,'other','Saldo restante']);
+  assert.equal((await summary()).commissions.balance,'0.00');
+  await assert.rejects(()=>db.query(paySql,[randomUUID(),ids.reparto,'1',account.today,'transfer','Saldo agotado']),e=>e.code==='23514');
+  await actor(db,'reparto');
+  const additional=(await db.query('select register_seller_sale($1,$2,$3,1,1,null) id',[randomUUID(),customer,products[0]])).rows[0].id;
+  await actor(db,'cobranzas');await db.query('select confirm_seller_sale_payment($1,$2)',[additional,'Nuevo ingreso']);
+  await assert.rejects(()=>db.query('select seller_commission_statement($1)',[ids.reparto]),e=>e.code==='42501');
+  await actor(db,'admin');
+  for(let index=0;index<21;index++)await db.query(paySql,[randomUUID(),ids.reparto,'1',account.today,'transfer',`Parcial ${index}`]);
+  statement=(await db.query('select seller_commission_statement($1) result',[ids.reparto])).rows[0].result;
+  assert.equal(statement.balance,'978.00');assert.equal(statement.movements[0].balance,'978.00');assert.equal(statement.total_count,25);assert.equal(statement.movements.length,20);
+  const older=(await db.query('select seller_commission_statement($1,2) result',[ids.reparto])).rows[0].result;
+  assert.equal(older.movements.length,5);assert.equal(older.movements.at(-1).balance,'450.00');assert.equal(older.balance,'978.00');
+  const empty=(await db.query('select seller_commission_statement($1,3) result',[ids.reparto])).rows[0].result;
+  assert.equal(empty.total_count,25);assert.equal(empty.movements.length,0);
+  await db.exec('reset role');
+  assert.equal((await db.query('select commission_eligible from seller_sales where id=$1',[oldSale])).rows[0].commission_eligible,false);
+  assert.equal((await db.query('select count(*)::int n from seller_commission_earnings where sale_id=$1',[oldSale])).rows[0].n,0);
+ }finally{await db.close();}
+});

@@ -1109,7 +1109,8 @@
 .sale-purchase-total {display:flex;justify-content:space-between;gap:16px;font-size:20px;}
 .seller-dashboard {padding-bottom:84px;}
 .seller-register-floating {position:fixed;z-index:25;bottom:calc(var(--panel-footer-height,64px) + 16px);left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 40px));min-height:52px;padding:14px 24px;border:1px solid #F3DB7E55;border-radius:28px;background:#331B30;color:#F3DB7E;box-shadow:0 6px 22px #21151f33;font:700 16px Arial,sans-serif;cursor:pointer;}
-.seller-register-floating:hover {background:#56354B;}
+.seller-register-floating {background:#F3DB7E;color:#331B30;border-color:#C7A45A;font-weight:800;box-shadow:0 6px 24px #21151f40;}
+.seller-register-floating:hover {background:#f8e6a1;}
 .seller-register-floating:focus-visible {outline:3px solid #C7A45A;outline-offset:3px;}
 .sale-customer-results {padding:12px;border:1px solid #80657855;border-radius:8px;margin-top:8px;}
 .sale-customer-results ul {list-style:none;padding:0;margin:0 0 12px;max-height:180px;overflow-y:auto;}
@@ -1117,3 +1118,143 @@
 .sale-customer-results small {font-size:12px;font-weight:400;}
 .sale-customer-results>button {margin:4px 8px 4px 0;}
 .sale-selected-customer {margin:12px 0 0;font-size:14px;}
+.seller-dashboard-block h2.seller-stock-title {font-family:var(--font-stock-title,'Arial Black'),sans-serif;font-weight:400;font-size:clamp(26px,5vw,34px);letter-spacing:-.035em;}
+.seller-delivered-sales {list-style:none;padding:0;margin:0;}
+.seller-delivered-sales>li {padding:18px 0;border-bottom:1px solid #80657833;}
+.seller-sale-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.seller-sale-heading>strong {min-width:0;overflow-wrap:anywhere;}
+.seller-sale-status {flex-shrink:0;padding:4px 8px;border-radius:16px;background:#F3DB7E66;color:#331B30;font-size:12px;}
+.seller-sale-status.is-paid {background:#dce8dc;color:#284732;}
+.seller-delivered-sales p {margin:8px 0;font-size:14px;}
+
+.seller-dashboard-block + .seller-dashboard-block,.seller-dashboard>p[role="status"] + .seller-dashboard-block {margin-top:48px;padding-top:32px;}
+
+.access-root .seller-register-floating {width:min(420px,calc(100vw - 32px));min-height:64px;padding:18px 28px;border-radius:34px;background:#F3DB7E;color:#331B30;border:1px solid #C7A45A;font:800 19px/1.2 Arial,sans-serif;}
+.access-root .seller-register-floating:hover {background:#f8e6a1;}
+.sale-customer-results li button {display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
+.sale-customer-results li button strong {min-width:0;text-align:left;}
+.sale-customer-results li button small {flex-shrink:0;white-space:nowrap;}
+.sale-customer-results>button {display:block;margin:8px 0 0 auto;}
+.sale-selected-customer strong {display:block;font-size:22px;line-height:1.25;margin-bottom:5px;}
+
+.seller-stock-section {border-top:0;padding-top:0;}
+.seller-stock-section .seller-stock-title {text-align:right;margin-bottom:8px;}
+.seller-stock-panel {margin-bottom:0;padding:8px 24px 0;}
+.seller-stock-panel .seller-inventory {margin:0;}
+.seller-stock-panel .seller-inventory li {padding:24px 0;border-bottom:1px solid #f3db7e26;gap:20px;}
+.seller-stock-product-name {font-size:clamp(16px,3vw,21px);font-weight:600;line-height:1.35;min-width:0;overflow-wrap:anywhere;}
+.seller-stock-balance {flex-shrink:0;display:grid;justify-items:center;gap:8px;min-width:100px;}
+.seller-stock-panel .seller-stock-balance strong {font-size:clamp(48px,9vw,76px);line-height:1.1;}
+.seller-stock-panel .indicator-value {justify-content:center;}
+.seller-stock-panel .seller-stock-balance small {font-size:12px;font-weight:400;color:#e5d8e1;}
+.access-root .seller-stock-movements {display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:14px 0;color:#F3DB7E;text-decoration:none;font-size:14px;}
+.seller-stock-movements span {font-size:24px;}
+@media(max-width:550px){.seller-stock-panel {padding-inline:18px;}.seller-stock-panel .seller-inventory li {padding-block:20px;}.seller-stock-balance {min-width:88px;}}
+/* Saldos: una fila por vendedor y productos agrupados, sin botones voluminosos. */
+.retail-stock-balances {border-radius:8px;border-color:#d8cbbb;}
+.retail-stock-balances .commerce-table {table-layout:fixed;}
+.retail-stock-seller-column {width:30%;}
+.retail-stock-history-column {width:48px;}
+.retail-stock-balances .commerce-table thead th {padding:10px 8px;background:#eee4c5;color:#331B30;border-bottom:1px solid #d8cbbb;font-weight:700;overflow-wrap:normal;}
+.retail-stock-balances .commerce-table thead th:first-child[rowspan] {text-align:left;padding-left:14px;}
+.retail-stock-product-label {display:block;line-height:1.3;}
+.retail-stock-balances .commerce-table tbody th {padding:14px;background:#f8f1da;color:#331B30;border-top:1px solid #e3d8c2;font-size:13px;line-height:1.35;overflow-wrap:normal;word-break:normal;}
+.retail-stock-balances .commerce-table td {padding:4px;background:#fbf7e9;border-top:1px solid #e3d8c2;}
+.access-root .retail-stock-balances .retail-stock-balance-button {display:block;width:100%;min-height:48px;padding:8px 2px;border:0;border-radius:4px;background:transparent;color:#331B30;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;}
+.access-root .retail-stock-balances .retail-stock-balance-button:hover,.access-root .retail-stock-balances .retail-stock-balance-button[aria-expanded=true] {background:#F3DB7E66;}
+.retail-stock-balance-value {font-size:18px;font-variant-numeric:tabular-nums;}
+.access-root .retail-stock-balances .retail-stock-history-button {display:grid;place-items:center;width:40px;min-height:44px;margin:auto;padding:8px;border:0;background:transparent;color:#56354B;}
+.retail-stock-balances svg {width:19px;height:19px;vertical-align:middle;}
+.retail-stock-balances button:focus-visible {outline:2px solid #56354B;outline-offset:-2px;}
+@media(max-width:550px){.retail-stock-balances .commerce-table thead th {padding:8px 4px;font-size:10px;}.retail-stock-balances .commerce-table tbody th {padding:10px 8px;font-size:12px;}.retail-stock-balances .commerce-table thead th:first-child[rowspan] {padding-left:8px;}.retail-stock-history-column {width:42px;}.access-root .retail-stock-balances .retail-stock-balance-button {font-size:17px;}.retail-stock-balances small {font-size:9px;}}
+.seller-detail-person {display:flex;align-items:center;gap:12px;margin:12px 0 28px;font-size:21px;}
+.seller-detail-person small {font-size:12px;}
+.seller-detail-balances {margin:0 0 24px;}
+.seller-detail-balances>div {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #80657833;}
+.seller-detail-balances dt {font-weight:600;}
+.seller-detail-balances dd {margin:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;}
+.seller-detail-balances small {font-size:12px;font-weight:400;}
+.seller-inventory-detail {width:min(640px,calc(100vw - 24px));max-height:88dvh;overflow-y:auto;}
+.seller-inventory-detail .production-modal-heading .seller-detail-person {margin:0;min-width:0;}
+.seller-inventory-detail .seller-detail-person h2 {font-size:22px;overflow-wrap:anywhere;}
+.seller-account-section {border-top:1px solid #80657844;margin-top:28px;padding-top:24px;}
+.seller-account-section h3 small {display:block;font-size:13px;font-weight:400;margin-top:6px;}
+.seller-account-totals {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0;}
+.seller-account-totals>div {display:grid;gap:8px;}
+.seller-account-totals span {font-size:12px;}
+.seller-account-totals strong {font-size:20px;}
+.seller-account-sales,.seller-payment-history ul {list-style:none;padding:0;margin:16px 0;}
+.seller-account-sales li,.seller-payment-history li {padding:14px 0;border-bottom:1px solid #80657833;}
+.seller-account-sales li>div {display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;}
+.seller-account-sales p {font-size:13px;margin:8px 0;}
+.seller-account-sales small {font-size:11px;}
+.seller-commission-balance {display:block;font-family:var(--font-indicator),sans-serif;font-weight:900;font-size:36px;margin:16px 0;}
+.seller-account-section .seller-detail-balances dd {font-size:18px;}
+.seller-payment-form {margin-top:20px;}
+.seller-payment-history {margin-top:24px;}
+.seller-payment-history summary {cursor:pointer;padding:10px 0;}
+.seller-payment-history li {display:grid;gap:6px;font-size:13px;overflow-wrap:anywhere;}
+.seller-stock-receipt {margin:20px 0;padding:16px;border:1px solid #d8cbbb;border-radius:8px;background:#fbf7e9;}
+
+.commission-history-modal {width:min(600px,calc(100vw - 24px));max-height:88dvh;overflow-y:auto;}
+.commission-statement-balance {display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0;border-bottom:1px solid #80657844;}
+.commission-statement-balance strong {font-size:25px;font-family:var(--font-indicator),sans-serif;font-weight:900;}
+.commission-statement-list {list-style:none;padding:0;margin:0;}
+.commission-statement-list>li {padding:20px 0;border-bottom:1px solid #80657833;}
+.commission-movement-heading {display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+.commission-movement-heading>span {font-weight:700;white-space:nowrap;}
+.commission-credit {color:#317260;}
+.commission-debit {color:#99434b;}
+.commission-statement-list p {font-size:14px;margin:8px 0;}
+.commission-statement-list small {font-size:12px;}
+.commission-running-balance {display:flex;justify-content:flex-end;align-items:baseline;gap:10px;margin-top:12px;font-size:13px;}
+.commission-running-balance strong {font-size:17px;}
+.seller-detail-commission-summary {margin:8px 0 28px;padding:18px;border:1px solid #e3d8c2;border-radius:10px;background:#fbf7e9;color:#331B30;}
+.seller-detail-commission-summary h3 {margin-top:0;}
+.seller-detail-commission-summary .seller-commission-balance {font-size:42px;color:#331B30;}
+.access-root .seller-balance-history-link {display:block;min-height:36px;margin:0 0 16px;padding:4px 0;border:0;background:transparent;color:#806578;font-size:12px;font-weight:400;text-decoration:underline;text-underline-offset:3px;}
+.access-root .seller-balance-history-link:hover {background:transparent;color:#331B30;}
+.retail-stock-seller-column {width:76px;}
+.retail-stock-balances .commerce-table tbody th[scope=row],.retail-stock-balances .commerce-table thead th:first-child[rowspan] {text-align:center;padding-inline:6px;}
+.seller-inventory-detail .production-modal-heading .seller-detail-person {flex:1;overflow:hidden;gap:8px;}
+.seller-inventory-detail .seller-detail-person .user-avatar {flex-shrink:0;}
+.seller-inventory-detail .seller-detail-person h2 {font-size:clamp(12px,3.8vw,18px);white-space:nowrap;overflow-wrap:normal;line-height:1.25;letter-spacing:-.025em;}
+@media(max-width:550px){.retail-stock-seller-column {width:62px;}}
+.seller-detail-stock-card {padding:22px;margin:28px 0 20px;}
+.seller-detail-stock-card h3 {margin:0 0 18px;font-family:var(--font-stock-title,'Arial Black'),sans-serif;font-weight:400;font-size:26px;letter-spacing:-.035em;color:#F3DB7E;}
+.seller-detail-stock-card .seller-detail-balances>div {border-color:#F3DB7E26;padding:18px 0;}
+.seller-detail-stock-card .seller-detail-balances dt {color:#F3DB7E;}
+.seller-detail-stock-card .seller-detail-balances dd {font-family:var(--font-indicator),sans-serif;font-weight:900;font-size:42px;color:#F3DB7E;}
+.seller-detail-stock-card .seller-detail-balances dd small {color:#e5d8e1;}
+.access-root .seller-detail-stock-card>button {min-height:40px;margin:4px 8px 4px 0;padding:8px 12px;border:1px solid #F3DB7E55;background:transparent;color:#F3DB7E;font-size:12px;}
+.access-root .seller-detail-stock-card>button:hover {background:#F3DB7E12;}
+@media(max-width:550px){.seller-detail-stock-card {padding:18px;}}
+.seller-detail-stock-card .seller-detail-balances {margin-bottom:4px;}
+.access-root .seller-detail-stock-card>button.seller-stock-history-link {display:block;min-height:36px;margin:0 0 16px;padding:4px 0;border:0;background:transparent;color:#e5d8e1;font-size:12px;font-weight:400;text-decoration:underline;text-underline-offset:3px;}
+.access-root .seller-detail-stock-card>button.seller-stock-history-link:hover {background:transparent;color:#F3DB7E;}
+.seller-inventory-detail.seller-detail-page {width:100%;max-width:720px;max-height:none;overflow:visible;margin:12px auto 48px;}
+.seller-detail-page .production-modal-heading .seller-detail-person {margin:0;min-width:0;gap:8px;}
+.seller-detail-page .seller-detail-person h1 {font-size:clamp(14px,3.8vw,20px);white-space:nowrap;line-height:1.25;letter-spacing:-.025em;}
+.access-root .retail-stock-balances a.retail-stock-history-button {display:grid;place-items:center;width:40px;min-height:44px;margin:auto;padding:8px;color:#56354B;text-decoration:none;box-sizing:border-box;}
+.retail-stock-balances a:focus-visible {outline:2px solid #56354B;outline-offset:2px;}
+.access-root .seller-register-payment {display:block;width:min(420px,100%);min-height:64px;margin:20px auto 0;padding:18px 28px;border:1px solid #C7A45A;border-radius:34px;background:#F3DB7E;color:#331B30;box-shadow:0 6px 24px #21151f40;font:800 19px/1.2 Arial,sans-serif;cursor:pointer;}
+.access-root .seller-register-payment:hover {background:#f8e6a1;}
+.access-root .seller-register-payment:focus-visible {outline:3px solid #C7A45A;outline-offset:3px;}
+.access-root .seller-register-payment:disabled {opacity:.5;cursor:not-allowed;box-shadow:none;}
+.access-root .seller-detail-stock-card>button.seller-deliver-stock {display:block;width:min(420px,100%);min-height:64px;margin:20px auto 12px;padding:18px 28px;border:1px solid #C7A45A;border-radius:34px;background:#F3DB7E;color:#331B30;box-shadow:0 6px 24px #21151f40;font:800 19px/1.2 Arial,sans-serif;cursor:pointer;}
+.access-root .seller-detail-stock-card>button.seller-deliver-stock:hover {background:#f8e6a1;}
+.access-root .seller-detail-stock-card>button.seller-deliver-stock:focus-visible {outline:3px solid #C7A45A;outline-offset:3px;}
+.access-root .seller-detail-stock-card>button.seller-deliver-stock:disabled {opacity:.5;cursor:not-allowed;box-shadow:none;}
+.seller-stock-card-heading {display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+.seller-detail-stock-card .seller-stock-card-heading h3 {margin:0;}
+.access-root .seller-stock-edit {display:grid;place-items:center;width:44px;min-height:44px;padding:10px;border:0;background:transparent;color:#F3DB7E;}
+.seller-stock-edit svg {width:21px;height:21px;}
+.access-root .seller-stock-edit:hover {background:#F3DB7E12;}
+.seller-stock-edit:focus-visible {outline:2px solid #F3DB7E;outline-offset:2px;}
+.seller-detail-stock-card {padding:16px 20px;margin:22px 0 16px;}
+.seller-stock-card-heading {margin-bottom:6px;}
+.seller-detail-stock-card .seller-detail-balances>div {padding:10px 0;}
+.seller-detail-stock-card .seller-detail-balances dd {font-size:34px;}
+.access-root .seller-detail-stock-card>button.seller-stock-history-link {margin-bottom:8px;min-height:32px;}
+.access-root .seller-detail-stock-card>button.seller-deliver-stock {min-height:56px;margin:12px auto 6px;padding:14px 24px;font-size:18px;}
+@media(max-width:550px){.seller-detail-stock-card {padding:14px 16px;}}

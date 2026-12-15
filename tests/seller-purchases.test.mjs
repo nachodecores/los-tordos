@@ -11,7 +11,7 @@ test('compra multiproducto atómica, idempotente y con cobro y entrega agrupados
   await db.exec(await readFile(new URL('../supabase/migrations/202612150003_purchase_payment_method.sql',import.meta.url),'utf8'));
   await actor(db,'admin');
   const products=[];
-  for(const [sku,name,grams] of [['A','Discos',300],['B','Horma',3600]]){
+  for(const [sku,name,grams] of [['A','Fetas',300],['B','Horma',3600]]){
    products.push((await db.query('select save_commercial_product(null,null,$1) id',[{sku,name,nominal_weight_grams:grams,price_per_kg:'1000'}])).rows[0].id);
   }
   const customer=(await db.query('select save_seller_customer(null,null,null,$1) id',[{name:'Cliente',phone:'+59899123456',address_text:'Calle 123'}])).rows[0].id;
@@ -53,5 +53,13 @@ test('compra multiproducto atómica, idempotente y con cobro y entrega agrupados
   const paid=(await db.query('select customer_sale_history($1) h',[customer])).rows[0].h;
   assert.equal(paid.length,1);assert.equal(paid[0].payment_status,'paid');
   await assert.rejects(()=>db.query(sql,[randomUUID(),customer,items]),e=>e.code==='42501');
+  await db.exec('reset role');
+  await db.query("update commercial_products set name='Discos' where id=$1",[products[0]]);
+  await db.query("update seller_sales set product_name='Discos' where product_id=$1",[products[0]]);
+  const before=(await db.query('select id,package_count,total_amount,total_kg,payment_status,delivered_at from seller_sales order by id')).rows;
+  await db.exec(await readFile(new URL('../supabase/migrations/202612150004_rename_discos_fetas.sql',import.meta.url),'utf8'));
+  assert.deepEqual((await db.query('select id,package_count,total_amount,total_kg,payment_status,delivered_at from seller_sales order by id')).rows,before);
+  assert.equal((await db.query('select name from commercial_products where id=$1',[products[0]])).rows[0].name,'Fetas');
+  assert.equal((await db.query('select product_name from seller_sales where product_id=$1',[products[0]])).rows[0].product_name,'Fetas');
  }finally{await db.close();}
 });
