@@ -5,7 +5,7 @@ import { formatDateOnly } from "@/lib/commercial/format.mjs";
 import DecimalInput from "@/components/commercial/DecimalInput";
 import DateInput from "@/components/commercial/DateInput";
 
-import {Fragment,useEffect,useId,useRef,useState} from "react";
+import {Fragment,useEffect,useRef,useState} from "react";
 import PanelIcon from "@/components/admin/PanelIcon";
 import {saveDispatchRow,saveDispatchDelivery,deleteDispatch,deleteDispatchRow} from "@/app/admin/dispatches/actions";
 import {DESTINATIONS,dispatchDestinationOptions} from "@/lib/production/dispatch-validation.mjs";
@@ -114,8 +114,8 @@ function ReadCells({record,product}){
  const number=value=>value==null||value===""?"":formatKg(value);
  return <><td>{record?.[product+"_count"]||""}</td><td>{number(record?.[product+"_kg"])}</td></>;
 }
-function DispatchGroup({date,dispatches,customers,onDeleted,expanded,onToggle,canEdit,canDeliver,canManage,canCreate}){
- const contentId=useId();
+function DispatchGroup({date,dispatches,customers,onDeleted,expanded,canEdit,canDeliver,canManage,canCreate}){
+ const contentId=`dispatch-list-${date}`;
  const dateLabel=formatDateOnly(date);
  const [drafts,setDrafts]=useState(()=>dispatches.length?[]:[requestKey()]);
  const saved=useRef(new Map(dispatches.map(row=>[row.id,{id:row.id,version:row.version}])));
@@ -139,9 +139,8 @@ function DispatchGroup({date,dispatches,customers,onDeleted,expanded,onToggle,ca
   }catch{setError("No pudimos confirmar la eliminación. Recargá la página para comprobar el estado.");}
   finally{setDeleting(false);}
  }
- return <section className={`dispatch-group${expanded?"":" dispatch-group-collapsed"}`} aria-label={dateLabel}>
-  <div className="dispatch-group-heading"><h2><button type="button" className="dispatch-toggle" aria-expanded={expanded} aria-controls={contentId} onClick={onToggle}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="dispatch-chevron"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>{dateLabel}</button></h2></div>
-  <div id={contentId} hidden={!expanded}>
+ return <section id={contentId} className="dispatch-group" hidden={!expanded} aria-label={dateLabel}>
+  <div>
   {error&&<p role="alert" className="access-error">{error}</p>}
   {stockWarning&&<p role="alert" className="dairy-stock-warning">{stockWarning}</p>}
   <div className="commerce-table-wrap dispatch-sheet dispatch-compact-sheet" inert={deleting?true:undefined} role="region" aria-label={`Planilla del ${formatDateOnly(date)}`} tabIndex={0}><table className="commerce-table"><caption className="commerce-visually-hidden">{dateLabel}</caption><colgroup>{canDeliver&&<col className="dispatch-delivery-column"/>}<col className="dispatch-customer-column"/>{products.map(([key])=><Fragment key={key}><col className="dispatch-units-column"/><col className="dispatch-weight-column"/></Fragment>)}<col className="dispatch-actions-column"/></colgroup><thead><tr>{canDeliver&&<th rowSpan="2" scope="col" className="dispatch-delivery-cell"><span className="commerce-visually-hidden">Entregado</span></th>}<th rowSpan="2" scope="col">Cliente</th>{products.map(([key,label])=><th key={key} colSpan="2" scope="colgroup">{label}</th>)}<th rowSpan="2" scope="col" className={canManage?"dispatch-delete-cell":""}>{canManage&&<button type="button" className="table-icon-button dispatch-delete-icon" aria-label={deleting?"Eliminando despacho":"Eliminar despacho"} title="Eliminar despacho" disabled={deleting||pendingRows>0} onClick={remove}><PanelIcon name="delete"/></button>}</th></tr><tr>{products.map(([key])=><ProductHeaders key={key} portion={key==="portion"} sorted={key==="provolone"}/>)}</tr></thead>
@@ -156,9 +155,10 @@ export default function DispatchTable({dispatches,customers,canEdit=false,canDel
  const [removedDates,setRemovedDates]=useState([]);
  const [operationWarning,setOperationWarning]=useState('');
  const [expandedDate,setExpandedDate]=useState(()=>dispatches.map(row=>row.dispatch_date).sort().at(-1)??null);
- const [historyOpen,setHistoryOpen]=useState(false);
- const historyId=useId();
+
+
  const orderedDates=[...dates].sort((a,b)=>b.localeCompare(a));
+ const activeDate=dates.includes(expandedDate)?expandedDate:orderedDates[0]??null;
  const [batchDate,setBatchDate]=useState("");
  const [creating,setCreating]=useState(false);
  const [notice,setNotice]=useState("");
@@ -167,18 +167,19 @@ export default function DispatchTable({dispatches,customers,canEdit=false,canDel
   if(!batchDate)return;
   if(dates.includes(batchDate))setNotice("Ese despacho ya está en el histórico. Podés agregar filas en su tabla.");
   else{setDates(previous=>[...previous,batchDate]);setNotice("");}
-  if(batchDate!==[...dates,batchDate].sort().at(-1))setHistoryOpen(true);
   setExpandedDate(batchDate);
   setCreating(false);
  }
- const renderDispatch=date=><DispatchGroup key={date} date={date} expanded={expandedDate===date} onToggle={()=>setExpandedDate(previous=>previous===date?null:date)} dispatches={removedDates.includes(date)?[]:dispatches.filter(row=>row.dispatch_date===date)} customers={customers} canEdit={canEdit} canDeliver={canDeliver} canManage={canManage} canCreate={canCreate} onDeleted={warning=>{setOperationWarning(warning??'');setDates(previous=>previous.filter(value=>value!==date));setRemovedDates(previous=>[...previous,date]);}}/>;
+ const renderDispatch=date=><DispatchGroup key={date} date={date} expanded={activeDate===date} dispatches={removedDates.includes(date)?[]:dispatches.filter(row=>row.dispatch_date===date)} customers={customers} canEdit={canEdit} canDeliver={canDeliver} canManage={canManage} canCreate={canCreate} onDeleted={warning=>{setOperationWarning(warning??'');setDates(previous=>previous.filter(value=>value!==date));setRemovedDates(previous=>[...previous,date]);}}/>;
  return <section aria-label="Planilla de despachos">
-  <header className="dashboard-dispatch-banner dispatch-page-banner"><Image src="/images/despachos.jpeg" alt="" fill sizes="(max-width: 800px) 100vw, calc(100vw - 238px)" className="dashboard-dispatch-photo"/><h1 className="dashboard-dispatch-title">PEDIDOS / DESPACHOS</h1></header><div className="dispatch-toolbar dispatch-page-heading dispatch-create-toolbar">{canCreate&&<button type="button" onClick={()=>{setCreating(true);setNotice("");}}>Crear lista de pedidos</button>}</div>
+  <header className="dashboard-dispatch-banner dispatch-page-banner"><Image src="/images/despachos.jpeg" alt="" fill sizes="(max-width: 800px) 100vw, calc(100vw - 238px)" className="dashboard-dispatch-photo"/><h1 className="dashboard-dispatch-title">PEDIDOS / DESPACHOS</h1></header><div className="dispatch-list-navigation">
+   {canCreate&&<button type="button" className="dispatch-create-list-button" onClick={()=>{setCreating(true);setNotice("");}}>Crear lista de pedidos</button>}
+   {orderedDates.length>0&&<nav className="dispatch-date-navigation" aria-label="Listas de pedidos por fecha">{orderedDates.map(date=><button key={date} type="button" className={`dispatch-date-button${activeDate===date?' is-selected':''}`} aria-pressed={activeDate===date} aria-controls={`dispatch-list-${date}`} onClick={()=>setExpandedDate(date)}>{formatDateOnly(date)}</button>)}</nav>}
+  </div>
   {creating&&<form className="dispatch-toolbar dispatch-create-form" onSubmit={create}><label>Fecha del despacho<DateInput required value={batchDate} onChange={setBatchDate}/></label><button type="button" onClick={()=>setCreating(false)}>Cancelar</button><button type="submit">Crear tabla</button></form>}
   {notice&&<p role="status">{notice}</p>}
   {operationWarning&&<p role="alert" className="dairy-stock-warning">{operationWarning}</p>}
-  {orderedDates.length>0&&renderDispatch(orderedDates[0])}
-  {orderedDates.length>1&&<><button type="button" className="dispatch-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={()=>setHistoryOpen(previous=>!previous)}><span aria-hidden="true">{historyOpen?'▾':'▸'}</span> Despachos anteriores</button><div id={historyId} hidden={!historyOpen}>{orderedDates.slice(1).map(renderDispatch)}</div></>}
+  {orderedDates.map(renderDispatch)}
   {!dates.length&&<p className="commerce-empty">Todavía no hay despachos. Creá el primero para comenzar.</p>}
  </section>;
 }

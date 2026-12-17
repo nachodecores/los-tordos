@@ -155,3 +155,16 @@
 .cost-bar-with-share { position:relative; display:block; margin-right:60px; }
 .cost-bar-with-share > small { position:absolute; top:50%; margin-left:8px; transform:translateY(-50%); text-align:left; }
 .cost-horizontal-chart .cost-x-track { background-image:none; border:0; }
+
+.unit-cost-breakdown {margin:20px 0 28px;}
+.unit-cost-breakdown h3 {font-size:15px;color:#56354B;margin:0 0 16px;}
+.unit-cost-table-wrap {width:100%;overflow-x:auto;}
+.unit-cost-breakdown table {width:100%;border-collapse:collapse;table-layout:fixed;color:#331B30;font-size:13px;}
+.unit-cost-breakdown th,.unit-cost-breakdown td {padding:11px 8px;border-bottom:1px solid #80657833;text-align:right;vertical-align:middle;font-variant-numeric:tabular-nums;}
+.unit-cost-breakdown th:first-child {width:37%;text-align:left;}
+.unit-cost-breakdown tbody th {font-weight:500;}
+.unit-cost-breakdown td {white-space:nowrap;}
+.unit-cost-breakdown thead th {font-size:12px;color:#806578;}
+.unit-cost-breakdown tfoot :is(th,td) {font-weight:800;border-top:2px solid #80657866;background:#b96f4f0d;}
+@media(max-width:550px){.unit-cost-breakdown table {font-size:11px;}.unit-cost-breakdown th,.unit-cost-breakdown td {padding:10px 4px;}.unit-cost-breakdown thead th {font-size:10px;}.unit-cost-breakdown th:first-child {width:37%;}}
+.unit-cost-production-basis {font-size:13px;margin:0 0 8px;color:#56354B;}

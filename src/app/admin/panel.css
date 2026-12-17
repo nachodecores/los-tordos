@@ -1258,3 +1258,13 @@
 .access-root .seller-detail-stock-card>button.seller-stock-history-link {margin-bottom:8px;min-height:32px;}
 .access-root .seller-detail-stock-card>button.seller-deliver-stock {min-height:56px;margin:12px auto 6px;padding:14px 24px;font-size:18px;}
 @media(max-width:550px){.seller-detail-stock-card {padding:14px 16px;}}
+/* Una sola planilla visible, elegida por fecha junto al botón de creación. */
+.dispatch-list-navigation {display:flex;align-items:center;gap:12px;min-width:0;margin:0 0 16px;}
+.dispatch-create-list-button {flex-shrink:0;}
+.dispatch-date-navigation {display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow-x:auto;padding:4px 2px;scrollbar-width:thin;}
+.access-root .dispatch-date-button {flex-shrink:0;min-height:44px;padding:10px 14px;border:1px solid #d5c8be;border-radius:6px;background:#f5f3ed;color:#56354B;font-size:15px;font-weight:600;white-space:nowrap;}
+.access-root .dispatch-date-button.is-selected {background:#F3DB7E;color:#331B30;border-color:#C7A45A;}
+.dispatch-date-button:focus-visible {outline:2px solid #56354B;outline-offset:2px;}
+.dispatch-group[hidden] {display:none;}
+@media(max-width:550px){.dispatch-list-navigation {gap:8px;margin-bottom:12px;}.access-root .dispatch-create-list-button {font-size:12px;padding:10px;}.access-root .dispatch-date-button {font-size:13px;padding:10px 12px;}}
+.dispatch-list-navigation ~ .dispatch-group {margin-top:0;}

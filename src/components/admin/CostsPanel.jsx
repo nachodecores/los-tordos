@@ -6,7 +6,7 @@ import IndicatorValue from './IndicatorValue';
 import PanelIcon from './PanelIcon';
 import LinkLoading from './LinkLoading';
 import CostBars from "./CostBars";
-import CheeseAverages from './CheeseAverages';
+import UnitCostBreakdown from './UnitCostBreakdown';
 export default function CostsPanel({initial,error:loadError,unitCosts,unitCostsError=false}){
  const [open,setOpen]=useState(false),detailId=useId();
  const data=initial;
@@ -17,7 +17,7 @@ export default function CostsPanel({initial,error:loadError,unitCosts,unitCostsE
    <div id={detailId} aria-hidden={!open} inert={!open} className={`sales-kg-chart${open?' is-open':''}`}><div className="sales-kg-chart-inner">
     <CostBars rows={data.rows}/>
     <Link href={`/admin/costs?${new URLSearchParams({month:data.month.slice(0,7)})}`} className="cost-review-link">Revisar costos del mes<PanelIcon name="arrow"/><LinkLoading/></Link>
-    <CheeseAverages data={unitCosts} kind="cost" error={unitCostsError}/>
+    <UnitCostBreakdown data={unitCosts} error={unitCostsError}/>
    </div></div>
   </>}
  </section>;
