@@ -32,17 +32,19 @@ export async function saveDairyStock(mode,form){
  let args,operation;
  try{
   const p_key=uuid(form.get('request_key'),true),p_date=date(form.get('date'));
-  if(mode==='opening'){
+  if(mode==='verification'){
+   operation='verify_dairy_stock';args={p_key,p_provolone:count(form.get('provolone')),p_parmesan:count(form.get('parmesan'))};
+  }else if(mode==='opening'){
    operation='initialize_dairy_stock';args={p_date,p_key,p_provolone:count(form.get('provolone')),p_parmesan:count(form.get('parmesan'))};
   }else if(mode==='adjustment'){
-   const product=form.get('product'),direction=form.get('direction'),quantity=count(form.get('quantity')),p_reason=String(form.get('reason')??'').trim();
-   if(!['provolone','parmesan'].includes(product)||!['in','out'].includes(direction)||!quantity||p_reason.length<3||p_reason.length>500)throw new Error('Elegí queso, entrada o salida, cantidad mayor que cero y un motivo.');
-   const delta=quantity*(direction==='out'?-1:1);
-   operation='add_dairy_stock_adjustment';args={p_date,p_key,p_reason,p_provolone:product==='provolone'?delta:0,p_parmesan:product==='parmesan'?delta:0};
+   const direction=form.get('direction'),provolone=count(form.get('provolone')||'0'),parmesan=count(form.get('parmesan')||'0'),p_reason=String(form.get('reason')??'').trim();
+   if(!['in','out'].includes(direction)||(!provolone&&!parmesan)||p_reason.length<3||p_reason.length>500)throw new Error('Ingresá al menos una cantidad mayor que cero y un motivo.');
+   const sign=direction==='out'?-1:1;
+   operation='add_dairy_stock_adjustment';args={p_date,p_key,p_reason,p_provolone:provolone*sign,p_parmesan:parmesan*sign};
   }else throw new Error('Operación no válida.');
  }catch(error){return {error:error.message};}
  const {error}=await supabase.rpc(operation,args);
- if(error)return {error:failure(error),reloadRequired:!error.code};
+ if(error)return {error:mode==='verification'&&error.code==='40001'?'El conteo no coincide con el stock actual. Revisá las cantidades y recargá la pantalla si hubo movimientos.':failure(error),reloadRequired:!error.code};
  const result=await loadDairyStock();
  return result.error?{error:'Se guardó el movimiento, pero no pudimos actualizar el saldo. Recargá la pantalla.',reloadRequired:true}:result;
 }

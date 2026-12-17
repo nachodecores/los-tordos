@@ -1,7 +1,4 @@
-import {loadPendingWeek} from '@/lib/production/pending-week.mjs';
 import CostsPanel from './CostsPanel';
-import StockDemandCarousel from './StockDemandCarousel';
-import WeeklyDemand from './WeeklyDemand';
 import {incomePeriod,salesPeriodStatus,salesMonthLabel} from '@/lib/admin/dashboard.mjs';
 import CustomerRanking from './CustomerRanking';
 import {isSetupError} from '@/lib/commercial/errors.mjs';
@@ -11,17 +8,9 @@ import {nextProductionDate} from '@/lib/production/defaults.mjs';
 import DispatchHistoryChart from '@/components/production/DispatchHistoryChart';
 function ReportError({error,label}){return <p role="alert" className="access-error">{isSetupError(error)?`Falta habilitar ${label} en la base de datos.`:`No pudimos cargar ${label}. Intentá nuevamente.`}</p>;}
 export default async function CommercialDashboard({supabase,params,view='results',canManageStock=true}){
- if(view==='stocks'&&!canManageStock){
-  const stock=await loadDairyStockData(supabase);
-  return <section className="commercial-dashboard dashboard-stock-page" aria-label="Stocks"><div className="sales-stock-surface"><div className="stock-dispatch-surface">{stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={nextProductionDate(null)} canManage={false}/>}</div></div></section>;
- }
  if(view==='stocks'){
-  const [stock,pendingWeek]=await Promise.all([
-   loadDairyStockData(supabase),loadPendingWeek(supabase),
-  ]);
-  return <section className="commercial-dashboard dashboard-stock-page" aria-label="Stocks"><div className="sales-stock-surface"><div className="stock-dispatch-surface">
-   <StockDemandCarousel stock={stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={nextProductionDate(null)}/>} demand={pendingWeek.error?<ReportError error={pendingWeek.error} label="los pedidos del último despacho"/>:<WeeklyDemand pendingWeek={pendingWeek.data}/>}/>
-  </div></div></section>;
+  const stock=await loadDairyStockData(supabase);
+  return <section className="commercial-dashboard dashboard-stock-page" aria-label="Stocks"><div className="sales-stock-surface"><div className="stock-dispatch-surface">{stock.error?<ReportError error={stock.error} label="el stock de quesería"/>:<DairyStock initial={stock.data} today={nextProductionDate(null)} canManage={canManageStock}/>}</div></div></section>;
  }
  const comparison=incomePeriod(params);
  const [ranking,costs,prices,unitCosts,weekly,monthly]=await Promise.all([

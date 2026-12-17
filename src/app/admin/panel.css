@@ -1268,3 +1268,14 @@
 .dispatch-group[hidden] {display:none;}
 @media(max-width:550px){.dispatch-list-navigation {gap:8px;margin-bottom:12px;}.access-root .dispatch-create-list-button {font-size:12px;padding:10px;}.access-root .dispatch-date-button {font-size:13px;padding:10px 12px;}}
 .dispatch-list-navigation ~ .dispatch-group {margin-top:0;}
+
+/* Verificaciones físicas: evidencia de conteo, sin ajuste de saldo. */
+.dairy-stock-history .commerce-table tr.dairy-stock-verified > td { background: #e0efdc; color: #24472a; }
+.dairy-stock-modal { max-width: 460px; padding: 20px; }
+.dairy-stock-modal .dairy-stock-form fieldset { gap: 10px; }
+.dairy-stock-modal .commerce-form-row { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.dairy-stock-modal .dairy-stock-form input,.dairy-stock-modal .dairy-stock-form select { min-height: 40px; padding: 8px; }
+.stock-verification { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #d9d1d5; }
+.stock-verification p { margin: 0 0 8px; font-size: 14px; }
+.stock-verification small { display: block; margin-top: 3px; }
+.stock-verification button { font-size: 14px; padding: 8px 12px; }
