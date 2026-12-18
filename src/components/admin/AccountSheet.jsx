@@ -28,7 +28,7 @@ export default function AccountSheet({name,email,roles=[]}){
   }}>
    <div className="account-sheet-heading"><h2 id={labelId} className="commerce-visually-hidden">Mi cuenta</h2><button type="button" className="account-sheet-close" aria-label="Cerrar Mi cuenta" onClick={close}><PanelIcon name="close"/></button></div>
    <dl className="panel-account-data"><div><dt>Nombre</dt><dd>{name}</dd></div><div><dt>Correo de acceso</dt><dd>{email}</dd></div><div><dt>Roles asignados</dt><dd>{roleLabel}</dd></div></dl>
-   <div className="panel-account-actions"><Link href="/auth/password" className="panel-primary-link">Cambiar contraseña <PanelIcon name="arrow"/></Link><form action={logout}><button type="submit" className="panel-logout">Cerrar sesión</button></form></div>
+   <div className="panel-account-actions"><Link href="/auth/password" className="panel-primary-link" aria-label="Cambiar contraseña" title="Cambiar contraseña"><PanelIcon name="key"/></Link><form action={logout}><button type="submit" className="panel-logout" aria-label="Cerrar sesión" title="Cerrar sesión"><PanelIcon name="logout"/></button></form></div>
   </dialog>
  </>;
 }

@@ -154,7 +154,7 @@ export default function DairyStock({initial,today,canManage=true}){
   </>}
  </>;
  return <section id="stock" aria-label="Cuenta corriente de stock quesería">
-  <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="STOCK"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="400" y="100" textAnchor="end" fontSize="94" letterSpacing="-7">STOCK</text></svg></h1></div>{canManage&&!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
+  <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="STOCK"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="0" y="100" textAnchor="start" fontSize="94" letterSpacing="-7">STOCK</text></svg></h1></div>{canManage&&!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
   <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ACTUAL</div><CheeseQuantities values={stockValues} notes={brineNotes} fallback="Sin conteo" provisional={data.pending_count>0}/></div>
   {carousel?(carousel.detailsTarget?createPortal(historyContent,carousel.detailsTarget):null):historyContent}
   {!data.opening&&<p className="dairy-stock-warning">Falta el conteo inicial. Las elaboraciones y los despachos se registran, pero todavía no hay un saldo de cámara calculado.</p>}

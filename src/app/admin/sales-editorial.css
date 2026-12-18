@@ -101,7 +101,7 @@
 .sales-editorial .sales-ledger-chevron { position:absolute; right:0; top:calc(50% - 8px); }
 .sales-editorial .sales-ledger-income .sales-ledger-reading { padding-right:0; font-size:clamp(36px,5.5cqw,70px); }
 .sales-editorial .sales-ledger .sales-tax-note { text-align:center; }
-.access-root .sales-editorial .sales-expanded-title { margin:18px 0 8px; text-align:center; color:#56354b; font:600 16px/1.4 Arial,sans-serif; }
+.access-root .sales-editorial .sales-expanded-title { margin:18px 0 8px; text-align:left; color:#56354b; font:600 16px/1.4 Arial,sans-serif; }
 .access-root .sales-editorial .sales-ledger-toggle { padding-block:30px; min-height:120px; }
 .income-pie-customer { font-size:8px; font-weight:600; }
 @media(max-width:450px) { .access-root .sales-editorial .sales-ledger-toggle { padding-block:28px; min-height:112px; } }

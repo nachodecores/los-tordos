@@ -77,22 +77,26 @@ function ProductionModal({ record,defaults,canDelete, onClose, onSaved, onDelete
     } catch { setError("No pudimos confirmar la eliminación. Recargá para comprobar su estado."); }
     finally { setPending(false); }
   }
-  return <dialog ref={dialog} className="production-modal" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); requestClose(); }} onClick={outside}>
+  return <dialog ref={dialog} className="production-modal production-row-modal" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); requestClose(); }} onClick={outside}>
     <div className="production-modal-heading"><h2 id={titleId}>{record ? "Editar elaboración" : "Registrar elaboración"}</h2><button type="button" className="production-modal-close" aria-label="Cerrar formulario" title="Cerrar" disabled={pending} onClick={requestClose}><span aria-hidden="true">×</span></button></div>
     {record?.creation_source==="automatic"&&<p className="panel-muted">Cargada automáticamente al cierre del día. Podés corregirla o eliminarla si no se elaboró.</p>}
     <form className="access-form production-modal-form" onSubmit={submit} aria-busy={pending}>
       <input type="hidden" name="id" value={record?.id ?? ""} /><input type="hidden" name="version" value={record?.version ?? ""} />
       <fieldset disabled={pending || blocked}>
-        <label>Fecha<DateInput name="elaboration_date" required value={values.elaboration_date} onChange={value => change("elaboration_date", value)} /></label>
-        <label>Litros de leche<input name="milk_liters" inputMode="decimal" required value={values.milk_liters} onChange={event => change("milk_liters", event.target.value)} /></label>
-        <fieldset className="production-modal-counts"><legend>Hormas</legend><div className="commerce-form-row">
-          <label>Provo<input name="provolone_count" type="text" inputMode="numeric" pattern="[0-9]+" maxLength={10} required value={values.provolone_count} onChange={event => change("provolone_count", event.target.value)} /></label>
-          <label>Parme<input name="parmesan_count" type="text" inputMode="numeric" pattern="[0-9]+" maxLength={10} required value={values.parmesan_count} onChange={event => change("parmesan_count", event.target.value)} /></label>
-        </div></fieldset>
-        <label>Comentario<textarea className="production-comment-input" name="comment" rows={3} maxLength={1000} value={values.comment} onChange={event=>change('comment',event.target.value)}/></label>
+        <table className="production-row-editor">
+          <colgroup><col className="production-row-date"/><col/><col/><col/><col className="production-row-comment"/></colgroup>
+          <thead><tr><th rowSpan={2} scope="col">Fecha</th><th rowSpan={2} scope="col">Litros</th><th colSpan={2} scope="colgroup">Hormas</th><th rowSpan={2} scope="col">Comentario</th></tr><tr><th scope="col">Provo</th><th scope="col">Parme</th></tr></thead>
+          <tbody><tr>
+            <td><DateInput aria-label="Fecha" name="elaboration_date" required value={values.elaboration_date} onChange={value => change("elaboration_date", value)} /></td>
+            <td><input aria-label="Litros de leche" name="milk_liters" inputMode="decimal" required value={values.milk_liters} onChange={event => change("milk_liters", event.target.value)} /></td>
+            <td><input aria-label="Hormas de Provo" name="provolone_count" type="text" inputMode="numeric" pattern="[0-9]+" maxLength={10} required value={values.provolone_count} onChange={event => change("provolone_count", event.target.value)} /></td>
+            <td><input aria-label="Hormas de Parme" name="parmesan_count" type="text" inputMode="numeric" pattern="[0-9]+" maxLength={10} required value={values.parmesan_count} onChange={event => change("parmesan_count", event.target.value)} /></td>
+            <td><textarea aria-label="Comentario" className="production-comment-input" name="comment" rows={2} maxLength={1000} value={values.comment} onChange={event=>change('comment',event.target.value)}/></td>
+          </tr></tbody>
+        </table>
       </fieldset>
       {error && <p role="alert" className="access-error">{error}</p>}
-      <div className="production-modal-actions modal-edit-actions">{record && canDelete && <button type="button" className="production-modal-delete" disabled={pending || blocked} onClick={remove}><PanelIcon name="delete" />Eliminar</button>}<button type="button" className="production-modal-cancel" disabled={pending} onClick={requestClose}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending || blocked}><PanelIcon name="save" />{pending ? "Procesando…" : "Guardar"}</button></div>
+      <div className="production-modal-actions modal-edit-actions">{record && canDelete && <button type="button" className="production-modal-delete" aria-label="Eliminar elaboración" title="Eliminar" disabled={pending || blocked} onClick={remove}><PanelIcon name="delete" /></button>}<button type="button" className="production-modal-cancel" aria-label="Cancelar" title="Cancelar" disabled={pending} onClick={requestClose}><PanelIcon name="close"/></button><button type="submit" aria-label={pending ? "Procesando" : "Guardar elaboración"} title="Guardar" disabled={pending || blocked}><PanelIcon name="save" /></button></div>
     </form>
   </dialog>;
 }
