@@ -21,10 +21,11 @@ function date(value){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(raw)||raw.startsWith('0000')||!Number.isFinite(Date.parse(raw))||new Date(raw).toISOString().slice(0,10)!==raw)throw new Error('Ingresá una fecha válida.');
  return raw;
 }
-export async function loadDairyStock(before=null){
+export async function loadDairyStock(before=null,includeHistory=true){
  const {supabase}=await requireActor({permission:'dairy_stock.read'});
  if(before!==null&&!/^[1-9]\d{0,18}$/.test(String(before)))return {error:'No pudimos identificar la página de movimientos.'};
- const {data,error}=await loadDairyStockData(supabase,before);
+ if(typeof includeHistory!=='boolean')return {error:'Consulta de stock no válida.'};
+ const {data,error}=await loadDairyStockData(supabase,before,includeHistory);
  return error?{error:failure(error)}:{data};
 }
 export async function saveDairyStock(mode,form){

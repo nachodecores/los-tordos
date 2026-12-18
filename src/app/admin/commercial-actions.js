@@ -32,7 +32,11 @@ export async function saveCustomerRow(form) {
   if (!SELLER_CUSTOMERS_ENABLED) return { error: "Esta sección está en suspenso." };
   const { supabase } = await requireActor({ permission: "seller_clients.manage" });
   let args;
-  try { args = { p_id: uuid(form.get("id")), p_version: positiveInteger(form.get("version")), p_address_version: positiveInteger(form.get("address_version")), p_data: { address_text: text(form.get("address_text"), "la dirección", 500), notes: text(form.get("notes"), "las observaciones", 1000, false), name: text(form.get("name"), "el nombre", 160), phone: phone(form.get("phone")) } }; }
+  try {
+    const id=uuid(form.get('id'));
+    const name=id?text(form.get('name'),'el nombre completo',160):`${text(form.get('first_name'),'el nombre',80)} ${text(form.get('last_name'),'el apellido',79)}`;
+    args = { p_id: id, p_version: positiveInteger(form.get("version")), p_address_version: positiveInteger(form.get("address_version")), p_data: { address_text: text(form.get("address_text"), "la dirección", 500), notes: text(form.get("notes"), "las observaciones", 1000, false), name, phone: phone(form.get("phone")) } };
+  }
   catch (error) { return { error: error.message }; }
   const { data: id, error } = await supabase.rpc("save_seller_customer", args);
   if (error) return { error: error.code==='23505'?'Ese teléfono ya está registrado. Buscá la ficha existente para evitar duplicar al cliente.':saveError(error), reloadRequired: !error.code };
@@ -125,5 +129,6 @@ export async function deliverSale(id){
   const {error}=await supabase.rpc('deliver_seller_sale',{p_sale:id});
   if(error)return {error:error.code==='23514'?'No hay stock disponible suficiente del vendedor para esta entrega. Revisá el saldo de stock.':saveError(error)};
   revalidatePath('/admin/stock');
+  revalidatePath('/admin/dashboard');
   return {success:true};
 }

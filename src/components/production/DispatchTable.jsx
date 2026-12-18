@@ -7,13 +7,14 @@ import DateInput from "@/components/commercial/DateInput";
 
 import {Fragment,useEffect,useRef,useState} from "react";
 import PanelIcon from "@/components/admin/PanelIcon";
-import {saveDispatchRow,saveDispatchDelivery,deleteDispatch,deleteDispatchRow} from "@/app/admin/dispatches/actions";
+import {saveDispatchRow,saveDispatchDelivery,deleteDispatch,deleteDispatchRow,loadDispatchDate} from "@/app/admin/dispatches/actions";
 import {DESTINATIONS,dispatchDestinationOptions} from "@/lib/production/dispatch-validation.mjs";
 import {dispatchRows} from '@/lib/production/dispatch-rows.mjs';
 import {deliveryWeightWarning} from '@/lib/production/delivery-warning.mjs';
 import {dispatchTotals} from "@/lib/production/dispatch-totals.mjs";
 import {PORTIONING_ENABLED} from "@/lib/production/features.mjs";
 const products=[["provolone","Provolone"],["parmesan","Parmesano"],["portion","Fraccionado"]].filter(([key])=>PORTIONING_ENABLED||key!=="portion");
+const monthLabels=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function requestKey(){
  const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
  const hex=Array.from(bytes,value=>value.toString(16).padStart(2,"0")).join("");
@@ -36,8 +37,10 @@ function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,
  useEffect(()=>{
   if(!editing)return;
   const element=dialog.current,focus=document.activeElement,overflow=document.body.style.overflow;
+  function fitWidth(){const table=element.closest('.dispatch-sheet');if(table)element.style.width=`${table.getBoundingClientRect().width}px`;}
+  fitWidth();window.addEventListener('resize',fitWidth);
   element.showModal();document.body.style.overflow="hidden";element.querySelector("select")?.focus();
-  return ()=>{element.close();document.body.style.overflow=overflow;if(focus?.isConnected)focus.focus();};
+  return ()=>{window.removeEventListener('resize',fitWidth);element.close();document.body.style.overflow=overflow;if(focus?.isConnected)focus.focus();};
  },[editing]);
  function close(){
   if(pending)return;
@@ -91,21 +94,23 @@ function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,
   finally{setPending(false);onPending?.(-1);}
  }
  return <tr aria-busy={pending} className={record?.delivered?"dispatch-delivered":""}>
-  {canDeliver&&<td className="dispatch-delivery-cell"><button type="button" className={`dispatch-delivery-tick${record?.delivered?' is-validated':''}`} aria-pressed={Boolean(record?.delivered)} aria-label={`${record?.delivered?'Marcar no entregado':'Marcar entregado'}: ${record?.customer_name??DESTINATIONS[record?.destination]??'Nueva fila'}`} title={record?.delivered?'Entregado':'Marcar entregado'} disabled={!record||pending||blocked||editing} onClick={toggleDelivered}><PanelIcon name="check"/></button>{!editing&&message?.error&&<span role="alert" className="access-error">{message.text}</span>}</td>}
+  {canDeliver&&<td className="dispatch-delivery-cell"><button type="button" className={`dispatch-delivery-tick${record?.delivered?' is-validated':''}`} aria-pressed={Boolean(record?.delivered)} aria-label={`${record?.delivered?'Marcar no entregado':'Marcar entregado'}: ${record?.customer_name??DESTINATIONS[record?.destination]??'Nueva fila'}`} title={record?.delivered?'Entregado':'Marcar entregado'} disabled={!record||pending||blocked||editing} onClick={toggleDelivered}>{record?.delivered?<PanelIcon name="check"/>:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>}</button>{!editing&&message?.error&&<span role="alert" className="access-error">{message.text}</span>}</td>}
   <td className="dispatch-client-name">{record?.destination==="customer"?record.customer_name:DESTINATIONS[record?.destination]??"Nueva fila"}</td>
   {products.map(([key])=><ReadCells key={key} record={record} product={key}/>)}
   <td className="dispatch-edit-cell"><button type="button" className="production-edit-button" aria-label="Editar fila" title="Editar" disabled={pending} onClick={()=>{setEditing(true);setMessage(null);}}><PanelIcon name="edit"/></button>
-  {editing&&<dialog ref={dialog} className="production-modal dispatch-modal" aria-label="Editar despacho" onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target!==event.currentTarget)return;const rect=event.currentTarget.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}}>
-   <div className="production-modal-heading"><span>{formatDateOnly(values.dispatch_date)}</span><button type="button" className="production-modal-close" aria-label="Cerrar formulario" disabled={pending} onClick={close}>×</button></div>
+  {editing&&<dialog ref={dialog} className="production-modal dispatch-modal dispatch-line-modal" aria-label="Editar despacho" onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target!==event.currentTarget)return;const rect=event.currentTarget.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}}>
+   <div className="production-modal-heading"><button type="button" className="production-modal-close" aria-label="Cerrar formulario" disabled={pending} onClick={close}>×</button></div>
    <form className="access-form production-modal-form" id={formId} onSubmit={submit}>
    <input type="hidden" name="dispatch_date" value={values.dispatch_date}/>
    {!PORTIONING_ENABLED&&<><input type="hidden" name="portion_count" value={record?.portion_count??0}/><input type="hidden" name="portion_kg" value={record?.portion_kg??""}/></>}
    <input type="hidden" name="id" value={record?.id??""}/><input type="hidden" name="version" value={record?.version??""}/><input type="hidden" name="request_key" value={requestKey}/><input type="hidden" name="destination" value={destination}/><input type="hidden" name="customer_id" value={destination==="customer"?values.client:""}/>
-   <fieldset disabled={disabled||!canEdit}><label>Cliente<select required value={values.client} onChange={event=>change("client",event.target.value)}><option value="">Elegí un cliente</option>{!canEdit&&record?.customer_id&&<option value={record.customer_id}>{record.customer_name}</option>}{customers.map(customer=><option key={customer.id} value={customer.id}>{customer.id===record?.customer_id?record.customer_name:customer.name}</option>)}{dispatchDestinationOptions(record?.destination).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
-   {products.map(([key,label])=><fieldset key={key} className="production-modal-counts"><legend>{label}</legend><div className="commerce-form-row"><label>{key==="portion"?"Paquetes":"un."}<input name={key+"_count"} inputMode="numeric" pattern="[0-9]*" maxLength={10} value={values[key+"_count"]} onChange={event=>change(key+"_count",event.target.value)}/></label><label>Kg<DecimalInput name={key+"_kg"} inputMode="decimal" value={values[key+"_kg"]} onChange={event=>change(key+"_kg",event.target.value)}/></label></div></fieldset>)}</fieldset>
-   {canDeliver&&<label className="dispatch-delivery-check"><input type="hidden" name="delivered_present" value="1"/><input type="checkbox" name="delivered" checked={values.delivered} disabled={disabled} onChange={event=>change("delivered",event.target.checked)}/>Entregado</label>}
+   <fieldset disabled={disabled} className="dispatch-line-fields">
+    <table className="dispatch-line-editor" style={{'--dispatch-product-count':products.length}}><caption className="commerce-visually-hidden">Editar una fila del despacho</caption><colgroup>{canDeliver&&<col className="dispatch-line-delivery"/>}<col className="dispatch-line-client"/>{products.map(([key])=><Fragment key={key}><col className="dispatch-line-units"/><col className="dispatch-line-weight"/></Fragment>)}</colgroup><thead><tr>{canDeliver&&<th rowSpan={2} scope="col"><span className="commerce-visually-hidden">Entregado</span></th>}<th rowSpan={2} scope="col">Cliente</th>{products.map(([key,label])=><th key={key} colSpan={2} scope="colgroup">{label}</th>)}</tr><tr>{products.map(([key])=><Fragment key={key}><th scope="col">{key==='portion'?'paq.':'un.'}</th><th scope="col">kg</th></Fragment>)}</tr></thead>
+    <tbody><tr>{canDeliver&&<td className="dispatch-line-delivery-cell"><input type="hidden" name="delivered_present" value="1"/><input type="hidden" name="delivered" value={values.delivered?'on':''}/><button type="button" className={`dispatch-line-delivery-toggle${values.delivered?' is-validated':''}`} aria-label={values.delivered?'Marcar no entregado':'Marcar entregado'} aria-pressed={values.delivered} onClick={()=>change('delivered',!values.delivered)}>{values.delivered?<PanelIcon name="check"/>:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>}</button></td>}<td><select aria-label="Cliente" disabled={!canEdit} required value={values.client} onChange={event=>change("client",event.target.value)}><option value="">Elegí un cliente</option>{!canEdit&&record?.customer_id&&<option value={record.customer_id}>{record.customer_name}</option>}{customers.map(customer=><option key={customer.id} value={customer.id}>{customer.id===record?.customer_id?record.customer_name:customer.name}</option>)}{dispatchDestinationOptions(record?.destination).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></td>
+    {products.map(([key,label])=><Fragment key={key}><td><input disabled={!canEdit} aria-label={`${label}: ${key==='portion'?'paquetes':'unidades'}`} name={key+'_count'} inputMode="numeric" pattern="[0-9]*" maxLength={10} value={values[key+'_count']} onChange={event=>change(key+'_count',event.target.value)}/></td><td><DecimalInput disabled={!canEdit} aria-label={`${label}: kg`} name={key+'_kg'} inputMode="decimal" value={values[key+'_kg']} onChange={event=>change(key+'_kg',event.target.value)}/></td></Fragment>)}</tr></tbody></table>
+   </fieldset>
    {message&&<p role={message.error?"alert":"status"}>{message.text}</p>}
-   <div className="production-modal-actions modal-edit-actions">{canManage&&<button type="button" className="production-modal-delete" disabled={pending||blocked} onClick={remove}><PanelIcon name="delete"/>{record?"Eliminar":"Quitar"}</button>}<button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={disabled}><PanelIcon name="save"/>{pending?"Procesando…":"Guardar"}</button></div>
+   <div className="production-modal-actions modal-edit-actions">{canManage&&<button type="button" className="production-modal-delete" aria-label={record?'Eliminar fila':'Quitar fila'} title={record?'Eliminar fila':'Quitar fila'} disabled={pending||blocked} onClick={remove}><PanelIcon name="delete"/></button>}<button type="button" className="production-modal-cancel" aria-label="Cancelar" title="Cancelar" disabled={pending} onClick={close}><PanelIcon name="close"/></button><button type="submit" aria-label={pending?'Guardando':'Guardar'} title="Guardar" disabled={disabled}><PanelIcon name="save"/></button></div>
    </form></dialog>}
   </td>
  </tr>;
@@ -143,44 +148,49 @@ function DispatchGroup({date,dispatches,customers,onDeleted,expanded,canEdit,can
   <div>
   {error&&<p role="alert" className="access-error">{error}</p>}
   {stockWarning&&<p role="alert" className="dairy-stock-warning">{stockWarning}</p>}
-  <div className="commerce-table-wrap dispatch-sheet dispatch-compact-sheet" inert={deleting?true:undefined} role="region" aria-label={`Planilla del ${formatDateOnly(date)}`} tabIndex={0}><table className="commerce-table"><caption className="commerce-visually-hidden">{dateLabel}</caption><colgroup>{canDeliver&&<col className="dispatch-delivery-column"/>}<col className="dispatch-customer-column"/>{products.map(([key])=><Fragment key={key}><col className="dispatch-units-column"/><col className="dispatch-weight-column"/></Fragment>)}<col className="dispatch-actions-column"/></colgroup><thead><tr>{canDeliver&&<th rowSpan="2" scope="col" className="dispatch-delivery-cell"><span className="commerce-visually-hidden">Entregado</span></th>}<th rowSpan="2" scope="col">Cliente</th>{products.map(([key,label])=><th key={key} colSpan="2" scope="colgroup">{label}</th>)}<th rowSpan="2" scope="col" className={canManage?"dispatch-delete-cell":""}>{canManage&&<button type="button" className="table-icon-button dispatch-delete-icon" aria-label={deleting?"Eliminando despacho":"Eliminar despacho"} title="Eliminar despacho" disabled={deleting||pendingRows>0} onClick={remove}><PanelIcon name="delete"/></button>}</th></tr><tr>{products.map(([key])=><ProductHeaders key={key} portion={key==="portion"} sorted={key==="provolone"}/>)}</tr></thead>
+  <div className="commerce-table-wrap dispatch-sheet dispatch-compact-sheet" inert={deleting?true:undefined} role="region" aria-label={`Planilla del ${formatDateOnly(date)}`} tabIndex={0}><table className="commerce-table"><caption className="commerce-visually-hidden">{dateLabel}</caption><colgroup>{canDeliver&&<col className="dispatch-delivery-column"/>}<col className="dispatch-customer-column"/>{products.map(([key])=><Fragment key={key}><col className="dispatch-units-column"/><col className="dispatch-weight-column"/></Fragment>)}<col className="dispatch-actions-column"/></colgroup><thead><tr>{canDeliver&&<th rowSpan="2" scope="col" className="dispatch-delivery-cell"><span className="commerce-visually-hidden">Entregado</span></th>}<th rowSpan="2" scope="col">Cliente</th>{products.map(([key,label])=><th key={key} colSpan="2" scope="colgroup">{label}</th>)}<th rowSpan="2" scope="col" className={canCreate?"dispatch-add-cell":""}>{canCreate&&<button type="button" className="dispatch-add-row" aria-label="Agregar fila" title="Agregar fila" disabled={deleting} onClick={()=>setDrafts(previous=>[...previous,requestKey()])}>+</button>}</th></tr><tr>{products.map(([key])=><ProductHeaders key={key} portion={key==="portion"} sorted={key==="provolone"}/>)}</tr></thead>
   <tbody>{orderedRows.map(({key,initial})=><DispatchRow key={key} initial={initial} requestKey={key} defaultDate={date} customers={customers} canEdit={canEdit} canDeliver={canDeliver} canManage={canManage} onSaved={onSaved} onDeleted={onRowDeleted} onPending={delta=>setPendingRows(value=>value+delta)} onRemove={initial?undefined:()=>setDrafts(previous=>previous.filter(value=>value!==key))}/>)}</tbody>
-  <tfoot><tr>{canDeliver&&<td className="dispatch-delivery-cell"/>}<th scope="row">Totales</th>{products.map(([key,label])=><TotalCells key={key} total={totals[key]} label={label}/>)}<td className={canCreate?"dispatch-add-cell":""}>{canCreate&&<button type="button" className="dispatch-add-row" aria-label="Agregar fila" title="Agregar fila" disabled={deleting} onClick={()=>setDrafts(previous=>[...previous,requestKey()])}>+</button>}</td></tr></tfoot></table></div>
+  <tfoot><tr>{canDeliver&&<td className="dispatch-delivery-cell"/>}<th scope="row">Totales</th>{products.map(([key,label])=><TotalCells key={key} total={totals[key]} label={label}/>)}<td className={canManage?"dispatch-delete-cell":""}>{canManage&&<button type="button" className="table-icon-button dispatch-delete-icon" aria-label={deleting?"Eliminando despacho":"Eliminar despacho"} title="Eliminar despacho" disabled={deleting||pendingRows>0} onClick={remove}><PanelIcon name="delete"/></button>}</td></tr></tfoot></table></div>
   {products.some(([key])=>totals[key].pending)&&<p className="panel-muted">* Hay pesos pendientes. Se suman solo los kilos cargados.</p>}
   </div>
  </section>;
 }
-export default function DispatchTable({dispatches,customers,canEdit=false,canDeliver=false,canManage=false,canCreate=false}){
- const [dates,setDates]=useState(()=>[...new Set(dispatches.map(row=>row.dispatch_date))]);
- const [removedDates,setRemovedDates]=useState([]);
+export default function DispatchTable({initialPage,customers,canEdit=false,canDeliver=false,canManage=false,canCreate=false}){
+ const [page,setPage]=useState(initialPage);
+ const [loading,setLoading]=useState(false);
+ const loadingRef=useRef(false);
+ const [loadError,setLoadError]=useState('');
  const [operationWarning,setOperationWarning]=useState('');
- const [expandedDate,setExpandedDate]=useState(()=>dispatches.map(row=>row.dispatch_date).sort().at(-1)??null);
-
-
- const orderedDates=[...dates].sort((a,b)=>b.localeCompare(a));
- const activeDate=dates.includes(expandedDate)?expandedDate:orderedDates[0]??null;
  const [batchDate,setBatchDate]=useState("");
  const [creating,setCreating]=useState(false);
  const [notice,setNotice]=useState("");
- function create(event){
-  event.preventDefault();
-  if(!batchDate)return;
-  if(dates.includes(batchDate))setNotice("Ese despacho ya está en el histórico. Podés agregar filas en su tabla.");
-  else{setDates(previous=>[...previous,batchDate]);setNotice("");}
-  setExpandedDate(batchDate);
-  setCreating(false);
+ async function navigate(date=null){
+  if(loadingRef.current)return false;
+  loadingRef.current=true;setLoading(true);setLoadError('');setNotice('');
+  try{
+   const result=await loadDispatchDate(date);
+   if(result.error){setLoadError(result.error);return false;}
+   setPage(result.data);return true;
+  }catch{setLoadError('No pudimos cargar el despacho. Volvé a intentar.');return false;}
+  finally{loadingRef.current=false;setLoading(false);}
  }
- const renderDispatch=date=><DispatchGroup key={date} date={date} expanded={activeDate===date} dispatches={removedDates.includes(date)?[]:dispatches.filter(row=>row.dispatch_date===date)} customers={customers} canEdit={canEdit} canDeliver={canDeliver} canManage={canManage} canCreate={canCreate} onDeleted={warning=>{setOperationWarning(warning??'');setDates(previous=>previous.filter(value=>value!==date));setRemovedDates(previous=>[...previous,date]);}}/>;
+ async function create(event){
+  event.preventDefault();
+  if(!batchDate||loading)return;
+  if(await navigate(batchDate))setCreating(false);
+ }
  return <section aria-label="Planilla de despachos">
   <header className="dashboard-dispatch-banner dispatch-page-banner"><Image src="/images/despachos.jpeg" alt="" fill sizes="(max-width: 800px) 100vw, calc(100vw - 238px)" className="dashboard-dispatch-photo"/><h1 className="dashboard-dispatch-title">PEDIDOS / DESPACHOS</h1></header><div className="dispatch-list-navigation">
-   {canCreate&&<button type="button" className="dispatch-create-list-button" onClick={()=>{setCreating(true);setNotice("");}}>Crear lista de pedidos</button>}
-   {orderedDates.length>0&&<nav className="dispatch-date-navigation" aria-label="Listas de pedidos por fecha">{orderedDates.map(date=><button key={date} type="button" className={`dispatch-date-button${activeDate===date?' is-selected':''}`} aria-pressed={activeDate===date} aria-controls={`dispatch-list-${date}`} onClick={()=>setExpandedDate(date)}>{formatDateOnly(date)}</button>)}</nav>}
+   {canCreate&&<button type="button" className="dispatch-create-list-button" disabled={loading} onClick={()=>{setCreating(true);setNotice("");}}>Crear lista de pedidos</button>}
+   {page.date&&<nav className="dispatch-date-navigation dispatch-date-pager" aria-label="Listas de pedidos por fecha"><button type="button" disabled={loading||!page.previous} aria-label="Despacho anterior" onClick={()=>navigate(page.previous)}>‹</button><time className="dispatch-date-display" dateTime={page.date} aria-label={formatDateOnly(page.date)} aria-live="polite"><span>{monthLabels[Number(page.date.slice(5,7))-1]}</span><strong>{Number(page.date.slice(8,10))}</strong></time><button type="button" disabled={loading||!page.next} aria-label="Despacho siguiente" onClick={()=>navigate(page.next)}>›</button></nav>}
   </div>
-  {creating&&<form className="dispatch-toolbar dispatch-create-form" onSubmit={create}><label>Fecha del despacho<DateInput required value={batchDate} onChange={setBatchDate}/></label><button type="button" onClick={()=>setCreating(false)}>Cancelar</button><button type="submit">Crear tabla</button></form>}
+  {creating&&<form className="dispatch-toolbar dispatch-create-form" onSubmit={create}><label>Fecha del despacho<DateInput required disabled={loading} value={batchDate} onChange={setBatchDate}/></label><button type="button" disabled={loading} onClick={()=>setCreating(false)}>Cancelar</button><button type="submit" disabled={loading}>Crear tabla</button></form>}
   {notice&&<p role="status">{notice}</p>}
   {operationWarning&&<p role="alert" className="dairy-stock-warning">{operationWarning}</p>}
-  {orderedDates.map(renderDispatch)}
-  {!dates.length&&<p className="commerce-empty">Todavía no hay despachos. Creá el primero para comenzar.</p>}
+  {loadError&&<p role="alert" className="access-error">{loadError}</p>}
+  {loading&&<p role="status">Cargando despacho…</p>}
+  <div aria-busy={loading} inert={loading?true:undefined}>{page.date&&<DispatchGroup key={page.date} date={page.date} expanded dispatches={page.rows} customers={customers} canEdit={canEdit} canDeliver={canDeliver} canManage={canManage} canCreate={canCreate} onDeleted={warning=>{setOperationWarning(warning??'');navigate();}}/>}</div>
+  {!page.date&&<p className="commerce-empty">Todavía no hay despachos. Creá el primero para comenzar.</p>}
  </section>;
 }
 function ProductHeaders({portion,sorted}){return <><th scope="col">{portion?"paq.":"un."}</th><th scope="col" aria-sort={sorted?'descending':undefined}>Kg</th></>;}

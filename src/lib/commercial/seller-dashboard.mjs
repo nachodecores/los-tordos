@@ -16,8 +16,8 @@ export async function sellerDashboardData(supabase,sellerId) {
  // Paginar también el cálculo para no perder ventas por el límite de la API.
  for(let offset=0;;offset+=500){
   const {data,error}=await supabase.from('seller_sales')
-   .select('id,purchase_id,number,customer_name,customer_id,product_name,package_count,total_amount,delivered_at,payment_status,paid_at')
-   .eq('seller_id',sellerId).not('delivered_at','is',null)
+   .select('id,purchase_id,number,customer_name,customer_phone,delivery_address,customer_id,product_name,package_count,total_amount,created_at,delivered_at,payment_status,paid_at')
+   .eq('seller_id',sellerId).eq('payment_status','pending')
    .order('id').range(offset,offset+499);
   if(error)return {error};
   sales.push(...data);
@@ -29,8 +29,9 @@ export async function sellerDashboardData(supabase,sellerId) {
   // Las ventas históricas sin compra se mantienen independientes.
   if(!key){grouped.set(Symbol(),sale);continue;}
   const previous=grouped.get(key);
-  grouped.set(key,previous?{...previous,product_name:`${previous.product_name}, ${sale.product_name}`,package_count:Number(previous.package_count)+Number(sale.package_count),total_amount:pendingSaleTotal([previous,sale]),payment_status:previous.payment_status==='paid'&&sale.payment_status==='paid'?'paid':'pending'}:sale);
+  const item={id:sale.id,product_name:sale.product_name,package_count:sale.package_count};
+  grouped.set(key,previous?{...previous,items:[...previous.items,item],package_count:Number(previous.package_count)+Number(sale.package_count),total_amount:pendingSaleTotal([previous,sale]),payment_status:previous.payment_status==='paid'&&sale.payment_status==='paid'?'paid':'pending'}:{...sale,items:[item]});
  }
- const deliveredSales=[...grouped.values()].sort((a,b)=>(b.delivered_at??'').localeCompare(a.delivered_at??'')||String(b.id??'').localeCompare(String(a.id??'')));
- return {stock:inventory??[],sales:deliveredSales.filter(sale=>sale.payment_status==='pending'),deliveredSales,total:pendingSaleTotal(sales.filter(sale=>sale.payment_status==='pending'))};
+ const orders=[...grouped.values()].sort((a,b)=>(b.created_at??'').localeCompare(a.created_at??'')||String(b.id??'').localeCompare(String(a.id??'')));
+ return {stock:inventory??[],orders};
 }

@@ -5,6 +5,11 @@ import DateInput from "@/components/commercial/DateInput";
 import { formatDateOnly } from "@/lib/commercial/format.mjs";
 import { saveProductionRow, deleteProductionRow,productionSuggestion } from "@/app/admin/production/actions";
 
+function weekday(value){
+ const date=new Date(`${value}T12:00:00Z`);
+ return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][date.getUTCDay()]??'';
+}
+
 function CommentPreview({text}){
  const id=useId();
  if(!text)return <span>—</span>;
@@ -123,7 +128,7 @@ export default function ProductionTable({ batches,canDelete=false }) {
     <div className="commerce-table-wrap dispatch-sheet production-sheet" role="region" aria-label="Tabla de elaboraciones" tabIndex={0}>
       <table className="commerce-table"><caption className="commerce-visually-hidden">Elaboraciones diarias</caption><colgroup><col className="production-date-column" /><col className="production-liters-column" /><col /><col /><col className="production-comment-column"/><col className="production-action-column" /></colgroup>
         <thead><tr><th rowSpan={2} scope="col">Fecha</th><th rowSpan={2} scope="col">Litros</th><th colSpan={2} scope="colgroup">Hormas</th><th rowSpan={2} scope="col">Comentario</th><th rowSpan={2} scope="col" className="production-add-cell"><button type="button" className="dispatch-add-row" aria-label={preparing?"Preparando elaboración":"Registrar elaboración"} title="Registrar elaboración" disabled={preparing} onClick={create}>+</button></th></tr><tr><th scope="col">Provo</th><th scope="col">Parme</th></tr></thead>
-        <tbody>{ordered.map(record => <tr key={record.id}><td>{formatDateOnly(record.elaboration_date)}</td><td>{number(record.milk_liters)}</td><td>{number(record.provolone_count)}</td><td>{number(record.parmesan_count)}</td><td className="production-comment-cell"><CommentPreview text={record.comment}/></td><td className="production-edit-cell"><button type="button" className="production-edit-button" aria-label={`Editar elaboración del ${formatDateOnly(record.elaboration_date)}`} title="Editar" onClick={() => { setNotice(""); setModal({ record }); }}><PanelIcon name="edit" /></button></td></tr>)}</tbody>
+        <tbody>{ordered.map(record => <tr key={record.id}><td><span className={`production-weekday${weekday(record.elaboration_date)==='lunes'?' is-monday':''}`}>{weekday(record.elaboration_date)}</span>{formatDateOnly(record.elaboration_date)}</td><td>{number(record.milk_liters)}</td><td>{number(record.provolone_count)}</td><td>{number(record.parmesan_count)}</td><td className="production-comment-cell"><CommentPreview text={record.comment}/></td><td className="production-edit-cell"><button type="button" className="production-edit-button" aria-label={`Editar elaboración del ${formatDateOnly(record.elaboration_date)}`} title="Editar" onClick={() => { setNotice(""); setModal({ record }); }}><PanelIcon name="edit" /></button></td></tr>)}</tbody>
       </table>
     </div>
     {!rows.length && <p className="commerce-empty">Todavía no hay elaboraciones registradas.</p>}

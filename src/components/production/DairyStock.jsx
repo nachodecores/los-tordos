@@ -17,6 +17,7 @@ const initialCountNote='Conteo inicial hecho por Lucas el viernes 4/12/26. Parme
 function MovementInfo({text,label,cutoff,pending,onClassify,triggerLabel}){
  const [open,setOpen]=useState(false),[position,setPosition]=useState({top:0,left:0});
  const container=useRef(null),popup=useRef(null),id=useId();
+ const [portalTarget,setPortalTarget]=useState(null);
  useLayoutEffect(()=>{
   if(!open)return;
   const rect=container.current.getBoundingClientRect(),box=popup.current.getBoundingClientRect();
@@ -33,11 +34,11 @@ function MovementInfo({text,label,cutoff,pending,onClassify,triggerLabel}){
   return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);document.removeEventListener('scroll',scroll,true);window.removeEventListener('resize',resize);};
  },[open]);
  return <span className="stock-movement-info" ref={container}>
-  <button type="button" className={triggerLabel?'stock-review-button':'stock-info-button'} aria-label={triggerLabel??`Información: ${label}`} aria-expanded={open} aria-controls={id} onClick={()=>setOpen(value=>!value)}>{triggerLabel??<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7" r=".8" fill="currentColor" stroke="none"/></svg>}</button>
-  {open&&createPortal(<div id={id} ref={popup} className="stock-info-popup" role="note" tabIndex={-1} style={position}>
+  <button type="button" className={triggerLabel?'stock-review-button':'stock-info-button'} aria-label={triggerLabel??`Información: ${label}`} aria-expanded={open} aria-controls={id} onClick={()=>{setPortalTarget(container.current?.closest('dialog')??document.body);setOpen(value=>!value);}}>{triggerLabel??<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7" r=".8" fill="currentColor" stroke="none"/></svg>}</button>
+  {open&&portalTarget&&createPortal(<div id={id} ref={popup} className="stock-info-popup" role="note" tabIndex={-1} style={position}>
    {text&&<p>{text}</p>}
    {cutoff&&<div className="stock-info-cutoff"><p>Movimiento del día del conteo. ¿Ocurrió antes o después?</p><div className="dairy-stock-decisions"><button type="button" aria-pressed={cutoff.after_count===false} disabled={pending} onClick={()=>onClassify(cutoff,false)}>Antes del conteo</button><button type="button" aria-pressed={cutoff.after_count===true} disabled={pending} onClick={()=>onClassify(cutoff,true)}>Después del conteo</button></div></div>}
-  </div>,document.body)}
+  </div>,portalTarget)}
  </span>;
 }
 function requestKey(){
@@ -98,10 +99,20 @@ export default function DairyStock({initial,today,canManage=true}){
  const carousel=useContext(StockCarouselContext);
  const [data,setData]=useState(initial),[history,setHistory]=useState(initial.movements),[hasMore,setHasMore]=useState(initial.movements.length===50);
  const [modal,setModal]=useState(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const [historyOpen,setHistoryOpen]=useStockDisclosure('stock',true),historyId=useId();
+ const [historyOpen,setHistoryOpen]=useStockDisclosure('stock'),historyId=useId();
+ const [historyLoaded,setHistoryLoaded]=useState(initial.history_loaded!==false);
  const [historyPage,setHistoryPage]=useState(0);
  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),2500);return()=>clearTimeout(timer);},[notice]);
- function apply(next){setData(next);setHistory(next.movements);setHasMore(next.movements.length===50);setHistoryPage(0);}
+ function apply(next){setData(next);setHistory(next.movements);setHasMore(next.movements.length===50);setHistoryPage(0);setHistoryLoaded(next.history_loaded!==false);}
+ async function toggleHistory(){
+  if(pending)return;
+  if(historyOpen){setHistoryOpen(false);return;}
+  if(historyLoaded){setHistoryOpen(true);return;}
+  setPending(true);setError('');
+  try{const result=await loadDairyStock();if(result.error)setError(result.error);else{apply(result.data);setHistoryOpen(true);}}
+  catch{setError('No pudimos cargar los movimientos. Volvé a intentar.');}
+  finally{setPending(false);}
+ }
  async function loadEarlier(){
   if(pending||!hasMore)return;setPending(true);setError('');
   try{
@@ -128,7 +139,7 @@ export default function DairyStock({initial,today,canManage=true}){
  const hasNextPage=(historyPage+1)*10<movements.length||hasMore;
  function nextHistoryPage(){if((historyPage+1)*10<movements.length)setHistoryPage(page=>page+1);else loadEarlier();}
  const historyContent=<>
-  {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={()=>setHistoryOpen(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Últimos movimientos de stock</span></button></h2>{canManage&&historyOpen&&<div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div>}</div>}
+  {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} disabled={pending} onClick={toggleHistory}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Últimos movimientos de stock</span></button></h2>{canManage&&historyOpen&&<div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div>}</div>}
   {data.opening&&<>
    <div id={historyId} aria-hidden={!historyOpen} inert={!historyOpen} className={`stock-animated-details${historyOpen?" is-open":""}`}><div className="stock-animated-details-inner">
    <div className="commerce-table-wrap dairy-stock-history"><table className="commerce-table"><colgroup><col className="stock-date-column"/><col className="stock-origin-column"/><col className="stock-count-column"/><col className="stock-count-column"/><col className="stock-actor-column"/></colgroup><thead><tr><th scope="col">Fecha</th><th scope="col">Origen / motivo</th><th scope="col">Provo</th><th scope="col">Parme</th><th scope="col" className="stock-actor-cell"><span className="commerce-visually-hidden">Responsable</span><PanelIcon name="account"/></th></tr></thead><tbody><tr className="stock-current-total"><th scope="row" colSpan={2}>Stock teórico actual</th><td>{units(data.provolone)}</td><td>{units(data.parmesan)}</td><td>—</td></tr>{visibleMovements.map(row=>{

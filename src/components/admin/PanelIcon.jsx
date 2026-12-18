@@ -1,4 +1,5 @@
 const paths = {
+  motorcycle: <><circle cx="5" cy="17" r="3.5"/><circle cx="19" cy="17" r="3.5"/><path d="m5 17 4-7h5l5 7M12 6h3l4 11M8 10H5M9 10l3 7h7M5 17h7"/></>,
   back: <path d="m15 5-7 7 7 7" />,
   store: <><path d="M3 10h18l-2-6H5l-2 6ZM4 10v10h16V10M9 20v-6h6v6"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 4v6M15 4v6"/></>,
   info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></>,

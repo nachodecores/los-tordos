@@ -16,7 +16,7 @@ test('verificación física: saldo intacto, evidencia persistente, reintentos y 
   assert.equal(stock.movements.length,1);assert.equal(stock.movements[0].source_type,'verification');
   assert.equal(stock.movements[0].verified_provolone,'100');assert.equal(stock.movements[0].actor_name,'admin');
   await assert.rejects(()=>db.query('select verify_dairy_stock(99,50,$1)',[randomUUID()]),e=>e.code==='40001');
-  await db.query("select add_dairy_stock_adjustment(current_date,1,0,'Compra', $1)",[randomUUID()]);
+  await db.query("select add_dairy_stock_adjustment('2020-01-02',1,0,'Compra', $1)",[randomUUID()]);
   await assert.rejects(()=>db.query('select verify_dairy_stock(100,50,$1)',[randomUUID()]),e=>e.code==='40001');
   await verify(); // El reintento de una validación existente no crea otra ni revalida un saldo posterior.
   stock=(await db.query('select get_dairy_stock() s')).rows[0].s;assert.equal(stock.provolone,'101');

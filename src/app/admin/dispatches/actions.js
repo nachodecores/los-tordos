@@ -7,6 +7,13 @@ import { dispatchData } from "@/lib/production/dispatch-validation.mjs";
 import { historyCursor } from "@/lib/production/dispatch-history.mjs";
 import { saveError } from "@/lib/commercial/errors.mjs";
 import {dairyStockWarning} from '@/lib/production/stock-warning';
+import {loadDispatchPage} from '@/lib/production/dispatch-page.mjs';
+export async function loadDispatchDate(date=null){
+ const {supabase}=await requireActor({permission:'dispatches.read'});
+ if(date!==null&&!historyCursor(date))return {error:'La fecha del despacho no es válida.'};
+ const result=await loadDispatchPage(supabase,date);
+ return result.error?{error:'No pudimos cargar el despacho. Volvé a intentar.'}:result;
+}
 export async function saveDispatch(_previous,form){
  const {supabase}=await requireActor({permission:"dispatches.create"});let args;
  try{args={p_id:uuid(form.get("id")),p_version:positiveInteger(form.get("version")),p_key:uuid(form.get("request_key"),true),p_data:dispatchData(form)};}catch(error){return {error:error.message};}

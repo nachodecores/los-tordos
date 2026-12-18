@@ -13,7 +13,7 @@ export default function SaleModal({customer,onClose,onSaved,initialOptions}){
  const products=options?.products??[];
  const selectedCustomer=customer??options?.customers.find(item=>item.id===customerId);
  const normalized=search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- const matches=(options?.customers??[]).filter(item=>!normalized||item.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(normalized)||item.phone.includes(search.replace(/[\s()-]/g,''))).slice(0,20);
+ const matches=normalized?(options?.customers??[]).filter(item=>item.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(normalized)||item.phone.includes(search.replace(/[\s()-]/g,''))).slice(0,20):[];
  const items=products.filter(product=>(counts[product.id]??0)>0).map(product=>({product_id:product.id,version:product.version,quantity:counts[product.id]}));
  const cents=products.reduce((sum,product)=>{
   if(!product.unit_price)return sum;
@@ -36,14 +36,14 @@ export default function SaleModal({customer,onClose,onSaved,initialOptions}){
   catch{setError('No pudimos confirmar el registro. Podés reintentar este formulario sin duplicar la compra.');}
   finally{setPending(false);}
  }
- return <dialog ref={dialog} className="production-modal seller-customer-modal" aria-labelledby={title} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target!==event.currentTarget)return;const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}}>
+ return <dialog ref={dialog} className="production-modal seller-customer-modal sale-registration-modal" aria-labelledby={title} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target!==event.currentTarget)return;const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}}>
   <div className="production-modal-heading"><h2 id={title}>Registrar venta{customer?' · '+customer.name:''}</h2><button type="button" className="production-modal-close" aria-label="Cerrar formulario" disabled={pending} onClick={close}>×</button></div>
   <form className="access-form production-modal-form" onSubmit={save} aria-busy={pending}>
    <input type="hidden" name="request_key" value={options?.key??''}/><input type="hidden" name="items" value={JSON.stringify(items)}/>
    <input type="hidden" name="customer_id" value={customerId}/>
    <fieldset disabled={pending||blocked||!options}>
     {!customer&&<div className="sale-customer-search"><label>Cliente<input type="search" placeholder="Buscar por nombre o teléfono" value={search} onFocus={()=>setSearchOpen(true)} onChange={event=>{setSearch(event.target.value);setSearchOpen(true);}}/></label>
-     {searchOpen&&<div className="sale-customer-results"><ul aria-label="Resultados de clientes">{matches.map(item=><li key={item.id}><button type="button" onClick={()=>{setCustomerId(item.id);setSearch('');setSearchOpen(false);}}><strong>{item.name}</strong><small>{item.phone}</small></button></li>)}</ul>{!matches.length&&<p>No encontramos ese cliente.</p>}<button type="button" onClick={()=>setCreating(true)}>+ Nuevo</button></div>}
+     {searchOpen&&<div className="sale-customer-results"><ul aria-label="Resultados de clientes">{matches.map(item=><li key={item.id}><button type="button" onClick={()=>{setCustomerId(item.id);setSearch('');setSearchOpen(false);}}><strong>{item.name}</strong><small>{item.phone}</small></button></li>)}</ul>{normalized&&!matches.length&&<p>No encontramos ese cliente.</p>}<button type="button" onClick={()=>setCreating(true)}>+ Nuevo</button></div>}
      {selectedCustomer&&<p className="sale-selected-customer"><strong>{selectedCustomer.name}</strong> · {selectedCustomer.phone}</p>}
     </div>}
     <div className="sale-product-counters">{products.map(product=>{
