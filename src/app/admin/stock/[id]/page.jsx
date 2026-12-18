@@ -6,6 +6,7 @@ import {LoadError} from '@/components/commercial/CommercePage';
 import {requireActor} from '@/lib/auth/access';
 import {hasPermission} from '@/lib/auth/permissions.mjs';
 import {uuid} from '@/lib/commercial/validation.mjs';
+import {sellerOrdersData} from '@/lib/commercial/seller-dashboard.mjs';
 
 export default async function SellerPage({params}){
  const {profile,supabase}=await requireActor({permission:'stock.read'});
@@ -18,6 +19,7 @@ export default async function SellerPage({params}){
   supabase.rpc('commercial_stock_balances'),
   canManage?supabase.from('commercial_products').select('id,name,sku').order('sku'):supabase.rpc('seller_inventory'),
   supabase.rpc('seller_account_detail',{p_seller:id}),
+  sellerOrdersData(supabase,id),
  ]);
  const failed=results.find(result=>result.error);
  if(failed)return <LoadError profile={profile} error={failed.error}/>;
@@ -26,5 +28,5 @@ export default async function SellerPage({params}){
  const products=(results[2].data??[]).map(product=>canManage?product:{id:product.product_id,name:product.product_name,sku:product.sku})
   .filter(product=>! /\btambor\b/i.test(product.name));
  const detailKey=randomUUID();
- return <AdminShell profile={profile} backHref="/admin/stock"><SellerDetail key={detailKey} seller={seller} products={products} stockAccounts={accounts} couriers={[seller]} canManage={canManage} initialAccount={results[3].data} initialPaymentKey={randomUUID()} initialCorrectionKey={detailKey}/></AdminShell>;
+ return <AdminShell profile={profile} backHref="/admin/stock"><SellerDetail key={detailKey} seller={seller} products={products} stockAccounts={accounts} orders={results[4].orders} couriers={[seller]} canManage={canManage} initialAccount={results[3].data} initialPaymentKey={randomUUID()} initialCorrectionKey={detailKey}/></AdminShell>;
 }

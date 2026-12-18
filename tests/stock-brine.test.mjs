@@ -2,6 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadDairyStockData} from '../src/lib/production/stock-data.mjs';
 import {nextProductionDate} from '../src/lib/production/defaults.mjs';
+
+test('consulta resumida inicia saldo y salmuera en paralelo sin cargar movimientos',async()=>{
+ let resolveStock,brineStarted=false;
+ const client={rpc(name,args){assert.equal(name,'get_dairy_stock_snapshot');assert.equal(args.p_history,false);return new Promise(resolve=>{resolveStock=resolve;});},from(){return {select(){return this;},in(){return this;},async is(){brineStarted=true;return {data:[{id:'today',elaboration_date:nextProductionDate(null),provolone_count:22,parmesan_count:2}]};}};}};
+ const pending=loadDairyStockData(client,null,false);
+ assert.equal(brineStarted,true);
+ resolveStock({data:{opening:{date:'2000-01-01'},movements:[],cutoff:[],provolone:'100',parmesan:'50',history_loaded:false}});
+ const {data}=await pending;assert.deepEqual(data.brine,{provolone:'22',parmesan:'2'});assert.deepEqual(data.movements,[]);
+});
 test('separa elaboraciones de hoy y ayer solo si ya estan incluidas en el saldo',async()=>{
  const today=nextProductionDate(null),date=new Date(today+'T12:00:00Z');date.setUTCDate(date.getUTCDate()-1);const yesterday=date.toISOString().slice(0,10),batch={id:'new',elaboration_date:today,provolone_count:18,parmesan_count:4},old={id:'yesterday',elaboration_date:yesterday,provolone_count:10,parmesan_count:2};
  async function load(openingDate,cutoff=[]){

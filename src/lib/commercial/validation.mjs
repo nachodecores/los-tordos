@@ -27,7 +27,8 @@ export function money(value) {
 }
 export function phone(value) {
   const result = String(value ?? "").trim().replace(/[\s()-]/g, "");
-  if (!/^\+[1-9][0-9]{7,14}$/.test(result)) throw new Error("Incluí el código de país en el teléfono, por ejemplo +598…");
+  if (/^09[0-9]{7}$/.test(result)) return `+598${result.slice(1)}`;
+  if (!/^\+[1-9][0-9]{7,14}$/.test(result)) throw new Error("Ingresá el celular con formato 09XXXXXXX, por ejemplo 099123456.");
   return result;
 }
 export function productData(form) {

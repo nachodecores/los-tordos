@@ -12,9 +12,13 @@ test("los importes grandes se presentan sin decimales con redondeo exacto", () =
   assert.equal(formatMoney("1234567890123456.78"), "UYU 1.234.567.890.123.457");
   assert.equal(formatMoney(null), "Sin definir");
 });
-test("teléfonos se normalizan sin inventar el país", () => {
+test("celulares uruguayos locales se guardan en formato internacional", () => {
   assert.equal(phone("+598 (99) 123-456"), "+59899123456");
-  assert.throws(() => phone("099123456"));
+  assert.equal(phone("099123456"), "+59899123456");
+  assert.equal(phone(" 099 123-456 "), "+59899123456");
+  assert.equal(phone("091234567"), "+59891234567");
+  assert.equal(phone("+5491112345678"), "+5491112345678");
+  for(const value of ['09912345','0991234567','99123456','029123456','09912345x',''])assert.throws(()=>phone(value));
 });
 test("producto requiere peso y precio y no tiene estado de habilitacion", () => {
   const form = new FormData();

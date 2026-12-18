@@ -1,10 +1,29 @@
 "use client";
 import {useState} from 'react';
+import {useRouter} from 'next/navigation';
+import Image from 'next/image';
 import {customerBalances} from '@/app/admin/commercial-actions';
-import {formatMoney} from '@/lib/commercial/format.mjs';
+import {customerOrderState} from '@/lib/commercial/customer-state.mjs';
 import CustomerDetailModal from './CustomerDetailModal';
-export default function CustomerTable({customers,searching,authors=[],currentUser,initialBalances=[],canManage=true,canCollect=false}){
+import LiveCustomerSearch from './LiveCustomerSearch';
+export default function CustomerTable(props){
+ const router=useRouter(),[creating,setCreating]=useState(false),[created,setCreated]=useState(null);
+ return <section aria-label="Clientes particulares">
+  <div className="seller-orders-heading customer-list-heading"><h1>Clientes particulares</h1>{props.canManage!==false&&<button type="button" className="seller-new-order" onClick={()=>setCreating(true)}>Nuevo +</button>}</div>
+  <LiveCustomerSearch initialQuery={props.initialQuery}/>
+  <CustomerRows key={props.listingKey} {...props} newCustomer={created?.listingKey===props.listingKey?created.record:null}/>
+  {creating&&<CustomerDetailModal customer={null} authors={props.authors??[]} currentUser={props.currentUser} canManage canCollect={props.canCollect??false} onClose={()=>setCreating(false)} onSaved={record=>{setCreated({listingKey:props.listingKey,record});setCreating(false);router.refresh();}} onDeleted={()=>{}} onChanged={()=>{}}/>}
+ </section>;
+}
+function CustomerRows({customers,searching,authors=[],currentUser,initialBalances=[],canManage=true,canCollect=false,newCustomer=null}){
  const [rows,setRows]=useState(customers),[detail,setDetail]=useState(null),[balances,setBalances]=useState(initialBalances),[error,setError]=useState('');
+ const [appliedCustomer,setAppliedCustomer]=useState(null);
+ // Incorporar el alta confirmada sin esperar una navegación ni reiniciar el buscador.
+ if(newCustomer&&newCustomer!==appliedCustomer){
+  setAppliedCustomer(newCustomer);
+  setRows(previous=>[newCustomer,...previous.filter(row=>row.id!==newCustomer.id)]);
+  setBalances(previous=>[{customer_id:newCustomer.id,pending_delivery_count:0,pending_count:0,pending_amount:'0'},...(previous??[]).filter(item=>item.customer_id!==newCustomer.id)]);
+ }
  async function refreshBalances(extraId){
   const ids=[...new Set([...rows.map(row=>row.id),...(extraId?[extraId]:[])])];
   setBalances(null);setError('');
@@ -12,11 +31,11 @@ export default function CustomerTable({customers,searching,authors=[],currentUse
  }
  function saved(record){setRows(previous=>previous.some(row=>row.id===record.id)?previous.map(row=>row.id===record.id?record:row):[record,...previous]);refreshBalances(record.id);}
  function deleted(id){setRows(previous=>previous.filter(row=>row.id!==id));setDetail(null);}
- return <section aria-label="Clientes de vendedores">
+ return <section id="customer-list-results" aria-label="Clientes de vendedores">
   {error&&<p role="alert" className="access-error">{error}</p>}
   <div className="commerce-table-wrap dispatch-sheet customer-list-sheet" role="region" aria-label="Clientes registrados" tabIndex={0}>
-   <table className="commerce-table"><caption className="commerce-visually-hidden">Clientes, entregas y cobros</caption><thead><tr><th scope="col">Cliente</th><th scope="col">Teléfono</th><th scope="col">Entrega</th><th scope="col">Cobro</th><th scope="col" className={canManage?"customer-add-cell":""}>{canManage?<button type="button" className="dispatch-add-row" aria-label="Crear cliente" title="Crear cliente" onClick={()=>setDetail({customer:null})}>+</button>:<span className="commerce-visually-hidden">Acciones</span>}</th></tr></thead><tbody>
-   {rows.map(record=>{const balance=balances?.find(item=>item.customer_id===record.id);return <tr key={record.id}><td><strong>{record.name}</strong></td><td><a href={`tel:${record.phone}`}>{record.phone}</a></td><td>{balance?Number(balance.pending_delivery_count)>0?<><span>{balance.pending_delivery_count} {Number(balance.pending_delivery_count)===1?'pedido pendiente':'pedidos pendientes'}</span></>:'Sin pendientes':'No disponible'}</td><td>{balance?Number(balance.pending_count)>0?<><strong>Pendiente</strong><br/>{formatMoney(balance.pending_amount)}</>:'Al día':'No disponible'}</td><td><button type="button" aria-label={`Ver cliente ${record.name}`} onClick={()=>setDetail({customer:record})}>Ver</button></td></tr>;})}
+   <table className="commerce-table"><caption className="commerce-visually-hidden">Clientes y estado de sus pedidos</caption><colgroup><col/><col className="customer-whatsapp-column"/><col className="customer-state-column"/><col className="customer-action-column"/></colgroup><tbody>
+   {rows.map(record=>{const state=customerOrderState(balances?.find(item=>item.customer_id===record.id));return <tr key={record.id}><td><div className="customer-name-contact"><div className="customer-name-address"><button type="button" className="customer-name-button" aria-label={`Ver cliente ${record.name}`} onClick={()=>setDetail({customer:record})}>{record.name}</button><small>{(Array.isArray(record.commercial_addresses)?record.commercial_addresses[0]:record.commercial_addresses)?.address_text||'Sin dirección registrada'}</small></div></div></td><td className="customer-whatsapp-cell"><a className="customer-whatsapp-link" href={`https://wa.me/${record.phone.replace(/\D/g,'')}`} target="_blank" rel="noopener noreferrer" aria-label={`Abrir WhatsApp de ${record.name}`} title="Abrir WhatsApp"><Image src="/logos/whatsapp-official.svg" alt="" width={20} height={20}/></a></td><td><span className={`customer-order-status is-${state.key}`}>{state.label}</span></td><td><button type="button" className="customer-open-button" aria-label={`Ver cliente ${record.name}`} onClick={()=>setDetail({customer:record})}>›</button></td></tr>;})}
    </tbody></table>
   </div>
   {!rows.length&&<p className="commerce-empty">{searching?'No encontramos clientes con ese nombre.':'Todavía no hay clientes registrados.'}</p>}

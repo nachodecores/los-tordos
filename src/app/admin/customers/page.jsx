@@ -1,9 +1,9 @@
 import AdminShell from "@/components/admin/AdminShell";
 import { requireActor } from "@/lib/auth/access";
 import { listingParams } from "@/lib/commercial/search.mjs";
-import { PageHeading, LoadError } from "@/components/commercial/CommercePage";
+import { LoadError } from "@/components/commercial/CommercePage";
 import CustomerTable from "@/components/commercial/CustomerTable";
-import { SearchForm, Pagination } from "@/components/commercial/ListingControls";
+import { Pagination } from "@/components/commercial/ListingControls";
 import { notFound } from "next/navigation";
 import { SELLER_CUSTOMERS_ENABLED } from "@/lib/admin/features.mjs";
 import {hasPermission} from '@/lib/auth/permissions.mjs';
@@ -19,8 +19,8 @@ export default async function CustomersPage({ searchParams }) {
   if(authorsError)return <LoadError profile={profile} error={authorsError}/>;
   const {data:balances,error:balanceError}=await supabase.rpc('customer_sale_balances',{p_customers:data.map(row=>row.id)});
   if(balanceError)return <LoadError profile={profile} error={balanceError}/>;
-  return <AdminShell profile={profile}><PageHeading title="Clientes particulares" />
-    <SearchForm q={q} placeholder="Buscar nombre o teléfono"/><CustomerTable key={`${q}:${page}`} customers={data} searching={Boolean(q)} authors={authors} currentUser={{id:profile.id,name:profile.name}} initialBalances={balances} canManage={hasPermission(profile.roles,'seller_clients.manage')} canCollect={hasPermission(profile.roles,'collections.manage')}/>
+  return <AdminShell profile={profile}>
+    <CustomerTable listingKey={`${q}:${page}`} initialQuery={q} customers={data} searching={Boolean(q)} authors={authors} currentUser={{id:profile.id,name:profile.name}} initialBalances={balances} canManage={hasPermission(profile.roles,'seller_clients.manage')} canCollect={hasPermission(profile.roles,'collections.manage')}/>
     <Pagination base="/admin/customers" page={page} q={q} count={count} />
   </AdminShell>;
 }

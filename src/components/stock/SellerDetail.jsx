@@ -11,7 +11,8 @@ import StockReceiptForm from './StockReceiptForm';
 import StockCorrectionModal from './StockCorrectionModal';
 import PanelIcon from '@/components/admin/PanelIcon';
 import CommissionHistoryModal from './CommissionHistoryModal';
-export default function SellerDetail({seller,products,stockAccounts=[],couriers=[],canManage=false,initialAccount,initialPaymentKey,initialCorrectionKey}){
+import SellerOrders from '@/components/commercial/SellerOrders';
+export default function SellerDetail({seller,products,stockAccounts=[],orders=[],couriers=[],canManage=false,initialAccount,initialPaymentKey,initialCorrectionKey}){
  const title=useId();
  const [currentAccounts,setCurrentAccounts]=useState(stockAccounts);
  const [historyOpen,setHistoryOpen]=useState(false),[account,setAccount]=useState(initialAccount??null),[loading,setLoading]=useState(false),[error,setError]=useState('');
@@ -34,6 +35,13 @@ export default function SellerDetail({seller,products,stockAccounts=[],couriers=
  }
  return <section className="seller-inventory-detail seller-detail-page" aria-labelledby={title}>
   <div className="production-modal-heading"><div className="seller-detail-person"><UserAvatar name={seller.name}/><h1 id={title}>{seller.name}</h1>{!seller.active&&<small>Inactivo</small>}</div></div>
+  <section className="dairy-stock-visuals seller-detail-stock-card" aria-label="Stock del vendedor"><div className="seller-stock-card-heading"><h3>STOCK</h3>{canManage&&<button type="button" className="seller-stock-edit" aria-label="Corregir stock" title="Corregir stock" aria-haspopup="dialog" disabled={pending} onClick={()=>{setReceiving(false);setPaymentOpen(false);setCorrectionKey(newRequestKey());setCorrecting(true);}}><PanelIcon name="edit"/></button>}</div>
+  <dl className="seller-detail-balances">{products.map(product=><div key={product.id}><dt>{product.name}</dt><dd>{balances.get(product.id)??0} <small>un.</small></dd></div>)}</dl>
+  <button type="button" className="seller-stock-history-link" disabled={pending} onClick={()=>setHistoryOpen(true)}>Ver historial de movimientos</button>
+  {canManage&&!receiving&&<button type="button" className="seller-deliver-stock" disabled={pending||!seller.active} onClick={()=>{setCorrecting(false);setPaymentOpen(false);setReceiving(true);}}>Entregar mercadería</button>}
+
+  </section>
+  <SellerOrders orders={orders} canDeliver={false}/>
    <section className="seller-account-section seller-detail-commission-summary" aria-busy={loading}><h3>Saldo</h3>{account&&!error?<><strong className="seller-commission-balance">{formatMoney(account.commissions.balance)}</strong>
     <button type="button" className="seller-balance-history-link" disabled={pending} onClick={()=>setCommissionHistoryOpen(true)}>Ver movimientos de saldo</button>
     {Number(account.commissions.missing_rates)>0&&<p role="alert" className="access-error">Hay {account.commissions.missing_rates} venta(s) cobrada(s) sin comisión configurada. El saldo es parcial.</p>}
@@ -46,12 +54,7 @@ export default function SellerDetail({seller,products,stockAccounts=[],couriers=
     </form>}
     
    </>:<p role="status">{loading?"Cargando saldo…":"Saldo no disponible. No pudimos cargar la cuenta del vendedor."}</p>}</section>
-  <section className="dairy-stock-visuals seller-detail-stock-card" aria-label="Stock del vendedor"><div className="seller-stock-card-heading"><h3>STOCK</h3>{canManage&&<button type="button" className="seller-stock-edit" aria-label="Corregir stock" title="Corregir stock" aria-haspopup="dialog" disabled={pending} onClick={()=>{setReceiving(false);setPaymentOpen(false);setCorrectionKey(newRequestKey());setCorrecting(true);}}><PanelIcon name="edit"/></button>}</div>
-  <dl className="seller-detail-balances">{products.map(product=><div key={product.id}><dt>{product.name}</dt><dd>{balances.get(product.id)??0} <small>un.</small></dd></div>)}</dl>
-  <button type="button" className="seller-stock-history-link" disabled={pending} onClick={()=>setHistoryOpen(true)}>Ver historial de movimientos</button>
-  {canManage&&!receiving&&<button type="button" className="seller-deliver-stock" disabled={pending||!seller.active} onClick={()=>{setCorrecting(false);setPaymentOpen(false);setReceiving(true);}}>Entregar mercadería</button>}
 
-  </section>
   {canManage&&correcting&&<StockCorrectionModal key={correctionKey} requestKey={correctionKey} seller={seller} products={products} accounts={currentAccounts} couriers={couriers} onClose={()=>setCorrecting(false)}/>}
   {canManage&&receiving&&<StockReceiptForm seller={seller} products={products} onPending={setPending} onClose={()=>setReceiving(false)} onSaved={accounts=>{setBalances(previous=>{const updated=new Map(previous);for(const row of accounts)updated.set(row.product_id,row.balance);return updated;});setCurrentAccounts(previous=>{const updated=new Map(previous.map(row=>[row.product_id,row]));for(const row of accounts)updated.set(row.product_id,row);return [...updated.values()];});setReceiving(false);setNotice('Mercadería registrada y stock actualizado.');}}/>}
 

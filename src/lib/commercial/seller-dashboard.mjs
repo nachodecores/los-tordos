@@ -12,6 +12,11 @@ export function pendingSaleTotal(sales) {
 export async function sellerDashboardData(supabase,sellerId) {
  const {data:inventory,error:stockError}=await supabase.rpc('seller_inventory');
  if(stockError)return {error:stockError};
+ const result=await sellerOrdersData(supabase,sellerId);
+ return result.error?result:{stock:inventory??[],orders:result.orders};
+}
+
+export async function sellerOrdersData(supabase,sellerId){
  const sales=[];
  // Paginar también el cálculo para no perder ventas por el límite de la API.
  for(let offset=0;;offset+=500){
@@ -33,5 +38,5 @@ export async function sellerDashboardData(supabase,sellerId) {
   grouped.set(key,previous?{...previous,items:[...previous.items,item],package_count:Number(previous.package_count)+Number(sale.package_count),total_amount:pendingSaleTotal([previous,sale]),payment_status:previous.payment_status==='paid'&&sale.payment_status==='paid'?'paid':'pending'}:{...sale,items:[item]});
  }
  const orders=[...grouped.values()].sort((a,b)=>(b.created_at??'').localeCompare(a.created_at??'')||String(b.id??'').localeCompare(String(a.id??'')));
- return {stock:inventory??[],orders};
+ return {orders};
 }
