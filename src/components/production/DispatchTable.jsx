@@ -1,11 +1,11 @@
 "use client";
-import Image from "next/image";
+import {DispatchControls} from './DispatchHero';
 import {formatKg} from "@/lib/commercial/format.mjs";
-import { formatDateOnly } from "@/lib/commercial/format.mjs";
+import { formatDateOnly,formatDate } from "@/lib/commercial/format.mjs";
 import DecimalInput from "@/components/commercial/DecimalInput";
 import DateInput from "@/components/commercial/DateInput";
 
-import {Fragment,useEffect,useRef,useState} from "react";
+import {Fragment,useEffect,useId,useRef,useState} from "react";
 import PanelIcon from "@/components/admin/PanelIcon";
 import {saveDispatchRow,saveDispatchDelivery,deleteDispatch,deleteDispatchRow,loadDispatchDate} from "@/app/admin/dispatches/actions";
 import {DESTINATIONS,dispatchDestinationOptions} from "@/lib/production/dispatch-validation.mjs";
@@ -115,9 +115,21 @@ function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,
   </td>
  </tr>;
 }
+function ModifiedWeight({value,change}){
+ const id=useId(),button=useRef(null);
+ const [position,setPosition]=useState({left:0,top:0});
+ const who=change.modified_by??'Usuario no disponible';
+ function place(){
+  const rect=button.current.getBoundingClientRect();
+  setPosition({left:Math.max(8,Math.min(rect.left,window.innerWidth-188)),top:rect.bottom+6,bottom:'auto'});
+  if(rect.bottom+65>window.innerHeight)setPosition({left:Math.max(8,Math.min(rect.left,window.innerWidth-188)),top:'auto',bottom:window.innerHeight-rect.top+6});
+ }
+ return <><button ref={button} type="button" className="dispatch-modified-weight" popoverTarget={id} aria-label={`${value||'Sin peso'}, modificado por ${who}`} onClick={place}>{value||'—'}</button><div id={id} popover="auto" className="dispatch-weight-tooltip" style={position}><span>{who}</span><time dateTime={change.modified_at}>{formatDate(change.modified_at)}</time></div></>;
+}
 function ReadCells({record,product}){
  const number=value=>value==null||value===""?"":formatKg(value);
- return <><td>{record?.[product+"_count"]||""}</td><td>{number(record?.[product+"_kg"])}</td></>;
+ const change=record?.weight_changes?.[product],value=number(record?.[product+"_kg"]);
+ return <><td>{record?.[product+"_count"]||""}</td><td>{change?<ModifiedWeight value={value} change={change}/>:value}</td></>;
 }
 function DispatchGroup({date,dispatches,customers,onDeleted,expanded,canEdit,canDeliver,canManage,canCreate}){
  const contentId=`dispatch-list-${date}`;
@@ -179,14 +191,15 @@ export default function DispatchTable({initialPage,customers,canEdit=false,canDe
   if(!batchDate||loading)return;
   if(await navigate(batchDate))setCreating(false);
  }
- return <section aria-label="Planilla de despachos">
-  <header className="dashboard-dispatch-banner dispatch-page-banner"><Image src="/images/despachos.jpeg" alt="" fill sizes="(max-width: 800px) 100vw, calc(100vw - 238px)" className="dashboard-dispatch-photo"/><h1 className="dashboard-dispatch-title">PEDIDOS / DESPACHOS</h1></header><div className="dispatch-list-navigation">
+ return <section className="dispatch-page" aria-label="Planilla de despachos">
+  <DispatchControls><div className="dispatch-list-navigation">
    {page.date?<nav className="dispatch-date-navigation dispatch-date-pager" aria-label="Listas de pedidos por fecha"><button type="button" disabled={loading||!page.previous} aria-label="Despacho anterior" onClick={()=>navigate(page.previous)}>‹</button><time className="dispatch-date-display" dateTime={page.date} aria-label={formatDateOnly(page.date)} aria-live="polite"><span>{monthLabels[Number(page.date.slice(5,7))-1]}</span><strong>{Number(page.date.slice(8,10))}</strong></time>{!page.next&&canCreate?<button type="button" className="dispatch-new-date" disabled={loading} onClick={()=>{setCreating(true);setNotice('');}}><span aria-hidden="true">›</span><span>Nuevo</span></button>:<button type="button" disabled={loading||!page.next} aria-label="Despacho siguiente" onClick={()=>navigate(page.next)}>›</button>}</nav>:canCreate&&<button type="button" className="dispatch-create-list-button" disabled={loading} onClick={()=>{setCreating(true);setNotice('');}}>Nuevo</button>}
-  </div>
+  </div></DispatchControls>
   {creating&&<form className="dispatch-toolbar dispatch-create-form" onSubmit={create}><label>Fecha del despacho<DateInput required disabled={loading} value={batchDate} onChange={setBatchDate}/></label><button type="button" disabled={loading} onClick={()=>setCreating(false)}>Cancelar</button><button type="submit" disabled={loading}>Crear tabla</button></form>}
   {notice&&<p role="status">{notice}</p>}
   {operationWarning&&<p role="alert" className="dairy-stock-warning">{operationWarning}</p>}
   {loadError&&<p role="alert" className="access-error">{loadError}</p>}
+  {page.weight_history_unavailable&&<p role="status" className="panel-muted">El detalle de modificaciones de peso no está disponible en este momento.</p>}
   {loading&&<p role="status">Cargando despacho…</p>}
   <div aria-busy={loading} inert={loading?true:undefined}>{page.date&&<DispatchGroup key={page.date} date={page.date} expanded dispatches={page.rows} customers={customers} canEdit={canEdit} canDeliver={canDeliver} canManage={canManage} canCreate={canCreate} onDeleted={warning=>{setOperationWarning(warning??'');navigate();}}/>}</div>
   {!page.date&&<p className="commerce-empty">Todavía no hay despachos. Creá el primero para comenzar.</p>}

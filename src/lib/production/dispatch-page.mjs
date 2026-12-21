@@ -1,3 +1,4 @@
+import {withDispatchWeightChanges} from './dispatch-weight-changes.mjs';
 // Carga una sola fecha completa; las fechas vecinas se consultan sin traer sus filas.
 export async function loadDispatchPage(supabase,date=null){
  if(!date){
@@ -19,5 +20,6 @@ export async function loadDispatchPage(supabase,date=null){
   rows.push(...result.data);
   if(result.data.length<500)break;
  }
- return {data:{date,previous:previous.data[0]?.dispatch_date??null,next:next.data[0]?.dispatch_date??null,rows}};
+ const annotated=await withDispatchWeightChanges(supabase,rows);
+ return {data:{date,previous:previous.data[0]?.dispatch_date??null,next:next.data[0]?.dispatch_date??null,rows:annotated.rows,...(annotated.error?{weight_history_unavailable:true}:{})}};
 }

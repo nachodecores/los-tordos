@@ -4,7 +4,7 @@ import {loadDispatchPage} from '../src/lib/production/dispatch-page.mjs';
 
 function client(rows,{failAt=null}={}){
  const reads=[];
- return {reads,from(){let first=0,last=Infinity,columns,filters=[],orders=[];
+ return {reads,rpc:async()=>({data:[]}),from(){let first=0,last=Infinity,columns,filters=[],orders=[];
   const query={select(value){columns=value;return query;},is(key,value){filters.push(row=>(row[key]??null)===value);return query;},
    eq(key,value){filters.push(row=>row[key]===value);return query;},lt(key,value){filters.push(row=>row[key]<value);return query;},gt(key,value){filters.push(row=>row[key]>value);return query;},
    order(key,{ascending=true}={}){orders.push({key,ascending});return query;},limit(value){last=value-1;return query;},range(a,b){first=a;last=b;return query;},

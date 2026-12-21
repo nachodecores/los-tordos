@@ -8,6 +8,7 @@ import { historyCursor } from "@/lib/production/dispatch-history.mjs";
 import { saveError } from "@/lib/commercial/errors.mjs";
 import {dairyStockWarning} from '@/lib/production/stock-warning';
 import {loadDispatchPage} from '@/lib/production/dispatch-page.mjs';
+import {withDispatchWeightChanges} from '@/lib/production/dispatch-weight-changes.mjs';
 export async function loadDispatchDate(date=null){
  const {supabase}=await requireActor({permission:'dispatches.read'});
  if(date!==null&&!historyCursor(date))return {error:'La fecha del despacho no es válida.'};
@@ -34,7 +35,8 @@ export async function saveDispatchRow(form){
  revalidatePath("/admin/stocks");
  const {data:record,error:readError}=await supabase.from("dairy_dispatches").select("*").eq("id",id).single();
  if(readError)return {error:"El despacho se guardó, pero no pudimos actualizar la fila. Recargá antes de editarlo nuevamente.",reloadRequired:true};
- return {record,stockWarning:profile.roles.includes("admin")?await dairyStockWarning(supabase):null};
+ const annotated=await withDispatchWeightChanges(supabase,[record]);
+ return {record:annotated.rows[0],weightHistoryUnavailable:Boolean(annotated.error),stockWarning:profile.roles.includes("admin")?await dairyStockWarning(supabase):null};
 }
 export async function deleteDispatch(date,expected){
  const {supabase}=await requireActor({permission:"production.manage"});
@@ -69,5 +71,6 @@ export async function saveDispatchDelivery(form){
  const {data:record,error:readError}=await supabase.from("dairy_dispatches").select("*").eq("id",id).single();
  if(readError)return {error:"La entrega se guardó. Recargá para ver el estado actualizado.",reloadRequired:true};
  revalidatePath("/admin/dispatches");
- return {record};
+ const annotated=await withDispatchWeightChanges(supabase,[record]);
+ return {record:annotated.rows[0],weightHistoryUnavailable:Boolean(annotated.error)};
 }
