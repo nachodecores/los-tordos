@@ -105,7 +105,7 @@ export default function DairyStock({initial,today,canManage=true}){
  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),2500);return()=>clearTimeout(timer);},[notice]);
  function apply(next){setData(next);setHistory(next.movements);setHasMore(next.movements.length===50);setHistoryPage(0);setHistoryLoaded(next.history_loaded!==false);}
  async function toggleHistory(){
-  if(pending)return;
+  if(!canManage||pending)return;
   if(historyOpen){setHistoryOpen(false);return;}
   if(historyLoaded){setHistoryOpen(true);return;}
   setPending(true);setError('');
@@ -138,7 +138,7 @@ export default function DairyStock({initial,today,canManage=true}){
  const visibleMovements=movements.slice(historyPage*10,(historyPage+1)*10);
  const hasNextPage=(historyPage+1)*10<movements.length||hasMore;
  function nextHistoryPage(){if((historyPage+1)*10<movements.length)setHistoryPage(page=>page+1);else loadEarlier();}
- const historyContent=<>
+ const historyContent=canManage?<>
   {data.opening&&<div className="dispatch-toolbar dairy-stock-history-heading"><h2><button type="button" className="stock-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} disabled={pending} onClick={toggleHistory}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg><span>Últimos movimientos de stock</span></button></h2>{canManage&&historyOpen&&<div className="dairy-stock-history-actions"><button type="button" disabled={pending} onClick={()=>setModal('adjustment')}>Agregar movimiento</button></div>}</div>}
   {data.opening&&<>
    <div id={historyId} aria-hidden={!historyOpen} inert={!historyOpen} className={`stock-animated-details${historyOpen?" is-open":""}`}><div className="stock-animated-details-inner">
@@ -152,7 +152,7 @@ export default function DairyStock({initial,today,canManage=true}){
    <nav className="commerce-pagination" aria-label="Páginas de movimientos de stock"><button type="button" disabled={pending||historyPage===0} onClick={()=>setHistoryPage(page=>page-1)}>Anterior</button><span>Página {historyPage+1}</span><button type="button" disabled={pending||!hasNextPage} onClick={nextHistoryPage}>Siguiente</button></nav>
    </div></div>
   </>}
- </>;
+ </>:null;
  return <section id="stock" aria-label="Cuenta corriente de stock quesería">
   <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="STOCK"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="0" y="100" textAnchor="start" fontSize="94" letterSpacing="-7">STOCK</text></svg></h1></div>{canManage&&!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
   <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ACTUAL</div><CheeseQuantities values={stockValues} notes={brineNotes} fallback="Sin conteo" provisional={data.pending_count>0}/></div>

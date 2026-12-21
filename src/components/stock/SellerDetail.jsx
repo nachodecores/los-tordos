@@ -1,6 +1,6 @@
 "use client";
 import {useId,useState} from 'react';
-import StockHistoryModal from './StockHistoryModal';
+import Link from 'next/link';
 import UserAvatar from '@/components/admin/UserAvatar';
 import DateInput from '@/components/commercial/DateInput';
 import DecimalInput from '@/components/commercial/DecimalInput';
@@ -15,7 +15,7 @@ import SellerOrders from '@/components/commercial/SellerOrders';
 export default function SellerDetail({seller,products,stockAccounts=[],orders=[],couriers=[],canManage=false,initialAccount,initialPaymentKey,initialCorrectionKey}){
  const title=useId();
  const [currentAccounts,setCurrentAccounts]=useState(stockAccounts);
- const [historyOpen,setHistoryOpen]=useState(false),[account,setAccount]=useState(initialAccount??null),[loading,setLoading]=useState(false),[error,setError]=useState('');
+ const [account,setAccount]=useState(initialAccount??null),[loading,setLoading]=useState(false),[error,setError]=useState('');
  const [receiving,setReceiving]=useState(false),[balances,setBalances]=useState(()=>new Map(stockAccounts.map(row=>[row.product_id,row.balance])));
  const [correcting,setCorrecting]=useState(false),[correctionKey,setCorrectionKey]=useState(initialCorrectionKey);
  const [commissionHistoryOpen,setCommissionHistoryOpen]=useState(false);
@@ -37,8 +37,8 @@ export default function SellerDetail({seller,products,stockAccounts=[],orders=[]
   <div className="production-modal-heading"><div className="seller-detail-person"><UserAvatar name={seller.name}/><h1 id={title}>{seller.name}</h1>{!seller.active&&<small>Inactivo</small>}</div></div>
   <section className="dairy-stock-visuals seller-detail-stock-card" aria-label="Stock del vendedor"><div className="seller-stock-card-heading"><h3>STOCK</h3>{canManage&&<button type="button" className="seller-stock-edit" aria-label="Corregir stock" title="Corregir stock" aria-haspopup="dialog" disabled={pending} onClick={()=>{setReceiving(false);setPaymentOpen(false);setCorrectionKey(newRequestKey());setCorrecting(true);}}><PanelIcon name="edit"/></button>}</div>
   <dl className="seller-detail-balances">{products.map(product=><div key={product.id}><dt>{product.name}</dt><dd>{balances.get(product.id)??0} <small>un.</small></dd></div>)}</dl>
-  <button type="button" className="seller-stock-history-link" disabled={pending} onClick={()=>setHistoryOpen(true)}>Ver historial de movimientos</button>
-  {canManage&&!receiving&&<button type="button" className="seller-deliver-stock" disabled={pending||!seller.active} onClick={()=>{setCorrecting(false);setPaymentOpen(false);setReceiving(true);}}>Entregar mercadería</button>}
+  {canManage&&<Link className="seller-stock-history-link" href={`/admin/stock/${seller.id}/history`}>Ver movimientos de stock</Link>}
+  {canManage&&<button type="button" className="seller-deliver-stock" aria-haspopup="dialog" aria-expanded={receiving} disabled={pending||!seller.active} onClick={()=>{setCorrecting(false);setPaymentOpen(false);setReceiving(true);}}>Entregar mercadería</button>}
 
   </section>
   <SellerOrders orders={orders} canDeliver={false}/>
@@ -63,6 +63,5 @@ export default function SellerDetail({seller,products,stockAccounts=[],orders=[]
   {notice&&<p role="status">{notice}</p>}
 
   {commissionHistoryOpen&&<CommissionHistoryModal sellerId={seller.id} sellerName={seller.name} onClose={()=>setCommissionHistoryOpen(false)}/>}
-  {historyOpen&&<StockHistoryModal seller={seller} onClose={()=>setHistoryOpen(false)}/>}
  </section>;
 }

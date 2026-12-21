@@ -8,7 +8,7 @@ export default function ProductPanel(){
   <header className="public-range-heading"><h2 id="product-title">El Provo <span>LT.</span></h2><p>Elegí cómo llevarlo.</p></header>
   <div className="public-range-products" style={{'--product-columns':presentations.length}}>
    {presentations.map(item=><article key={item.id} className={`public-range-product public-range-${item.id}`} aria-labelledby={`product-${item.id}`}>
-    <div className="public-range-image"><Image src={item.image} alt={item.alt} fill sizes={presentations.length===2?'(min-width:900px) 44vw, 88vw':'(min-width:900px) 30vw, 88vw'} className="public-range-photo"/></div>
+    <div className="public-range-image"><Image src={item.image} alt={item.alt} fill sizes="(min-width:1280px) 21vw, (min-width:900px) 43vw, 46vw" className="public-range-photo"/></div>
     <div className="public-range-description"><h3 id={`product-${item.id}`}>{item.name}</h3><p className="public-range-weight">{item.weight}</p><p>{item.description}</p></div>
    </article>)}
   </div>

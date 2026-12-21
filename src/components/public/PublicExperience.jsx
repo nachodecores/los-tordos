@@ -4,7 +4,8 @@ import {sections} from "@/lib/public-site/config.mjs";
 import HeroPanel from "./HeroPanel";
 import InspirationGallery from "./InspirationGallery";
 import ProductPanel from "./ProductPanel";
-import BuyPanel from "./BuyPanel";
+import FoundersPanel from './FoundersPanel';
+import BuyPanel from './BuyPanel';
 
 export default function PublicExperience({fontClass}){
  const viewport=useRef(null);
@@ -27,8 +28,8 @@ export default function PublicExperience({fontClass}){
  },[goTo]);
  return <div className={"public-site "+fontClass} lang="es-UY">
   <a className="public-skip" href="#inspirate" onClick={event=>{event.preventDefault();goTo(1);viewport.current?.querySelector("[data-public-gallery]")?.focus({preventScroll:true});}}>Ir al contenido</a>
-  <main ref={viewport} tabIndex={0} className="public-viewport" aria-label="Los Tordos: Inicio, Inspirate, El Provo LT y Comprá">
-   <HeroPanel/><InspirationGallery/><ProductPanel/><BuyPanel/>
+  <main ref={viewport} tabIndex={0} className="public-viewport" aria-label="Los Tordos: Inicio, Inspirate, El Provo LT, Nosotros y cierre">
+   <HeroPanel/><InspirationGallery/><ProductPanel/><FoundersPanel/><BuyPanel/>
   </main>
  </div>;
 }

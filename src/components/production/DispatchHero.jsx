@@ -6,7 +6,7 @@ function useDispatchScrollProgress() {
  const [progress,setProgress]=useState(0);
  useEffect(()=>{
   let frame;
-  const update=()=>setProgress(Math.min(1,Math.max(0,window.scrollY)/160));
+  const update=()=>setProgress(window.scrollY>0?1:0);
   const onScroll=()=>{
    if(frame!==undefined)return;
    frame=requestAnimationFrame(()=>{frame=undefined;update();});

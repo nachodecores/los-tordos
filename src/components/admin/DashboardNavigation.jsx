@@ -9,7 +9,7 @@ export default function DashboardNavigation({roles}){
  const sections=getHomeNavigation(roles);
  const visible=href=>sections.some(item=>item.href===href);
  const financial=visible('/admin/results');
- const retail=getPanelContent(roles).navigation.filter(item=>item.group==='retail'&&item.href!=='/admin/products').map(item=>({...item,label:item.href==='/admin/stock'?'Vendedores e Inventarios':'Clientes particulares'}));
+ const retail=getPanelContent(roles).navigation.filter(item=>item.group==='retail'&&item.href!=='/admin/products').map(item=>({...item,label:item.href==='/admin/stock'?'Vendedores':'Clientes'}));
  return <nav className="dashboard-main-navigation" aria-label="Secciones de la aplicación">
   {visible('/admin/dispatches')&&<DispatchShortcut/>}
   {visible('/admin/production')&&<ProductionShortcut/>}

@@ -6,9 +6,17 @@ export const publicSite = {
     name: "El Provo LT",
     conservation: null,
     presentations: [
-      {id:'whole',name:'Horma',weight:'3,6 kg aprox.',description:'El que corta, reparte. Y se guarda la mejor parte.',image:'/images/Provolone Cheese Log-1.png',alt:'Imagen ilustrativa de una horma entera de provolone'},
-      {id:'medium',visible:false,name:'Tambor',weight:'450–500 g',description:'Parece inocente. Hasta que toca la plancha.',image:'/images/provo-lt-placeholder.png',alt:'Imagen ilustrativa del tambor de provolone envasado al vacío'},
-      {id:'small',name:'Fetas',weight:'300 g',description:'El primero se comparte. El último se negocia.',image:'/images/provo-lt-placeholder.png',alt:'Imagen provisoria de la presentación de fetas de provolone'},
+      {id:'whole',name:'Horma',weight:'3,6 kg aprox.',description:'El que corta, reparte. Y se guarda la mejor parte.',image:'/images/horma-entera-producto-v1.png',alt:'Imagen ilustrativa de una horma entera de provolone'},
+      {id:'medium',name:'Pedazo',weight:'500 g',description:'Parece inocente. Hasta que toca la plancha.',image:'/images/pedazo-500g-producto-v1.png',alt:'Imagen ilustrativa de un pedazo de provolone Los Tordos de 500 g envasado al vacío'},
+      {id:'small',name:'Fetas',weight:'300 g',description:'El primero se comparte. El último se negocia.',image:'/images/fetas-300g-producto-v2.png',alt:'Imagen ilustrativa de un paquete Los Tordos con dos fetas de provolone de 150 g cada una'},
+      {id:'large',name:'Pedazo',weight:'1 kg',description:'Para cortar a tu manera. Y repetir.',image:'/images/pedazo-1kg-producto-v2.png',alt:'Imagen ilustrativa de un pedazo de provolone Los Tordos de 1 kg envasado al vacío con etiqueta rectangular lateral'},
+    ],
+  },
+  founders: {
+    image:'/images/socios-dos-tordos-v1.png',
+    people:[
+      {id:'ignacio',name:'Ignacio de Cores',x:33,y:57},
+      {id:'jorge',name:'Jorge Bonino',x:67,y:57},
     ],
   },
   // Completar solamente con el numero empresarial confirmado, con codigo de pais.
@@ -21,7 +29,8 @@ export const sections = [
   { id: "inicio", label: "Inicio", number: "01" },
   { id: "inspirate", label: "Inspirate", number: "02" },
   { id: "el-provo-lt", label: "El Provo LT", number: "03" },
-  { id: "compra", label: "Comprá", number: "04" },
+  { id: "nosotros", label: "Nosotros", number: "04" },
+  { id: "compra", label: "Los Tordos", number: "05" },
 ];
 // Inicio: tomas reales del provo, con encuadres y exposicion por foto.
 const originalHeroPhotos = [

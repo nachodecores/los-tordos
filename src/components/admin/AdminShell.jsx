@@ -14,9 +14,10 @@ export default async function AdminShell({ profile, children,backHref,showStock=
     <a href="#panel-content" className="panel-skip">Ir al contenido</a>
     <MobileHeader userName={profile.name} sections={getHomeNavigation(navigationRoles)} canManage={hasPermission(navigationRoles,"users.manage")} views={views} activeView={activeView}/>
     <div className="panel-workspace">
-      <div id="panel-content" className="panel-content" tabIndex={-1}>{children}</div>
+      <div id="panel-content" className="panel-content" tabIndex={-1}>{children}
+        {showStock&&hasPermission(profile.roles,'dairy_stock.read')&&<StockDrawer canManage={hasPermission(profile.roles,'production.manage')}/>}
+      </div>
     </div>
-      {showStock&&hasPermission(profile.roles,'dairy_stock.read')&&<StockDrawer canManage={hasPermission(profile.roles,'production.manage')}/>}
       <PanelFooter backHref={backHref} roles={profile.roles} name={profile.name} email={profile.email}/>
   </div>;
 }

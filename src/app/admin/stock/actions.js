@@ -20,7 +20,7 @@ export async function receiveSellerStock(form){
  return {receipt:data};
 }
 export async function stockHistory(sellerId,page=1){
- const {supabase}=await requireActor({permission:'stock.read'});
+ const {supabase}=await requireActor({permission:'stock.manage'});
  let id;
  try{id=uuid(sellerId);}catch{return {error:'Vendedor inválido.'};}
  if(!id||!Number.isInteger(page)||page<1||page>100000)return {error:'Solicitud inválida.'};

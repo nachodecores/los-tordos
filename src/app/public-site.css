@@ -40,7 +40,7 @@
 .public-hero { background: #08060a; margin-block:clamp(40px,6svh,80px); }
 .public-hero-frame {
   --hero-vignette: radial-gradient(ellipse closest-side at 50% 54%,#000 45%,rgba(0,0,0,.95) 67%,rgba(0,0,0,.3) 88%,transparent 110%);
-  inset: 16% 6%;
+  inset: 21% 12%;
   -webkit-mask-image: var(--hero-vignette);
   mask-image: var(--hero-vignette);
 }
@@ -209,7 +209,7 @@
 @media(min-width:1024px) {
   .public-panel { height: 100%; min-height: 100%; min-width: 0; scroll-snap-stop: normal; }
   .public-photo-frame { inset: 0; -webkit-mask-image: none; mask-image: none; }
-  .public-hero-frame { inset: 10% 8%; -webkit-mask-image: var(--hero-vignette); mask-image: var(--hero-vignette); }
+  .public-hero-frame { inset: 16% 14%; -webkit-mask-image: var(--hero-vignette); mask-image: var(--hero-vignette); }
   .public-hero-photo { object-position: var(--hero-position,50% 56%); transform: scale(var(--hero-zoom,1)); transform-origin: var(--hero-position,50% 56%); }
   .public-inspiration-heading { top: 25%; left: 5vw; }
   .public-inspiration-heading h2 { font-size: clamp(110px,13vw,200px); margin-top: 22px; }
@@ -296,35 +296,50 @@
 .public-range-product { min-width:0; padding-bottom:28px; border-bottom:1px solid #e9dfce26; }
 .public-range-image { position:relative; height:230px; }
 .public-range-photo { object-fit:contain; filter:brightness(.9) contrast(1.05); }
-.public-range-medium .public-range-photo,.public-range-small .public-range-photo {
+.public-range-whole .public-range-photo,.public-range-medium .public-range-photo,.public-range-small .public-range-photo,.public-range-large .public-range-photo {
  -webkit-mask-image:radial-gradient(ellipse 72% 72% at center,#000 45%,transparent 100%);
  mask-image:radial-gradient(ellipse 72% 72% at center,#000 45%,transparent 100%);
 }
 .public-range-small .public-range-photo { padding:18px; }
+.public-panel.public-founders { display:flex; align-items:center; height:auto; min-height:100%; padding:80px 0 72px; background:linear-gradient(to bottom,var(--public-ink),#21151f 25%,#21151f 75%,var(--public-ink)); }
+.public-founders-landscape { position:relative; width:100%; aspect-ratio:3/2; }
+.public-founders-image { display:block; width:100%; height:auto; -webkit-mask-image:linear-gradient(to bottom,transparent,#000 24%,#000 76%,transparent); mask-image:linear-gradient(to bottom,transparent,#000 24%,#000 76%,transparent); }
+.public-founder-bird { position:absolute; translate:-50% -50%; width:18%; height:26%; min-width:44px; min-height:44px; padding:0; border:1px solid transparent; border-radius:45%; background:transparent; cursor:pointer; transition:background .2s ease,border-color .2s ease; }
+.public-founder-bird:hover,.public-founder-bird:focus-visible { background:#f3db7e12; border-color:#f3db7e55; }
+.public-founder-tooltip { position:fixed; inset:auto; box-sizing:border-box; width:220px; max-width:calc(100vw - 24px); margin:0; padding:12px 14px; border:1px solid #c7a45a88; border-radius:8px; background:#fffdf6; color:#331b30; box-shadow:0 6px 24px #100c1140; font:14px/1.4 Arial,sans-serif; }
+.public-founder-tooltip strong,.public-founder-tooltip span { display:block; }
+.public-founder-tooltip span { margin-top:3px; color:#806578; font-size:12px; }
+@media(min-width:900px) { .public-panel.public-founders { padding-top:110px; } }
+@media(prefers-reduced-motion:reduce) { .public-founder-bird { transition:none; } }
 .public-range-description { max-width:340px; margin:14px auto 0; }
 .public-range-description h3 { margin:0; color:#fffdf6; font-size:18px; line-height:1.4; font-weight:500; }
 .public-range-description .public-range-weight { margin:6px 0 12px; color:var(--public-gold); font-family:var(--public-number-font),'Arial Black',sans-serif; font-size:clamp(32px,5vw,44px); font-weight:1000; font-variation-settings:'wght' 1000,'GRAD' 150; font-variant-numeric:tabular-nums; letter-spacing:-.035em; line-height:1.2; }
 .public-range-description > p:last-child { margin:0; max-width:32ch; color:#e9dfce; font-size:13px; line-height:1.7; }
 .public-range-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 24px; margin-top:28px; }
 .public-range-footer p { margin:0; color:#e9dfce99; font-size:10px; line-height:1.7; }
+@media(max-width:899px) {
+ .public-range-product { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:center; gap:14px; padding-bottom:24px; }
+ .public-range-image { grid-column:1; grid-row:1; height:auto; min-height:160px; aspect-ratio:1; }
+ .public-range-description { grid-column:2; grid-row:1; min-width:0; max-width:none; margin:0; }
+ .public-range-product:nth-child(even) { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); }
+ .public-range-product:nth-child(even) .public-range-image { grid-column:2; }
+ .public-range-product:nth-child(even) .public-range-description { grid-column:1; text-align:right; }
+ .public-range-description .public-range-weight { font-size:clamp(28px,7.5vw,40px); margin-block:6px 10px; }
+ .public-range-description > p:last-child { font-size:12px; line-height:1.5; }
+ .public-range-small .public-range-photo { padding:0; }
+}
 @media(min-width:900px) {
  .public-product.public-product-range { padding:110px 5vw 64px; }
  .public-range-heading { margin-bottom:40px; }
- .public-range-products { grid-template-columns:repeat(var(--product-columns,3),minmax(0,1fr)); gap:32px; }
+ .public-range-products { grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; }
  .public-range-image { height:clamp(210px,29vw,330px); }
  .public-range-description { margin-top:18px; }
  .public-range-footer { margin-top:32px; }
 }
 
-/* La presentacion intermedia contrasta con el entorno oscuro. */
-.public-range-product.public-range-medium {
- padding-inline:20px;
- background:#f5f3ed;
- border-bottom-color:#f5f3ed;
+@media(min-width:1280px) {
+ .public-range-products { grid-template-columns:repeat(var(--product-columns,4),minmax(0,1fr)); }
 }
-.public-range-medium .public-range-description h3,
-.public-range-medium .public-range-description .public-range-weight { color:#331b30; }
-.public-range-medium .public-range-description > p:last-child { color:#65545f; }
 /* Las tomas que pasan de Inicio a Inspirate conservan sus ajustes. */
 .public-provo-slide .public-food-photo {
  filter:var(--hero-sharpen,brightness(1)) brightness(var(--hero-brightness,.83)) brightness(.88) contrast(var(--hero-contrast,1.23)) saturate(var(--hero-saturation,.85)) sepia(var(--hero-warmth,0));

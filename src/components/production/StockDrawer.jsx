@@ -34,7 +34,7 @@ export default function StockDrawer({canManage}){
   timer.current=setTimeout(()=>{dialog.current.close();setOpen(false);setClosing(false);trigger.current?.focus();},window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:220);
  }
  return <>
-  <button ref={trigger} type="button" className="stock-drawer-tab" aria-haspopup="dialog" aria-expanded={open} onPointerEnter={prepare} onFocus={prepare} onPointerDown={prepare} onClick={show}>STOCK</button>
+  <button ref={trigger} type="button" className="stock-drawer-trigger" aria-haspopup="dialog" aria-expanded={open} onPointerEnter={prepare} onFocus={prepare} onPointerDown={prepare} onClick={show}>Stock disponible</button>
   <dialog ref={dialog} className={`stock-drawer${closing?' is-closing':''}`} aria-labelledby={titleId} onCancel={event=>{if(event.target!==event.currentTarget)return;event.preventDefault();close();}} onClick={event=>{
    if(event.target!==event.currentTarget)return;
    const rect=event.currentTarget.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();

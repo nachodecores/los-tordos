@@ -294,9 +294,9 @@ main.access-root.admin-root:has(.dashboard-results-page) .panel-workspace { back
 .retail-detail-page .dashboard-retail-section::before {background:linear-gradient(90deg,#FFFDF6,#E9DFCE);}
 .retail-detail-page .dashboard-retail-section::after {content:"";position:absolute;inset:14px 0;z-index:-1;pointer-events:none;background:#56354B;-webkit-mask:url('/images/sinfingris.png') center / 260px auto repeat;mask:url('/images/sinfingris.png') center / 260px auto repeat;opacity:.25;}
 .access-root .retail-detail-page .dashboard-retail-section>h2 {color:#331B30;}
-.panel-shell:has(.seller-dashboard) {position:relative;isolation:isolate;background:linear-gradient(90deg,#FFFDF6,#E9DFCE);}
-.panel-shell:has(.seller-dashboard)::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:#56354B;-webkit-mask:url('/images/sinfingris.png') center / 260px auto repeat;mask:url('/images/sinfingris.png') center / 260px auto repeat;opacity:.25;}
-.panel-shell:has(.seller-dashboard) .panel-workspace,.panel-shell:has(.seller-dashboard) .panel-content {background:transparent;}
+.panel-shell:has(:is(.seller-dashboard,.seller-detail-page)) {position:relative;isolation:isolate;background:linear-gradient(90deg,#FFFDF6,#E9DFCE);}
+.panel-shell:has(:is(.seller-dashboard,.seller-detail-page))::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:#56354B;-webkit-mask:url('/images/sinfingris.png') center / 260px auto repeat;mask:url('/images/sinfingris.png') center / 260px auto repeat;opacity:.25;}
+.panel-shell:has(:is(.seller-dashboard,.seller-detail-page)) .panel-workspace,.panel-shell:has(:is(.seller-dashboard,.seller-detail-page)) .panel-content {background:transparent;}
 .access-root .retail-access-trigger { position:absolute; inset:0; display:flex; align-items:center; width:100%; height:100%; margin:0; padding:inherit; border:0; border-radius:inherit; background:transparent; color:inherit; text-align:inherit; }
 .retail-access-dialog { position:fixed; inset:auto 0 auto; box-sizing:border-box; width:100vw; max-width:none; max-height:none; margin:0; padding:0; border:0; border-radius:0; background:#fffdf6; color:#331b30; overflow:hidden; }
 .retail-access-dialog::backdrop { background:#21151f55; }
