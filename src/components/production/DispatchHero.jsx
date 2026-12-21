@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 
 function useDispatchScrollProgress() {
  const [progress,setProgress]=useState(0);
@@ -20,7 +20,16 @@ function useDispatchScrollProgress() {
 
 export function DispatchControls({children}) {
  const progress=useDispatchScrollProgress();
- return <div className={`dispatch-sticky-controls${progress>0?' has-scrolled':''}`} style={{'--dispatch-scroll':progress}}><DispatchHero/>{children}</div>;
+ const controls=useRef(null);
+ useEffect(()=>{
+  const element=controls.current,page=element.closest('.dispatch-page');
+  const measure=()=>page?.style.setProperty('--dispatch-controls-height',`${element.getBoundingClientRect().height}px`);
+  measure();
+  const observer=new ResizeObserver(measure);
+  observer.observe(element);
+  return()=>{observer.disconnect();page?.style.removeProperty('--dispatch-controls-height');};
+ },[]);
+ return <div ref={controls} className={`dispatch-sticky-controls${progress>0?' has-scrolled':''}`} style={{'--dispatch-scroll':progress}}><DispatchHero/>{children}</div>;
 }
 
 export default function DispatchHero() {

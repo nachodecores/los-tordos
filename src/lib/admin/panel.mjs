@@ -5,12 +5,12 @@ import { SELLER_CUSTOMERS_ENABLED } from "./features.mjs";
 export function getHomeNavigation(roles){
  const seller=roles.includes('reparto')&&!roles.includes('admin');
  const homeRoles=seller?roles.filter(role=>role!=='reparto'):roles;
- const retail=getPanelContent(homeRoles).navigation.some(item=>item.group==='retail'&&item.href!=='/admin/products');
+ const retail=getPanelContent(homeRoles).navigation.filter(item=>item.group==='retail'&&item.href!=='/admin/products');
  return [
   ...(seller?[{href:'/admin/dashboard#mi-stock',label:'Mi Stock',icon:'stock'},{href:'/admin/dashboard#pedidos',label:'Pedidos',icon:'orders'}]:[]),
   ...(hasPermission(homeRoles,'dispatches.read')?[{href:'/admin/dispatches',label:'Pedidos / Despachos',icon:'delivery'}]:[]),
   ...(hasPermission(homeRoles,'production.edit')?[{href:'/admin/production',label:'Elaboraciones',icon:'orders'}]:[]),
-  ...(retail?[{href:'/admin/retail',label:'Ventas al por menor',icon:'motorcycle'}]:[]),
+  ...retail.map(item=>({...item,label:item.href==='/admin/stock'?'Vendedores e Inventarios':'Clientes particulares'})),
   ...(hasPermission(homeRoles,'production.manage')&&hasPermission(homeRoles,'dairy_customers.manage')?[{href:'/admin/results',label:'Resultados',icon:'chart'}]:[]),
  ];
 }

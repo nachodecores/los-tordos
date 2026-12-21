@@ -297,3 +297,16 @@ main.access-root.admin-root:has(.dashboard-results-page) .panel-workspace { back
 .panel-shell:has(.seller-dashboard) {position:relative;isolation:isolate;background:linear-gradient(90deg,#FFFDF6,#E9DFCE);}
 .panel-shell:has(.seller-dashboard)::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:#56354B;-webkit-mask:url('/images/sinfingris.png') center / 260px auto repeat;mask:url('/images/sinfingris.png') center / 260px auto repeat;opacity:.25;}
 .panel-shell:has(.seller-dashboard) .panel-workspace,.panel-shell:has(.seller-dashboard) .panel-content {background:transparent;}
+.access-root .retail-access-trigger { position:absolute; inset:0; display:flex; align-items:center; width:100%; height:100%; margin:0; padding:inherit; border:0; border-radius:inherit; background:transparent; color:inherit; text-align:inherit; }
+.retail-access-dialog { position:fixed; inset:auto 0 auto; box-sizing:border-box; width:100vw; max-width:none; max-height:none; margin:0; padding:0; border:0; border-radius:0; background:#fffdf6; color:#331b30; overflow:hidden; }
+.retail-access-dialog::backdrop { background:#21151f55; }
+.retail-access-dialog[open] { animation:retail-access-in .22s ease-out; }
+.retail-access-options { display:grid; grid-template-columns:repeat(var(--retail-access-columns,2),minmax(0,1fr)); height:100%; }
+.access-root .retail-access-options a { position:relative; isolation:isolate; display:flex; align-items:center; justify-content:center; min-width:0; padding:24px 12px; background:linear-gradient(90deg,#fffdf6,#e9dfce); color:#331b30; text-decoration:none; text-align:center; font-family:var(--font-stock-title,'Arial Black'),sans-serif; font-size:clamp(16px,3.8vw,38px); line-height:1.1; letter-spacing:-.035em; }
+.retail-access-options a + a { border-left:1px solid #80657855; }
+.retail-access-options a::before { position:absolute; inset:0; z-index:-1; content:''; background:url('/images/sinfingris.png') center / 180px auto repeat; opacity:.12; }
+.retail-access-options a:hover { filter:brightness(.96); }
+.retail-access-options a .panel-link-loading { position:absolute; right:12px; bottom:12px; }
+.access-root .retail-access-close { position:absolute; top:0; right:0; display:grid; place-items:center; width:44px; height:44px; min-height:44px; padding:0; border:0; border-radius:50%; background:transparent; color:#331b30; }
+@keyframes retail-access-in { from { opacity:0; transform:scaleX(.96); } to { opacity:1; transform:scaleX(1); } }
+@media(prefers-reduced-motion:reduce) { .retail-access-dialog[open] { animation:none; } }
