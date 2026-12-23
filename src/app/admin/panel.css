@@ -1459,6 +1459,13 @@
 .stock-drawer .stock-title-lettering { margin-left:auto; }
 .stock-drawer .dairy-stock-history-heading { width:100%; }
 .stock-drawer-loading { padding:24px 0; }
+.dispatch-sheet .commerce-table tr.dispatch-preparation > td { background:#fffdf6; }
+.dispatch-sheet .commerce-table tr.dispatch-collected > td { background:#e8ddeb; }
+.access-root .dispatch-collected .dispatch-delivery-tick.is-validated { color:#56354b; }
+.access-root .dispatch-customer-price-trigger { display:inline; min-height:0; margin:0; padding:0; border:0; border-radius:0; background:transparent; color:inherit; font:inherit; text-align:inherit; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:help; }
+.dispatch-customer-price-tooltip { position:fixed; inset:auto; box-sizing:border-box; width:max-content; max-width:calc(100vw - 16px); margin:0; padding:10px 12px; border:1px solid #c7a45a66; border-radius:8px; background:#331b30; color:#f3db7e; box-shadow:0 4px 16px #21151f33; pointer-events:none; font:12px/1.5 Arial,sans-serif; }
+.dispatch-customer-price-tooltip > div { display:flex; justify-content:space-between; gap:18px; }
+.dispatch-customer-price-tooltip strong { font-weight:700; white-space:nowrap; }
 .seller-inventory-list { position:relative; left:50%; transform:translateX(-50%); box-sizing:border-box; width:100vw; margin:0; padding:0 max(16px,calc((100vw - 1100px)/2)); list-style:none; background:rgb(255 253 246 / 76%); backdrop-filter:blur(10px); }
 .seller-inventory-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px; align-items:center; gap:16px; padding:18px 0; border-bottom:1px solid #80657833; }
 .seller-inventory-row:first-child { border-top:1px solid #80657833; }

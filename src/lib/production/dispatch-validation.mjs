@@ -5,7 +5,7 @@ export function dispatchDestinationOptions(current){
  return Object.entries(DESTINATIONS).filter(([key])=>key!=='customer'&&(key!=='discard'||current==='discard'))
   .map(([key,label])=>[key,key==='discard'?`${label} (anterior)`:label]);
 }
-export function dispatchData(form) {
+export function dispatchData(form,{allowEmpty=false}={}) {
  const date=String(form.get("dispatch_date")??"");
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date.startsWith("0000")||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)throw new Error("Ingresá una fecha válida.");
  const destination=String(form.get("destination")??"");
@@ -20,7 +20,7 @@ export function dispatchData(form) {
   if(Number(raw)===0&&kg)throw new Error("No cargues kilos sin hormas o paquetes.");
   data[`${product}_count`]=Number(raw);data[`${product}_kg`]=kg||null;
  }
- if(!data.provolone_count&&!data.parmesan_count&&!data.portion_count)throw new Error("Ingresá al menos una horma o paquete.");
+ if(!allowEmpty&&!data.provolone_count&&!data.parmesan_count&&!data.portion_count)throw new Error("Ingresá al menos una horma o paquete.");
  if(destination==="portioning"&&data.portion_count)throw new Error("Fraccionamiento registra las hormas que se retiran, no los paquetes producidos.");
  return data;
 }

@@ -6,8 +6,8 @@ import {hasPermission,validateRoles} from '../src/lib/auth/permissions.mjs';
 import {getPanelContent} from '../src/lib/admin/panel.mjs';
 test('Produccion solo tiene acceso a las dos planillas y su cuenta',()=>{
  assert.deepEqual(validateRoles(['produccion']),['produccion']);
- for(const permission of ['production.edit','dispatches.read','dispatches.edit','dispatches.create'])assert.equal(hasPermission(['produccion'],permission),true);
- for(const permission of ['production.manage','dispatches.deliver','dairy_customers.manage','users.manage','costs.manage','stock.manage','catalog.manage'])assert.equal(hasPermission(['produccion'],permission),false);
+ for(const permission of ['production.edit','dispatches.read','dispatches.edit'])assert.equal(hasPermission(['produccion'],permission),true);
+ for(const permission of ['dispatches.create','production.manage','dispatches.deliver','dairy_customers.manage','users.manage','costs.manage','stock.manage','catalog.manage'])assert.equal(hasPermission(['produccion'],permission),false);
  assert.deepEqual(getPanelContent(['produccion']).navigation.map(row=>row.href),['/admin/production','/admin/dispatches','/admin/account']);
 });
 test('base permite crear/corregir y deniega eliminacion, entregas, finanzas y clientes',async()=>{

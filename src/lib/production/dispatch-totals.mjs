@@ -4,6 +4,7 @@ export function dispatchTotals(rows) {
   return Object.fromEntries(["provolone", "parmesan", "portion"].map(product => {
     let count = 0n, grams = 0n, pending = false;
     for (const row of rows) {
+      if(row.preparation)continue;
       const quantity = BigInt(row[`${product}_count`] ?? 0);
       count += quantity;
       const weight = row[`${product}_kg`];

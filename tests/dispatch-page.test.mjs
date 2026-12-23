@@ -35,3 +35,15 @@ test('recupera la fecha completa sin truncar ni traer filas de otras fechas',asy
  assert.ok(db.reads.filter(read=>read.columns==='*').every(read=>read.dates.every(date=>date==='2026-12-15')));
  const failed=await loadDispatchPage(client(many,{failAt:500}));assert.equal(failed.error.code,'42501');assert.equal(failed.data,undefined);
 });
+
+test('administracion navega tambien listas que aun no tienen pedidos confirmados',async()=>{
+ const db=client(rows),preparation={date:'2026-12-22',previous:'2026-12-20',next:null,rows:[{id:'prep',preparation:true,dispatch_date:'2026-12-22'}]};
+ db.rpc=async name=>({data:name==='dispatch_order_preparation_page'?preparation:[]});
+ const result=await loadDispatchPage(db,null,{admin:true});
+ assert.equal(result.data.date,'2026-12-22');assert.equal(result.data.previous,'2026-12-20');assert.equal(result.data.rows[0].preparation,true);
+});
+test('vista Cobranzas filtra fechas y filas incluso si la cuenta tiene otros roles',async()=>{
+ const db=client([{id:'yes',dispatch_date:'2026-12-15',delivered:true},{id:'no',dispatch_date:'2026-12-22',delivered:false}]);
+ const result=await loadDispatchPage(db,null,{collections:true});
+ assert.equal(result.data.date,'2026-12-15');assert.equal(result.data.next,null);assert.deepEqual(result.data.rows.map(r=>r.id),['yes']);
+});
