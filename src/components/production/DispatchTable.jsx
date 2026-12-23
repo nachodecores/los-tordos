@@ -8,7 +8,7 @@ import DateInput from "@/components/commercial/DateInput";
 
 import {Fragment,useEffect,useId,useRef,useState} from "react";
 import PanelIcon from "@/components/admin/PanelIcon";
-import {saveDispatchRow,saveDispatchDelivery,deleteDispatch,deleteDispatchRow,loadDispatchDate,createDispatchOrderList,confirmDispatchOrder,saveDispatchCollection} from "@/app/admin/dispatches/actions";
+import {saveDispatchRow,saveDispatchDelivery,deleteDispatch,deleteDispatchRow,loadDispatchDate,createDispatchOrderList,confirmDispatchOrder,saveDispatchCollection,unconfirmDispatchOrder} from "@/app/admin/dispatches/actions";
 import {DESTINATIONS,dispatchDestinationOptions} from "@/lib/production/dispatch-validation.mjs";
 import {dispatchRows} from '@/lib/production/dispatch-rows.mjs';
 import {deliveryWeightWarning} from '@/lib/production/delivery-warning.mjs';
@@ -62,12 +62,13 @@ function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,
   finally{setPending(false);onPending?.(-1);}
  }
  async function confirmOrder(){
-  if(!record?.preparation||pending||blocked)return;
+  if(!record||pending||blocked)return;
+  if(!record.preparation&&!window.confirm('¿Devolver este pedido a preparación? Dejará de aparecer para Logística y Producción hasta confirmarlo nuevamente.'))return;
   const hasItems=products.some(([key])=>Number(record[key+'_count'])>0);
-  if(!hasItems&&!window.confirm(`¿Confirmás que ${record.customer_name} no pidió nada esta semana? Se retirará de esta lista.`))return;
+  if(record.preparation&&!hasItems&&!window.confirm(`¿Confirmás que ${record.customer_name} no pidió nada esta semana? Se retirará de esta lista.`))return;
   setPending(true);setMessage(null);onPending?.(1);
   try{
-   const result=await confirmDispatchOrder(record.id,record.version);
+   const result=await (record.preparation?confirmDispatchOrder(record.id,record.version):unconfirmDispatchOrder(record.id,record.version,record.dispatch_date));
    if(result.error){setMessage({error:true,text:result.error});setBlocked(Boolean(result.reloadRequired));}
    else if(result.removed)onDeleted(record.id);
    else{setRecord(result.record);setValues(fields(result.record));onDeleted(record.id);onSaved(result.record);}
@@ -120,7 +121,7 @@ function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,
   finally{setPending(false);onPending?.(-1);}
  }
  return <tr aria-busy={pending} className={record?.preparation?"dispatch-preparation":canCollect&&record?.collected?"dispatch-collected":canDeliver&&record?.delivered?"dispatch-delivered":""}>
-  {canManage&&<td className="dispatch-delivery-cell"><button type="button" className={`dispatch-delivery-tick${record&&!record.preparation?' is-validated':''}`} aria-label={record?.preparation?`Confirmar pedido de ${record.customer_name}`:'Pedido confirmado'} disabled={!record||!record.preparation||pending||blocked} onClick={confirmOrder}>{record&&!record.preparation?<PanelIcon name="check"/>:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>}</button>{message?.error&&!editing&&<span role="alert" className="access-error">{message.text}</span>}</td>}
+  {canManage&&<td className="dispatch-delivery-cell"><button type="button" className={`dispatch-delivery-tick${record&&!record.preparation?' is-validated':''}`} aria-label={record?.preparation?`Confirmar pedido de ${record.customer_name}`:'Desconfirmar pedido'} aria-pressed={Boolean(record&&!record.preparation)} disabled={!record||pending||blocked} onClick={confirmOrder}>{record&&!record.preparation?<PanelIcon name="check"/>:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>}</button>{message?.error&&!editing&&<span role="alert" className="access-error">{message.text}</span>}</td>}
   {canDeliver&&<td className="dispatch-delivery-cell"><button type="button" className={`dispatch-delivery-tick${record?.delivered?' is-validated':''}`} aria-pressed={Boolean(record?.delivered)} aria-label={`${record?.delivered?'Marcar no entregado':'Marcar entregado'}: ${record?.customer_name??DESTINATIONS[record?.destination]??'Nueva fila'}`} title={record?.delivered?'Entregado':'Marcar entregado'} disabled={!record||pending||blocked||editing} onClick={toggleDelivered}>{record?.delivered?<PanelIcon name="check"/>:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>}</button>{!editing&&message?.error&&<span role="alert" className="access-error">{message.text}</span>}</td>}
   {canCollect&&<td className="dispatch-delivery-cell"><button type="button" className={`dispatch-delivery-tick${record?.collected?' is-validated':''}`} aria-pressed={Boolean(record?.collected)} aria-label={`${record?.collected?'Marcar no cobrado':'Marcar cobrado'}: ${record?.customer_name??DESTINATIONS[record?.destination]??''}`} disabled={!record||pending||blocked} onClick={toggleCollected}>{record?.collected?<PanelIcon name="check"/>:<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>}</button>{message?.error&&<span role="alert" className="access-error">{message.text}</span>}</td>}
   <td className="dispatch-client-name">{canManage&&record?.customer_id?<CustomerPriceTooltip name={record.customer_name} prices={customers.find(customer=>customer.id===record.customer_id)?.prices??{}}/>:record?.destination==="customer"?record.customer_name:DESTINATIONS[record?.destination]??"Nueva fila"}</td>
@@ -172,7 +173,7 @@ function DispatchGroup({date,dispatches,customers,onDeleted,expanded,canEdit,can
  const [stockWarning,setStockWarning]=useState('');
  const totals=dispatchTotals(totalRows);
  const orderedRows=dispatchRows(dispatches,totalRows,drafts,removedRows);
- const onRowDeleted=(id,warning)=>{setStockWarning(warning??'');saved.current.delete(id);setRemovedRows(previous=>[...previous,id]);setTotalRows(previous=>previous.filter(row=>row.id!==id));};
+ const onRowDeleted=(id,warning)=>{const old=totalRows.find(row=>row.id===id);setDrafts(previous=>previous.filter(key=>key!==(old?.request_key??id)));setStockWarning(warning??'');saved.current.delete(id);setRemovedRows(previous=>[...previous,id]);setTotalRows(previous=>previous.filter(row=>row.id!==id));};
  const onSaved=(row,warning)=>{setStockWarning(warning??'');if(!row.preparation)saved.current.set(row.id,{id:row.id,version:row.version});setTotalRows(previous=>[...previous.filter(value=>value.id!==row.id),row]);};
  async function remove(){
   if(deleting||pendingRows)return;

@@ -129,3 +129,17 @@ export async function saveDispatchCollection(form){
  const annotated=await withDispatchWeightChanges(supabase,[record]);
  return {record:annotated.rows[0]};
 }
+
+export async function unconfirmDispatchOrder(id,version,date){
+ const {supabase}=await requireActor({permission:'production.manage'});
+ try{
+  if(!historyCursor(date))return {error:'La fecha del pedido no es válida.'};
+  const {data:preparationId,error}=await supabase.rpc('unconfirm_dispatch_order',{p_id:uuid(id,true),p_version:positiveInteger(version,true)});
+  if(error?.message==='Delivered or collected order')return {error:'Primero hay que desmarcar el cobro y la entrega para devolver este pedido a preparación.'};
+  if(error)return {error:saveError(error)};
+  for(const path of ['/admin/dispatches','/admin/results','/admin/dashboard'])revalidatePath(path);
+  const result=await supabase.rpc('dispatch_order_preparation_page',{p_date:date});
+  const record=result.data?.rows?.find(row=>row.id===preparationId);
+  return record?{record}:{error:'Se desconfirmó el pedido. Recargá la página para verlo.',reloadRequired:true};
+ }catch(error){return {error:error.message};}
+}
