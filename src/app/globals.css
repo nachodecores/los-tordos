@@ -17,6 +17,26 @@ html {
   overflow-x: hidden;
 }
 
+/* Mantiene el fondo quieto mientras haya un modal, incluso si están anidados. */
+html:has(dialog:modal) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* Evita crear en body otro contenedor de scroll que desplace los títulos sticky. */
+body:has(dialog:modal) {
+  overflow: clip !important;
+  overscroll-behavior: none;
+}
+
+body:has(dialog:modal) .public-viewport {
+  overflow: hidden;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
 .mobile-scale {
   transform: scale(2);
 }

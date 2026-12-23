@@ -95,7 +95,7 @@ function StockModal({mode,today,stock,onClose,onSaved}){
  </dialog>;
 }
 
-export default function DairyStock({initial,today,canManage=true}){
+export default function DairyStock({initial,today,canManage=true,onDataChange}){
  const carousel=useContext(StockCarouselContext);
  const [data,setData]=useState(initial),[history,setHistory]=useState(initial.movements),[hasMore,setHasMore]=useState(initial.movements.length===50);
  const [modal,setModal]=useState(null),[pending,setPending]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -103,7 +103,7 @@ export default function DairyStock({initial,today,canManage=true}){
  const [historyLoaded,setHistoryLoaded]=useState(initial.history_loaded!==false);
  const [historyPage,setHistoryPage]=useState(0);
  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),2500);return()=>clearTimeout(timer);},[notice]);
- function apply(next){setData(next);setHistory(next.movements);setHasMore(next.movements.length===50);setHistoryPage(0);setHistoryLoaded(next.history_loaded!==false);}
+ function apply(next){setData(next);onDataChange?.(next);setHistory(next.movements);setHasMore(next.movements.length===50);setHistoryPage(0);setHistoryLoaded(next.history_loaded!==false);}
  async function toggleHistory(){
   if(!canManage||pending)return;
   if(historyOpen){setHistoryOpen(false);return;}
@@ -154,7 +154,7 @@ export default function DairyStock({initial,today,canManage=true}){
   </>}
  </>:null;
  return <section id="stock" aria-label="Cuenta corriente de stock quesería">
-  <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="STOCK"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="0" y="100" textAnchor="start" fontSize="94" letterSpacing="-7">STOCK</text></svg></h1></div>{canManage&&!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
+  <div className="dispatch-toolbar dispatch-page-heading stock-section-heading"><div className="panel-page-heading"><h1 aria-label="STOCK"><svg className="stock-title-lettering" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><text x="400" y="100" textAnchor="end" fontSize="94" letterSpacing="-7">STOCK</text></svg></h1></div>{canManage&&!data.opening&&<button type="button" disabled={pending} onClick={()=>setModal('opening')}>Cargar conteo inicial</button>}</div>
   <div className="dairy-stock-visuals dairy-cheese-panel-compact"><div className="dairy-stock-current-label">ACTUAL</div><CheeseQuantities values={stockValues} notes={brineNotes} fallback="Sin conteo" provisional={data.pending_count>0}/></div>
   {carousel?(carousel.detailsTarget?createPortal(historyContent,carousel.detailsTarget):null):historyContent}
   {!data.opening&&<p className="dairy-stock-warning">Falta el conteo inicial. Las elaboraciones y los despachos se registran, pero todavía no hay un saldo de cámara calculado.</p>}

@@ -303,8 +303,20 @@ main.access-root.admin-root:has(.dashboard-results-page) .panel-workspace { back
 .retail-access-dialog[open] { animation:retail-access-in .22s ease-out; }
 .retail-access-options { display:grid; grid-template-columns:repeat(var(--retail-access-columns,2),minmax(0,1fr)); height:100%; }
 .access-root .retail-access-options a { position:relative; isolation:isolate; display:flex; align-items:center; justify-content:center; min-width:0; padding:24px 12px; background:linear-gradient(90deg,#fffdf6,#e9dfce); color:#331b30; text-decoration:none; text-align:center; font-family:var(--font-stock-title,'Arial Black'),sans-serif; font-size:clamp(16px,3.8vw,38px); line-height:1.1; letter-spacing:-.035em; }
+.access-root .retail-access-trigger .dashboard-dispatch-title,
+.access-root .retail-access-options a { font-family:var(--font-knockout),sans-serif; font-weight:400; }
+.access-root .retail-access-options a { font-size:clamp(26px,6vw,56px); letter-spacing:.025em; }
+.access-root .retail-access-trigger .dashboard-dispatch-title { font-size:clamp(32px,12cqw,120px); letter-spacing:.025em; }
+.access-root .sellers-inventory-heading h1 { font-family:var(--font-knockout),sans-serif; font-size:clamp(42px,8vw,76px); font-weight:400; line-height:1.05; letter-spacing:.02em; }
+.panel-shell:has(.sellers-inventory-heading) { position:relative; isolation:isolate; background:#fffdf6; }
+.panel-shell:has(.sellers-inventory-heading)::before { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:url('/images/sinfingris.png') center / 260px auto repeat; opacity:.2; }
+.panel-shell:has(.sellers-inventory-heading) .panel-workspace,
+.panel-shell:has(.sellers-inventory-heading) .panel-content { background:transparent; }
+@media(max-width:800px) {
+ .access-root .panel-content > .dashboard-main-navigation .retail-access-trigger .dashboard-dispatch-title { font-size:clamp(26px,min(12cqw,8.5dvh),104px); }
+}
 .retail-access-options a + a { border-left:1px solid #80657855; }
-.retail-access-options a::before { position:absolute; inset:0; z-index:-1; content:''; background:url('/images/sinfingris.png') center / 180px auto repeat; opacity:.12; }
+.retail-access-options a::before { position:absolute; inset:0; z-index:-1; content:''; background:url('/images/sinfingris.png') center / 180px auto repeat; opacity:.3; }
 .retail-access-options a:hover { filter:brightness(.96); }
 .retail-access-options a .panel-link-loading { position:absolute; right:12px; bottom:12px; }
 .access-root .retail-access-close { position:absolute; top:-24px; right:16px; display:grid; place-items:center; width:48px; height:48px; min-height:48px; padding:0; border:1px solid #c7a45a88; border-radius:50%; background:#f3db7e; color:#331b30; box-shadow:0 3px 12px #21151f30; }

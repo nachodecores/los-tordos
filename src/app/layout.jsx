@@ -6,6 +6,7 @@ const inter = Inter({ subsets: ["latin"] });
 const knockout = localFont({
   src: "./Knockout-HTF28-JuniorFeatherwt.otf",
   display: "swap",
+  variable: "--font-knockout",
 });
 
 export const metadata = {
@@ -19,7 +20,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="es-UY">
       <body
-        className={`${inter.className} ${knockout.className} bg-colorpurple4 w-screen`}
+        className={`${inter.className} ${knockout.className} ${knockout.variable} bg-colorpurple4 w-screen`}
       >
         {children}
       </body>

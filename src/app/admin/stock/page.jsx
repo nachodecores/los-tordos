@@ -19,7 +19,7 @@ export default async function StockPage({searchParams}){
  const [accounts,staff,products]=results.map(r=>r.data);
  const couriers=staff.filter(p=>(p.active&&p.roles.includes("reparto"))||accounts.some(a=>a.courier_id===p.id));
  const requestKey=randomUUID();
- return <AdminShell profile={profile}><PageHeading title="Vendedores e Inventarios"/>
+ return <AdminShell profile={profile}><div className="sellers-inventory-heading"><PageHeading title="Vendedores e Inventarios"/></div>
  <SavedNotice saved={query.saved==="1"}/>
  <section className="commerce-section">
  {!couriers.length&&manage?<EmptyState>Primero habilitá un usuario con el rol Vendedor desde Usuarios.</EmptyState>:<StockBalancesTable key={requestKey} requestKey={requestKey} canManage={manage&&SELLER_STOCK_WRITES_ENABLED} accounts={accounts} couriers={manage?couriers:[]} products={products}/>}

@@ -656,8 +656,8 @@
 .access-root .dispatch-add-row:focus-visible { outline-color:#f3db7e; }
 .access-root .dispatch-delete-icon { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:10px; border:0; background:transparent; color:#8a302c; cursor:pointer; }
 .access-root .dispatch-delete-icon:disabled { opacity:.5; cursor:wait; }
-.dispatch-group .dispatch-compact-sheet .commerce-table tfoot .dispatch-delete-cell { padding:0; background:#a83436; }
-.access-root .dispatch-delete-cell .dispatch-delete-icon { width:100%; min-height:44px; color:#fff; }
+.dispatch-group .dispatch-compact-sheet .commerce-table tfoot .dispatch-delete-cell { position:relative; padding:0; background:transparent; overflow:visible; }
+.access-root .dispatch-delete-cell .dispatch-delete-icon { position:absolute; right:-6px; top:50%; transform:translateY(-50%); z-index:1; width:52px; height:52px; min-height:52px; padding:14px; border-radius:50%; background:#a83436; color:#fff; box-shadow:0 2px 7px #331b3026; }
 .access-root .dispatch-delete-cell .dispatch-delete-icon:hover { background:#8c2528; }
 .access-root .dispatch-history-toggle { display:flex; align-items:center; gap:8px; margin:12px 0 18px; padding:10px 0; border:0; background:transparent; color:#56354b; font:inherit; font-weight:700; cursor:pointer; min-height:44px; }
 
@@ -1446,19 +1446,47 @@
 
 /* Stock de quesería accesible desde el lateral de la aplicación. */
 .access-root .stock-drawer-trigger { display:block; width:100%; min-height:52px; margin:24px 0 0; padding:16px 20px; border:0; border-radius:8px; background:#331b30; color:#f3db7e; font:700 18px/1.2 Arial,sans-serif; text-align:center; cursor:pointer; }
-.stock-drawer { box-sizing:border-box; position:fixed; inset:50% 0 auto auto; margin:0; width:75vw; max-width:none; height:auto; max-height:calc(100dvh - 32px); translate:0 -50%; padding:18px 20px calc(24px + env(safe-area-inset-bottom)); border:0; border-radius:18px 0 0 18px; background:rgb(245 243 237 / 88%); color:#331b30; overflow:auto; }
+.stock-drawer { box-sizing:border-box; position:fixed; inset:auto; margin:0; max-width:none; height:auto; max-height:calc(100dvh - 32px); padding:16px 20px 20px; border:0; border-radius:14px 14px 0 0; background:transparent; color:#331b30; overflow:auto; transform-origin:center bottom; }
 .stock-drawer[open] { animation:stock-drawer-in .22s ease-out; }
 .stock-drawer[open].is-closing { animation:stock-drawer-out .22s ease-in both; }
 .stock-drawer::backdrop { background:#21151f66; }
-.stock-drawer-heading { display:flex; justify-content:flex-end; margin-bottom:8px; }
-.access-root .stock-drawer-close { display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; padding:0; border:0; border-radius:50%; background:#331b30; color:#f3db7e; font-size:28px; cursor:pointer; }
+.stock-drawer-heading { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-bottom:8px; }
+.access-root .stock-drawer-close { display:inline-flex; align-items:center; justify-content:center; flex:0 0 44px; width:44px; height:44px; min-width:44px; min-height:44px; max-width:44px; max-height:44px; padding:0; border:0; border-radius:50%; background:#331b30; color:#f3db7e; font-size:28px; line-height:1; cursor:pointer; }
 .stock-drawer #stock { margin:0; }
 .stock-drawer .stock-section-heading { margin-top:0; }
+.stock-drawer .stock-section-heading .panel-page-heading { margin-left:auto; margin-right:0; text-align:right; }
+.access-root .stock-drawer .stock-section-heading h1 { text-align:right; }
+.stock-drawer .stock-title-lettering { margin-left:auto; }
 .stock-drawer .dairy-stock-history-heading { width:100%; }
 .stock-drawer-loading { padding:24px 0; }
-@keyframes stock-drawer-in { from { transform:translateX(100%); } to { transform:translateX(0); } }
-@keyframes stock-drawer-out { from { transform:translateX(0); } to { transform:translateX(100%); } }
-@media(max-width:550px) { .stock-drawer { padding-inline:12px; } }
+.seller-inventory-list { position:relative; left:50%; transform:translateX(-50%); box-sizing:border-box; width:100vw; margin:0; padding:0 max(16px,calc((100vw - 1100px)/2)); list-style:none; background:rgb(255 253 246 / 76%); backdrop-filter:blur(10px); }
+.seller-inventory-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px; align-items:center; gap:16px; padding:18px 0; border-bottom:1px solid #80657833; }
+.seller-inventory-row:first-child { border-top:1px solid #80657833; }
+.access-root .seller-inventory-person { display:flex; align-items:center; gap:12px; color:#331b30; text-decoration:none; font-weight:700; line-height:1.2; }
+.seller-inventory-person small { display:block; margin-top:4px; font-size:11px; font-weight:400; }
+.seller-inventory-products { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:12px 24px; }
+.seller-inventory-product { display:flex; align-items:center; gap:8px; color:#56354b; font-size:13px; }
+.seller-inventory-product strong,.access-root .seller-inventory-balance { font:700 22px/1.2 var(--font-indicator),sans-serif; }
+.access-root .seller-inventory-balance { margin:0; padding:4px; min-height:44px; border:0; background:transparent; color:#331b30; }
+.access-root .seller-inventory-detail { display:grid; place-items:center; min-height:44px; color:#56354b; }
+@media(max-width:550px) {
+ .seller-inventory-row { grid-template-columns:minmax(0,1fr) auto 28px; gap:8px; padding-block:16px; }
+ .seller-inventory-person { font-size:13px; }
+ .access-root .seller-inventory-person { gap:8px; }
+ .seller-inventory-products { gap:4px 12px; }
+ .seller-inventory-product { flex-direction:column; gap:0; font-size:11px; }
+}
+.stock-drawer-update { margin:0; font-size:12px; color:#56354b; text-align:right; }
+.stock-drawer { padding:0; border-radius:14px 14px 8px 8px; background:#331b30; color:#f3db7e; }
+.stock-drawer-content { padding:16px 20px 0; }
+.stock-drawer .stock-title-lettering { fill:#f3db7e; }
+.stock-drawer .dairy-stock-visuals { margin-bottom:0; border:0; border-radius:0; background:transparent; }
+.stock-drawer .stock-drawer-update { color:#f3db7eb3; }
+.access-root .stock-drawer .stock-history-toggle { background:#f3db7e; color:#331b30; padding:10px 12px; border-radius:8px; }
+.access-root .stock-drawer-base { display:block; width:100%; min-height:52px; margin:0; padding:16px 20px; border:0; border-top:1px solid #f3db7e33; border-radius:0; background:#331b30; color:#f3db7e; font:700 18px/1.2 Arial,sans-serif; text-align:center; cursor:pointer; }
+@keyframes stock-drawer-in { from { opacity:0; transform:translateY(24px) scaleY(.95); } to { opacity:1; transform:translateY(0) scaleY(1); } }
+@keyframes stock-drawer-out { from { opacity:1; transform:translateY(0) scaleY(1); } to { opacity:0; transform:translateY(24px) scaleY(.95); } }
+@media(max-width:550px) { .stock-drawer-content { padding-inline:12px; } }
 @media(prefers-reduced-motion:reduce) { .stock-drawer[open],.stock-drawer[open].is-closing { animation:none; } }
 
 /* Títulos dentro de las secciones; las tarjetas de navegación conservan su diseño. */
@@ -1507,25 +1535,26 @@
 .access-root .dispatch-sticky-hero h1.dashboard-dispatch-title { font-size:calc(var(--dispatch-title-size) - (var(--dispatch-title-size) - var(--dispatch-title-compact-size)) * var(--dispatch-scroll,0)); transition:font-size .25s ease; }
 /* Clip evita crear un contenedor de scroll que rompa sticky en html/body. */
 html:has(.dispatch-page),body:has(.dispatch-page) { overflow-x:clip; }
-.dispatch-sticky-controls > .dispatch-list-navigation { display:block; height:calc(var(--dispatch-button-size) + var(--dispatch-selector-padding) * 2); margin:0; padding:var(--dispatch-selector-padding) var(--panel-gutter); transition:height .25s ease,padding .25s ease; }
+.dispatch-sticky-controls > .dispatch-list-navigation { position:relative; display:block; height:calc(var(--dispatch-button-size) + var(--dispatch-selector-padding) * 2); margin:0; padding:var(--dispatch-selector-padding) var(--panel-gutter); transition:height .3s cubic-bezier(.22,1,.36,1),padding .3s cubic-bezier(.22,1,.36,1); }
 .dispatch-page .dispatch-date-pager {
- position:relative;
- left:50%;
- transform:translateX(-50%);
- transition:left .25s ease,transform .25s ease;
+ position:absolute;
+ left:var(--panel-gutter);
+ top:50%;
+ transform:translate3d(calc(var(--dispatch-date-offset,0px) * (1 - var(--dispatch-scroll,0))),-50%,0) scale(calc(1 - .388889 * var(--dispatch-scroll,0)));
+ transform-origin:left center;
+ transition:transform .3s cubic-bezier(.22,1,.36,1);
  width:max-content;
- max-width:100%;
- height:100%;
+ max-width:calc(100% - var(--panel-gutter) * 2);
+ height:72px;
  padding-block:0;
- gap:calc(16px - 8px * var(--dispatch-scroll,0));
+ gap:16px;
 }
-.dispatch-page .dispatch-sticky-controls.has-scrolled .dispatch-date-pager { left:0; transform:translateX(0); }
-.dispatch-page .dispatch-date-display { min-width:calc(60px - 24px * var(--dispatch-scroll,0)); transition:min-width .25s ease; }
-.dispatch-page .dispatch-date-display span { font-size:calc(16px - 6px * var(--dispatch-scroll,0)); transition:font-size .25s ease; }
-.dispatch-page .dispatch-date-display strong { font-size:calc(48px - 24px * var(--dispatch-scroll,0)); transition:font-size .25s ease; }
-.access-root .dispatch-page .dispatch-date-pager button { width:var(--dispatch-button-size); height:var(--dispatch-button-size); min-width:var(--dispatch-button-size); min-height:var(--dispatch-button-size); font-size:calc(44px - 16px * var(--dispatch-scroll,0)); transition:width .25s ease,height .25s ease,min-width .25s ease,min-height .25s ease,font-size .25s ease,padding .25s ease; }
-.access-root .dispatch-page .dispatch-date-pager button.dispatch-new-date { width:auto; padding-inline:calc(18px - 4px * var(--dispatch-scroll,0)) calc(22px - 4px * var(--dispatch-scroll,0)); border-radius:40px; font-size:calc(16px - 2px * var(--dispatch-scroll,0)); }
-.dispatch-page .dispatch-date-pager button svg { flex-shrink:0; width:calc(36px - 10px * var(--dispatch-scroll,0)); height:calc(36px - 10px * var(--dispatch-scroll,0)); transition:width .25s ease,height .25s ease; }
+.dispatch-page .dispatch-date-display { min-width:60px; }
+.dispatch-page .dispatch-date-display span { font-size:16px; }
+.dispatch-page .dispatch-date-display strong { font-size:48px; }
+.access-root .dispatch-page .dispatch-date-pager button { width:72px; height:72px; min-width:72px; min-height:72px; font-size:44px; transition:none; }
+.access-root .dispatch-page .dispatch-date-pager button.dispatch-new-date { width:auto; padding-inline:18px 22px; border-radius:40px; font-size:18px; }
+.dispatch-page .dispatch-date-pager button svg { flex-shrink:0; width:36px; height:36px; }
 @media(prefers-reduced-motion:reduce) {
  .dispatch-page .dispatch-date-pager { transition:none; }
  .access-root .dispatch-sticky-hero,.access-root .dispatch-sticky-hero h1.dashboard-dispatch-title,.dispatch-sticky-controls > .dispatch-list-navigation,.dispatch-page .dispatch-date-display,.dispatch-page .dispatch-date-display :is(span,strong),.access-root .dispatch-page .dispatch-date-pager button,.dispatch-page .dispatch-date-pager button svg { transition:none; }
