@@ -9,6 +9,6 @@ export default function PanelFooter({roles=[],name,email}){
  return <footer className="panel-footer">
   <Link href="/admin/dashboard" className="panel-footer-logo" aria-label="Los Tordos, Panel de Control"><Image src="/logos/logoletrasamarillo.jpg" alt="Los Tordos" width={123} height={40}/></Link>
   <AccountSheet name={name} email={email} roles={roles}/>
-  {!isDashboard&&<Link href="/admin/dashboard" className="panel-footer-back" aria-label="Ir al inicio"><PanelIcon name="home"/></Link>}
+  {!isDashboard&&<Link href="/admin/dashboard" className="panel-footer-back" aria-label="Ir al inicio"><PanelIcon name="homeFilled"/></Link>}
  </footer>;
 }

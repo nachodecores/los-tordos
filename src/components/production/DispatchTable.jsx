@@ -232,8 +232,10 @@ export default function DispatchTable({initialPage,customers,canEdit=false,canDe
   {operationWarning&&<p role="alert" className="dairy-stock-warning">{operationWarning}</p>}
   {loadError&&<p role="alert" className="access-error">{loadError}</p>}
   {page.weight_history_unavailable&&<p role="status" className="panel-muted">El detalle de modificaciones de peso no está disponible en este momento.</p>}
-  {loading&&<p role="status">Cargando despacho…</p>}
-  <div aria-busy={loading} inert={loading?true:undefined}>{page.date&&<DispatchGroup key={page.date} date={page.date} expanded dispatches={page.rows} customers={customers} canEdit={canEdit} canDeliver={canDeliver} canCollect={canCollect} canManage={canManage} canCreate={canCreate} onDeleted={warning=>{setOperationWarning(warning??'');navigate();}}/>}</div>
+  <div className="dispatch-loading-container" aria-busy={loading}>
+   {loading&&<p role="status" className="dispatch-loading-notice">Cargando despacho…</p>}
+   <div inert={loading?true:undefined}>{page.date&&<DispatchGroup key={page.date} date={page.date} expanded dispatches={page.rows} customers={customers} canEdit={canEdit} canDeliver={canDeliver} canCollect={canCollect} canManage={canManage} canCreate={canCreate} onDeleted={warning=>{setOperationWarning(warning??'');navigate();}}/>}</div>
+  </div>
   {!page.date&&<p className="commerce-empty">Todavía no hay despachos. Creá el primero para comenzar.</p>}
  </section>;
 }
