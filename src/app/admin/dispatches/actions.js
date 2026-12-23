@@ -99,6 +99,7 @@ export async function createDispatchOrderList(date){
  const {supabase}=await requireActor({permission:'production.manage'});
  if(!historyCursor(date))return {error:'Ingresá una fecha válida.'};
  const {error}=await supabase.rpc('create_dispatch_order_list',{p_date:date});
+ if(error?.message==='Date already exists')return {error:'Ya existe una lista de pedidos activa para esa fecha.'};
  if(error)return {error:saveError(error)};
  revalidatePath('/admin/dispatches');
  return loadDispatchDate(date);
