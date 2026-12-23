@@ -21,9 +21,9 @@ export async function saveDispatch(_previous,form){
   if(result.error)return result;
   redirect('/admin/dispatches');
  }
- const {supabase}=await requireActor({permission:"dispatches.create"});let args;
+ const {supabase,profile}=await requireActor({permission:"dispatches.create"});let args;
  try{args={p_id:uuid(form.get("id")),p_version:positiveInteger(form.get("version")),p_key:uuid(form.get("request_key"),true),p_data:dispatchData(form)};}catch(error){return {error:error.message};}
- const {data:id,error}=await supabase.rpc("save_dairy_dispatch_with_delivery",{...args,p_delivered:form.has("delivered_present")?form.get("delivered")==="on":null});
+ const {data:id,error}=await supabase.rpc("save_dairy_dispatch_in_view",{...args,p_view:profile.roles[0],p_delivered:form.has("delivered_present")?form.get("delivered")==="on":null});
  if(error)return {error:saveError(error)};
  revalidatePath("/admin/dashboard");
  revalidatePath("/admin/results");
@@ -47,7 +47,7 @@ export async function saveDispatchRow(form){
   }catch(error){return {error:error.message};}
  }
  try{args={p_id:uuid(form.get("id")),p_version:positiveInteger(form.get("version")),p_key:uuid(form.get("request_key"),true),p_data:dispatchData(form)};}catch(error){return {error:error.message};}
- const {data:id,error}=await supabase.rpc("save_dairy_dispatch_with_delivery",{...args,p_delivered:form.has("delivered_present")?form.get("delivered")==="on":null});
+ const {data:id,error}=await supabase.rpc("save_dairy_dispatch_in_view",{...args,p_view:profile.roles[0],p_delivered:form.has("delivered_present")?form.get("delivered")==="on":null});
  if(error)return {error:saveError(error)};
  revalidatePath("/admin/dashboard");
  revalidatePath("/admin/results");

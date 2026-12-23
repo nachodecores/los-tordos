@@ -10,7 +10,7 @@ export default async function DispatchesPage(){
  const {data,error}=await loadDispatchPage(supabase,null,{admin,collections});
  if(error)return <LoadError profile={profile} error={error}/>;
  const canCreate=admin,canManage=hasPermission(profile.roles,"production.manage"),canEdit=hasPermission(profile.roles,"dispatches.edit"),canDeliver=profile.roles.includes('logistica');
- const {data:customers,error:customerError}=canEdit||canCreate?await supabase.rpc("dispatch_customer_options"):{data:[],error:null};
+ const {data:customers,error:customerError}=collections?await supabase.rpc('dispatch_collection_customer_prices'):canEdit||canCreate?await supabase.rpc("dispatch_customer_options"):{data:[],error:null};
  if(customerError)return <LoadError profile={profile} error={customerError}/>;
  let customerOptions=customers;
  if(admin){
