@@ -47,3 +47,26 @@ test('vista Cobranzas filtra fechas y filas incluso si la cuenta tiene otros rol
  const result=await loadDispatchPage(db,null,{collections:true});
  assert.equal(result.data.date,'2026-12-15');assert.equal(result.data.next,null);assert.deepEqual(result.data.rows.map(r=>r.id),['yes']);
 });
+
+test('Cobranzas avisa del pendiente anterior mas cercano, omitiendo cobrados, no entregados y bajas',async()=>{
+ const history=[
+  {id:'old',dispatch_date:'2026-12-01',delivered:true,collected:false},
+  {id:'pending',dispatch_date:'2026-12-08',delivered:true,collected:false},
+  {id:'settled',dispatch_date:'2026-12-15',delivered:true,collected:true},
+  {id:'not-delivered',dispatch_date:'2026-12-16',delivered:false,collected:false},
+  {id:'deleted',dispatch_date:'2026-12-17',delivered:true,collected:false,deleted_at:'2026-12-18'},
+  {id:'current',dispatch_date:'2026-12-23',delivered:true,collected:false},
+ ];
+ const db=client(history),result=await loadDispatchPage(db,null,{collections:true});
+ assert.equal(result.data.date,'2026-12-23');assert.equal(result.data.previous,'2026-12-15');assert.equal(result.data.pending_collection_date,'2026-12-08');
+ assert.ok(db.reads.filter(read=>read.columns==='*').every(read=>read.dates.every(date=>date==='2026-12-23')));
+ assert.equal((await loadDispatchPage(client(history),'2026-12-08',{collections:true})).data.pending_collection_date,'2026-12-01');
+ assert.equal((await loadDispatchPage(client(history),'2026-12-01',{collections:true})).data.pending_collection_date,null);
+});
+test('la alerta desaparece al cobrar los anteriores y no se consulta para otros roles',async()=>{
+ const history=[{id:'old',dispatch_date:'2026-12-08',delivered:true,collected:true},{id:'current',dispatch_date:'2026-12-23',delivered:true,collected:false}];
+ assert.equal((await loadDispatchPage(client(history),null,{collections:true})).data.pending_collection_date,null);
+ const db=client(history),result=await loadDispatchPage(db);
+ assert.equal('pending_collection_date' in result.data,false);
+ assert.equal(db.reads.filter(read=>read.columns==='dispatch_date').length,3);
+});

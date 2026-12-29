@@ -414,6 +414,22 @@
 .customer-list-sheet .commerce-table td:nth-child(3) { text-align:right; }
 .customer-list-sheet .commerce-table .customer-whatsapp-cell { text-align:center; padding-inline:0; }
 .customer-whatsapp-column { width:36px; }
+.customer-address-location { display:flex; align-items:center; gap:5px; }
+.customer-address-location small { min-width:0; }
+.access-root .customer-maps-link { display:inline-flex; align-items:center; justify-content:center; flex:0 0 28px; width:28px; min-height:28px; color:#56354b; text-decoration:none; border-radius:50%; }
+.customer-maps-link:hover { background:#f3db7e66; }
+.customer-maps-link:focus-visible { outline:2px solid #56354b; outline-offset:2px; }
+.maps-confirmation { width:min(360px,calc(100vw - 32px)); padding:24px; background:#fffdf6; color:#331b30; text-align:center; }
+.maps-confirmation::backdrop { background:#21151f88; }
+.maps-confirmation-symbol { display:grid; place-items:center; width:48px; height:48px; margin:0 auto 16px; border-radius:50%; background:#f3db7e; color:#331b30; }
+.access-root .maps-confirmation h2 { margin:0 0 12px; color:#331b30; font-size:21px; line-height:1.2; }
+.maps-confirmation p { margin:0 0 22px; font-size:14px; line-height:1.4; }
+.maps-confirmation p span { display:block; margin-top:4px; color:#806578; }
+.maps-confirmation-actions { display:flex; justify-content:center; gap:10px; }
+.access-root .maps-confirmation-actions button,.access-root .maps-confirmation-actions a { display:inline-flex; justify-content:center; align-items:center; gap:6px; flex:1; min-height:44px; margin:0; padding:10px; border:0; border-radius:24px; font:700 13px/1.2 Arial,sans-serif; text-decoration:none; white-space:nowrap; }
+.access-root .maps-confirmation-actions button { background:#e9dfce; color:#56354b; }
+.access-root .maps-confirmation-actions a { background:#f3db7e; color:#331b30; }
+.maps-confirmation-actions svg { width:18px; height:18px; }
 .access-root .customer-list-sheet .customer-name-button { margin:0; min-height:44px; min-width:0; padding:0; border:0; border-radius:0; background:transparent; color:#331b30; font-size:15px; font-weight:700; text-align:left; overflow-wrap:anywhere; }
 .access-root .customer-list-sheet .customer-open-button { min-height:44px; margin:0; padding:0; width:100%; border:0; background:transparent; color:#56354b; font-size:26px; }
 .customer-order-status { display:inline-block; padding:4px 8px; border-radius:14px; background:#f3db7e66; color:#331b30; font-size:12px; white-space:nowrap; }
@@ -1442,6 +1458,7 @@
 
 .production-weekday { display:block; font-size:.72em; line-height:1.05; margin-bottom:0; white-space:nowrap; }
 .production-weekday.is-monday { font-weight:800; }
+.production-monday-date { font-weight:800; }
 .production-sheet .commerce-table tbody td:first-child { text-align:left; line-height:1.15; }
 
 /* Stock de quesería accesible desde el lateral de la aplicación. */
@@ -1560,6 +1577,9 @@ html:has(.dispatch-page),body:has(.dispatch-page) { overflow-x:clip; }
  gap:16px;
 }
 .dispatch-page .dispatch-date-display { min-width:60px; }
+.dispatch-previous-control { position:relative; display:block; flex:0 0 72px; width:72px; height:72px; }
+.access-root .dispatch-page .dispatch-date-pager .dispatch-collection-alert { position:absolute; top:-5px; right:-5px; display:grid; place-items:center; width:28px; height:28px; min-width:28px; min-height:28px; margin:0; padding:0; border:2px solid #fffdf6; border-radius:50%; background:#a34048; color:#fffdf6; box-shadow:0 2px 6px #21151f33; font:800 18px/1 Arial,sans-serif; }
+.dispatch-collection-alert:focus-visible { outline:2px solid #331b30; outline-offset:3px; }
 .dispatch-page .dispatch-date-display span { font-size:16px; }
 .dispatch-page .dispatch-date-display strong { font-size:48px; }
 .access-root .dispatch-page .dispatch-date-pager button { width:72px; height:72px; min-width:72px; min-height:72px; font-size:44px; transition:none; }
@@ -1574,5 +1594,12 @@ html:has(.dispatch-page),body:has(.dispatch-page) { overflow-x:clip; }
 .seller-stock-section .stock-section-heading .panel-page-heading { margin-left:auto; margin-right:0; text-align:right; }
 .access-root .seller-stock-section .stock-section-heading h2 { text-align:right; }
 .seller-stock-section .stock-title-lettering text { stroke:currentColor; stroke-width:1.5px; paint-order:stroke fill; stroke-linejoin:round; }
+.seller-dashboard .seller-stock-section { padding-bottom:4px; }
+.seller-dashboard .seller-stock-panel { padding-top:2px; }
+.seller-dashboard .seller-stock-panel .seller-inventory li { padding-block:6px; gap:8px; }
+.seller-dashboard .seller-stock-panel .seller-stock-balance { min-width:64px; }
+.seller-dashboard .seller-stock-panel .seller-stock-balance strong { font-size:clamp(30px,6vw,40px); }
+.seller-dashboard .seller-stock-panel .seller-stock-product-name { font-size:clamp(14px,2.8vw,16px); }
+.access-root .seller-dashboard .seller-stock-order-link { margin:8px 0 10px; padding:8px 14px; font-size:14px; }
 .access-root .seller-detail-stock-card > a.seller-stock-history-link { display:block; min-height:32px; margin:0 0 8px; padding:4px 0; color:#e5d8e1; font-size:12px; font-weight:400; text-decoration:underline; text-underline-offset:3px; }
 .access-root .seller-detail-stock-card > a.seller-stock-history-link:hover { color:#f3db7e; }
