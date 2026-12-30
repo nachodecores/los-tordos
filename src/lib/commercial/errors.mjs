@@ -2,6 +2,7 @@ export function isSetupError(error) {
   return ["PGRST202", "PGRST205", "42P01"].includes(error?.code);
 }
 export function saveError(error) {
+  if(error?.message==='Delivered dispatch is locked for production')return 'Logística ya marcó este pedido como entregado. Producción no puede modificarlo.';
   if(error?.message==='Customer has an open order')return 'Este cliente tiene un pedido pendiente. Debe estar entregado y cobrado antes de crear otro.';
   if (isSetupError(error)) return "Esta sección todavía no está habilitada para guardar.";
   if (error?.code === "40001") return "El registro cambió desde que lo abriste. Recargá la página antes de guardar.";

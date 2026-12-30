@@ -26,8 +26,9 @@ function fields(record){
  for(const [key] of products){values[`${key}_count`]=record?.[`${key}_count`]?String(record[`${key}_count`]):"";values[`${key}_kg`]=String(record?.[`${key}_kg`]??"");}
  return values;
 }
-function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,onPending,onDeleted,canEdit,canDeliver,canManage,canCollect}){
+function DispatchRow({initial,defaultDate,requestKey,customers,onRemove,onSaved,onPending,onDeleted,canEdit:allowEdit,canDeliver,canManage,canCollect}){
  const [record,setRecord]=useState(initial);
+ const canEdit=allowEdit&&(!record?.delivered||canManage||canDeliver);
  const [editing,setEditing]=useState(!initial);
  const [values,setValues]=useState(()=>fields(initial??{dispatch_date:defaultDate}));
  const [pending,setPending]=useState(false);
