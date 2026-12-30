@@ -7,14 +7,19 @@ import DispatchTable from "@/components/production/DispatchTable";
 export default async function DispatchesPage(){
  const {profile,supabase}=await requireActor({permission:"dispatches.read"});
  const admin=profile.roles.includes('admin'),collections=profile.roles.includes('cobranzas')&&!admin;
- const {data,error}=await loadDispatchPage(supabase,null,{admin,collections});
- if(error)return <LoadError profile={profile} error={error}/>;
  const canCreate=admin,canManage=hasPermission(profile.roles,"production.manage"),canEdit=hasPermission(profile.roles,"dispatches.edit"),canDeliver=profile.roles.includes('logistica');
- const {data:customers,error:customerError}=collections?await supabase.rpc('dispatch_collection_customer_prices'):canEdit||canCreate?await supabase.rpc("dispatch_customer_options"):{data:[],error:null};
+ const [pageResult,customerResult,priceResult]=await Promise.all([
+  loadDispatchPage(supabase,null,{admin,collections}),
+  collections?supabase.rpc('dispatch_collection_customer_prices'):canEdit||canCreate?supabase.rpc('dispatch_customer_options'):Promise.resolve({data:[]}),
+  admin?supabase.from('dairy_customer_prices').select('customer_id,provolone_price_per_kg,parmesan_price_per_kg,portion_price_per_package'):Promise.resolve({data:[]}),
+ ]);
+ const {data,error}=pageResult;
+ if(error)return <LoadError profile={profile} error={error}/>;
+ const {data:customers,error:customerError}=customerResult;
  if(customerError)return <LoadError profile={profile} error={customerError}/>;
  let customerOptions=customers;
  if(admin){
-  const {data:prices,error:priceError}=await supabase.from('dairy_customer_prices').select('customer_id,provolone_price_per_kg,parmesan_price_per_kg,portion_price_per_package');
+  const {data:prices,error:priceError}=priceResult;
   if(priceError)return <LoadError profile={profile} error={priceError}/>;
   const byCustomer=new Map(prices.map(price=>[price.customer_id,price]));
   customerOptions=customers.map(customer=>({...customer,prices:byCustomer.get(customer.id)??{}}));

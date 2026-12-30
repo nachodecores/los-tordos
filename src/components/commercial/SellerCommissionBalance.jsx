@@ -8,6 +8,6 @@ export default function SellerCommissionBalance({sellerId,statement}){
   {statement?<strong className="seller-commission-balance">{formatMoney(statement.balance)}</strong>:<p>Saldo no disponible.</p>}
   {Number(statement?.missing_rates)>0&&<p role="status">Saldo parcial: hay ventas cobradas sin comisión configurada.</p>}
   <button type="button" onClick={()=>setOpen(true)}>Ver historial</button>
-  {open&&<CommissionHistoryModal sellerId={sellerId} initialStatement={statement} onClose={()=>setOpen(false)}/>}
+  {open&&<CommissionHistoryModal sellerId={sellerId} onClose={()=>setOpen(false)}/>}
  </section>;
 }

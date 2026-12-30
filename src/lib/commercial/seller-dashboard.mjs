@@ -10,9 +10,8 @@ export function pendingSaleTotal(sales) {
 }
 
 export async function sellerDashboardData(supabase,sellerId) {
- const {data:inventory,error:stockError}=await supabase.rpc('seller_inventory');
+ const [{data:inventory,error:stockError},result]=await Promise.all([supabase.rpc('seller_inventory'),sellerOrdersData(supabase,sellerId)]);
  if(stockError)return {error:stockError};
- const result=await sellerOrdersData(supabase,sellerId);
  return result.error?result:{stock:inventory??[],orders:result.orders};
 }
 

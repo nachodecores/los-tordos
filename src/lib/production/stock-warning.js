@@ -3,7 +3,7 @@ import 'server-only';
 // El guardado de elaboraciones/despachos también funciona antes de aplicar la migración de stock.
 export async function dairyStockWarning(supabase){
  let result;
- try{result=await supabase.rpc('get_dairy_stock');}catch{return 'El registro se guardó. No pudimos verificar el saldo; actualizá Stock quesería.';}
+ try{result=await supabase.rpc('get_dairy_stock_snapshot',{p_before:null,p_history:false});}catch{return 'El registro se guardó. No pudimos verificar el saldo; actualizá Stock quesería.';}
  const {data,error}=result;
  if(error)return ['PGRST202','42P01'].includes(error.code)?null:'El registro se guardó. No pudimos verificar el saldo; actualizá Stock quesería.';
  if(!data?.opening)return null;

@@ -1,4 +1,5 @@
 "use server";
+import {loadSaleOptions} from '@/lib/commercial/sale-options.mjs';
 import {randomUUID} from 'node:crypto';
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -53,20 +54,17 @@ export async function deleteCustomerRow(id, version) {
   if(error)return {error:error.code==='23514'?'El cliente tiene ventas pendientes de entrega o cobro. No se puede eliminar.':saveError(error),reloadRequired:!error.code};
   return {success:true};
 }
-export async function saleOptions(includeCustomers=false){
-  const {supabase}=await requireActor({permission:'seller_clients.manage'});
-  const {data,error}=await supabase.rpc('seller_sale_products');
-  if(error)return {error:saveError(error)};
-  const customers=[];
-  if(includeCustomers){
-    for(let offset=0;;offset+=500){
-      const {data:page,error:customerError}=await supabase.from('commercial_customers').select('id,name,phone').is('deleted_at',null).order('name').order('id').range(offset,offset+499);
-      if(customerError)return {error:saveError(customerError)};
-      customers.push(...page);
-      if(page.length<500)break;
-    }
-  }
-  return {products:data.filter(product=>! /\btambor\b/i.test(product.name)),customers,key:randomUUID()};
+export async function saleOptions(){
+ const {supabase}=await requireActor({permission:'seller_clients.manage'});
+ const result=await loadSaleOptions(supabase);
+ return result.error?{error:saveError(result.error)}:result;
+}
+export async function searchSaleCustomers(query){
+ const {supabase}=await requireActor({permission:'seller_clients.manage'});
+ if(typeof query!=='string'||query.length>100)return {error:'Revisá la búsqueda.'};
+ if(!query.trim())return {customers:[]};
+ const {data,error}=await supabase.rpc('search_sale_customers',{p_query:query});
+ return error?{error:saveError(error)}:{customers:data};
 }
 export async function registerSale(form){
   const {supabase}=await requireActor({permission:'seller_clients.manage'});

@@ -16,9 +16,9 @@ export default async function SellerPage({params}){
  if(!canManage&&id!==profile.id)notFound();
  const results=await Promise.all([
   supabase.from('staff_profiles').select('id,name,active,roles').eq('id',id).maybeSingle(),
-  supabase.rpc('commercial_stock_balances'),
+  supabase.rpc('seller_stock_balances',{p_seller:id}),
   canManage?supabase.from('commercial_products').select('id,name,sku').order('sku'):supabase.rpc('seller_inventory'),
-  supabase.rpc('seller_account_detail',{p_seller:id}),
+  supabase.rpc('seller_account_summary',{p_seller:id}),
   sellerOrdersData(supabase,id),
  ]);
  const failed=results.find(result=>result.error);

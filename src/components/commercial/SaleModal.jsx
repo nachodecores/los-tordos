@@ -1,7 +1,7 @@
 "use client";
 import PanelIcon from '@/components/admin/PanelIcon';
 import {useEffect,useId,useRef,useState} from 'react';
-import {saleOptions,registerPurchase,customerBalances} from '@/app/admin/commercial-actions';
+import {saleOptions,registerPurchase,customerBalances,searchSaleCustomers} from '@/app/admin/commercial-actions';
 import {customerOrderState} from '@/lib/commercial/customer-state.mjs';
 import {formatMoney} from '@/lib/commercial/format.mjs';
 import CustomerDetailModal from './CustomerDetailModal';
@@ -14,10 +14,22 @@ export default function SaleModal({customer,onClose,onSaved,initialOptions}){
  const canOrder=customerReady&&customerStatus.state.canOrder;
  const [search,setSearch]=useState(''),[searchOpen,setSearchOpen]=useState(false),[creating,setCreating]=useState(false),[method,setMethod]=useState('');
  const [options,setOptions]=useState(()=>initialOptions?{...initialOptions,key:newRequestKey()}:null),[counts,setCounts]=useState({}),[pending,setPending]=useState(false),[blocked,setBlocked]=useState(false),[error,setError]=useState('');
+ const [picked,setPicked]=useState(customer??null),[searchResult,setSearchResult]=useState({query:'',customers:[],error:''});
  const products=options?.products??[];
- const selectedCustomer=customer??options?.customers.find(item=>item.id===customerId);
+ const selectedCustomer=customer??picked;
  const normalized=search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- const matches=normalized?(options?.customers??[]).filter(item=>item.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(normalized)||item.phone.includes(search.replace(/[\s()-]/g,''))).slice(0,20):[];
+ const searching=Boolean(normalized&&searchOpen&&searchResult.query!==search.trim());
+ const matches=normalized&&searchResult.query===search.trim()?searchResult.customers:[];
+ useEffect(()=>{
+  const query=search.trim();
+  if(customer||!searchOpen||!query)return;
+  let active=true;
+  const timer=setTimeout(()=>{
+   searchSaleCustomers(query).then(result=>{if(active)setSearchResult({query,customers:result.customers??[],error:result.error??''});})
+    .catch(()=>{if(active)setSearchResult({query,customers:[],error:'No pudimos buscar clientes. Volvé a intentar.'});});
+  },250);
+  return()=>{active=false;clearTimeout(timer);};
+ },[search,searchOpen,customer]);
  const items=products.filter(product=>(counts[product.id]??0)>0).map(product=>({product_id:product.id,version:product.version,quantity:counts[product.id]}));
  const cents=products.reduce((sum,product)=>{
   if(!product.unit_price)return sum;
@@ -34,7 +46,7 @@ export default function SaleModal({customer,onClose,onSaved,initialOptions}){
  useEffect(()=>{
   const element=dialog.current,focus=document.activeElement,overflow=document.body.style.overflow;
   element.showModal();document.body.style.overflow='hidden';let active=true;
-  if(!initialOptions)saleOptions(!customer).then(result=>{if(!active)return;if(result.error)setError(result.error);else setOptions(result);}).catch(()=>{if(active)setError('No pudimos cargar el formulario. Cerrá y volvé a intentar.');});
+  if(!initialOptions)saleOptions().then(result=>{if(!active)return;if(result.error)setError(result.error);else setOptions(result);}).catch(()=>{if(active)setError('No pudimos cargar el formulario. Cerrá y volvé a intentar.');});
   return()=>{active=false;element.close();document.body.style.overflow=overflow;if(focus?.isConnected)focus.focus();};
  },[customer,initialOptions]);
  function close(){if(!pending&&!creating&&(!items.length||window.confirm('¿Cerrar sin registrar la venta?')))onClose();}
@@ -52,8 +64,8 @@ export default function SaleModal({customer,onClose,onSaved,initialOptions}){
    <input type="hidden" name="request_key" value={options?.key??''}/><input type="hidden" name="items" value={JSON.stringify(items)}/>
    <input type="hidden" name="customer_id" value={customerId}/>
    <fieldset disabled={pending||blocked||!options}>
-    {!customer&&<div className="sale-customer-search"><label>Cliente<input type="search" placeholder="Buscar por nombre o teléfono" value={search} onFocus={()=>setSearchOpen(true)} onChange={event=>{setSearch(event.target.value);setSearchOpen(true);}}/></label>
-     {searchOpen&&<div className="sale-customer-results"><ul aria-label="Resultados de clientes">{matches.map(item=><li key={item.id}><button type="button" onClick={()=>{setCustomerId(item.id);setSearch('');setSearchOpen(false);}}><strong>{item.name}</strong><small>{item.phone}</small></button></li>)}</ul>{normalized&&!matches.length&&<p>No encontramos ese cliente.</p>}<button type="button" onClick={()=>setCreating(true)}>+ Nuevo</button></div>}
+    {!customer&&<div className="sale-customer-search"><label>Cliente<input type="search" placeholder="Buscar por nombre o teléfono" maxLength={100} value={search} onFocus={()=>setSearchOpen(true)} onChange={event=>{setSearch(event.target.value);setSearchOpen(true);}}/></label>
+     {searchOpen&&<div className="sale-customer-results"><ul aria-label="Resultados de clientes">{matches.map(item=><li key={item.id}><button type="button" onClick={()=>{setPicked(item);setCustomerId(item.id);setSearch('');setSearchOpen(false);}}><strong>{item.name}</strong><small>{item.phone}</small></button></li>)}</ul>{searching?<p role="status">Buscando…</p>:normalized&&searchResult.error?<p role="alert">{searchResult.error}</p>:normalized&&!matches.length&&<p>No encontramos ese cliente.</p>}<button type="button" onClick={()=>setCreating(true)}>+ Nuevo</button></div>}
      {selectedCustomer&&<p className="sale-selected-customer"><strong>{selectedCustomer.name}</strong> · {selectedCustomer.phone}</p>}
     </div>}
     {customerId&&(!customerReady?<p role="status">Verificando estado del cliente…</p>:!canOrder&&<p role="status">{customerStatus.state.key==='unknown'?'No pudimos verificar el estado del cliente. Cerrá y volvé a intentar.':'Este cliente tiene un pedido pendiente. Debe estar entregado y cobrado antes de crear otro.'}</p>)}
@@ -66,11 +78,10 @@ export default function SaleModal({customer,onClose,onSaved,initialOptions}){
    </fieldset>
    <p className="sale-purchase-total">Total <strong>{formatMoney(total)}</strong></p>
    {!options&&!error&&<p role="status">Cargando formulario…</p>}
-   {options&&!customer&&!options.customers.length&&<p role="status">Primero agregá un cliente.</p>}
    {options&&!products.length&&<p role="status">No hay productos disponibles.</p>}
    {error&&<p role="alert" className="access-error">{error}</p>}
    <div className="production-modal-actions modal-edit-actions"><button type="button" className="production-modal-cancel" disabled={pending} onClick={close}><PanelIcon name="close"/>Cancelar</button><button type="submit" disabled={pending||blocked||!items.length||!customerId||!canOrder||!method||method==='mercadopago'}>{pending?'Registrando…':'Registrar venta'}</button></div>
   </form>
-  {creating&&<CustomerDetailModal customer={null} authors={[]} canManage canCollect={false} onClose={()=>setCreating(false)} onSaved={record=>{setOptions(previous=>({...previous,customers:[...previous.customers,record]}));setCustomerId(record.id);setSearch('');setSearchOpen(false);setCreating(false);}} onDeleted={()=>{}} onChanged={()=>{}}/>}
+  {creating&&<CustomerDetailModal customer={null} authors={[]} canManage canCollect={false} onClose={()=>setCreating(false)} onSaved={record=>{setOptions(previous=>({...previous,customers:[...previous.customers,record]}));setPicked(record);setCustomerId(record.id);setSearch('');setSearchOpen(false);setCreating(false);}} onDeleted={()=>{}} onChanged={()=>{}}/>}
  </dialog>;
 }

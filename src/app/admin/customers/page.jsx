@@ -13,9 +13,10 @@ export default async function CustomersPage({ searchParams }) {
   const { q, page, from, to } = listingParams(await searchParams);
   let query = supabase.from("commercial_customers").select("id,name,phone,created_by,version,commercial_addresses(address_text,notes,version)", { count: "exact" }).order("created_at", { ascending: false }).order("id").range(from, to);
   if(q)query=/^[+0-9\s()-]+$/.test(q)?query.ilike('phone',`%${q.replace(/[\s()-]/g,'')}%`):query.ilike('name',`%${q}%`);
-  const { data, error, count } = await query;
+  const [listing,authorResult]=await Promise.all([query,supabase.rpc('seller_customer_authors')]);
+  const {data,error,count}=listing;
   if (error) return <LoadError profile={profile} error={error} />;
-  const {data:authors,error:authorsError}=await supabase.rpc('seller_customer_authors');
+  const {data:authors,error:authorsError}=authorResult;
   if(authorsError)return <LoadError profile={profile} error={authorsError}/>;
   const {data:balances,error:balanceError}=await supabase.rpc('customer_sale_balances',{p_customers:data.map(row=>row.id)});
   if(balanceError)return <LoadError profile={profile} error={balanceError}/>;

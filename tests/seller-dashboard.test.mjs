@@ -23,7 +23,7 @@ test('filtra vendedor y pedidos sin cobrar; pagina sin truncar pedidos',async()=
 });
 test('si falla una consulta no presenta un saldo cero falso',async()=>{
  const error={message:'unavailable'};
- assert.deepEqual(await sellerDashboardData({rpc:async()=>({error})},'mine'),{error});
+ assert.deepEqual(await sellerDashboardData({rpc:async()=>({error}),from:()=>({select(){return this;},eq(){return this;},is(){return this;},order(){return this;},range:async()=>({data:[]})})},'mine'),{error});
 });
 test('agrupa productos por pedido, incluye entregados sin cobrar y ordena por fecha',async()=>{
  const rows=[
@@ -40,4 +40,15 @@ test('agrupa productos por pedido, incluye entregados sin cobrar y ordena por fe
  assert.equal(data.orders[1].delivered_at,'2026-12-15T12:00:00Z');
  assert.equal(data.orders[1].package_count,3);
  assert.deepEqual(data.orders[1].items.map(item=>[item.product_name,item.package_count]),[['Fetas',1],['Horma',2]]);
+});
+
+test('inventario y pedidos empiezan sin esperar la respuesta del otro',async()=>{
+ let releaseInventory;
+ const inventory=new Promise(resolve=>{releaseInventory=resolve;});
+ let ordersStarted=false;
+ const query={select(){return this;},eq(){return this;},is(){return this;},order(){return this;},async range(){ordersStarted=true;return {data:[]};}};
+ const result=sellerDashboardData({rpc:()=>inventory,from:()=>query},'mine');
+ assert.equal(ordersStarted,true);
+ releaseInventory({data:[]});
+ assert.deepEqual(await result,{stock:[],orders:[]});
 });

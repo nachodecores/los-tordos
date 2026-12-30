@@ -1,3 +1,4 @@
+import '../costs.css';
 import AdminShell from '@/components/admin/AdminShell';
 import CostReview from '@/components/admin/CostReview';
 import {requireActor} from '@/lib/auth/access';

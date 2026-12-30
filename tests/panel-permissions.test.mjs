@@ -21,8 +21,8 @@ test('vendedor ve clientes compartidos y stock historico sin gestion financiera 
  assert.equal(hasPermission(['reparto'],'seller_clients.manage'),true);
  for(const path of ['/admin/products','/admin/users','/admin/settings','/admin/dairy-stock'])assert.equal(panel.navigation.some(item=>item.href===path),false);
 });
-test('cobranzas consulta clientes e historial sin editar clientes ni acceder a produccion o mapas',()=>{
- const panel=getPanelContent(['cobranzas']);assert.deepEqual(panel.navigation.map(item=>item.href),['/admin/customers','/admin/account']);
+test('cobranzas consulta despachos y clientes sin editar clientes ni acceder a produccion o mapas',()=>{
+ const panel=getPanelContent(['cobranzas']);assert.deepEqual(panel.navigation.map(item=>item.href),['/admin/dispatches','/admin/customers']);
  assert.equal(hasPermission(['cobranzas'],'seller_clients.manage'),false);
  assert.equal(panel.showMap,false);assert.deepEqual(panel.summaries,[]);
 });
@@ -30,12 +30,12 @@ test('roles combinados mantienen sus permisos sin recuperar la operativa retirad
  assert.equal(hasPermission(['reparto','cobranzas'],'collections.manage'),true);
  assert.equal(hasPermission(['admin'],'deliveries.operate'),false);
 });
-test('roles desconocidos solo conservan panel sin indicadores y cuenta',()=>{
- for(const roles of [['mayorista'],['unknown'],[]])assert.deepEqual(getPanelContent(roles).navigation.map(item=>item.href),['/admin/account']);
+test('roles desconocidos no reciben accesos operativos',()=>{
+ for(const roles of [['mayorista'],['unknown'],[]])assert.deepEqual(getPanelContent(roles).navigation.map(item=>item.href),[]);
 });
 
 test('logistica consulta y corrige despachos existentes y registra entregas',()=>{
- assert.deepEqual(getPanelContent(['logistica']).navigation.map(item=>item.href),['/admin/dispatches','/admin/account']);
+ assert.deepEqual(getPanelContent(['logistica']).navigation.map(item=>item.href),['/admin/dispatches']);
  assert.equal(hasPermission(['logistica'],'dispatches.deliver'),true);
  assert.equal(hasPermission(['logistica'],'dispatches.edit'),true);
  for(const permission of ['production.manage','dairy_customers.manage','users.manage'])assert.equal(hasPermission(['logistica'],permission),false);

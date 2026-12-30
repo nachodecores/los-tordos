@@ -4,11 +4,11 @@ import {randomUUID} from 'node:crypto';
 import {database,actor} from './helpers/database.mjs';
 import {hasPermission,validateRoles} from '../src/lib/auth/permissions.mjs';
 import {getPanelContent} from '../src/lib/admin/panel.mjs';
-test('Produccion solo tiene acceso a las dos planillas y su cuenta',()=>{
+test('Produccion navega a las dos planillas sin accesos administrativos',()=>{
  assert.deepEqual(validateRoles(['produccion']),['produccion']);
  for(const permission of ['production.edit','dispatches.read','dispatches.edit'])assert.equal(hasPermission(['produccion'],permission),true);
  for(const permission of ['dispatches.create','production.manage','dispatches.deliver','dairy_customers.manage','users.manage','costs.manage','stock.manage','catalog.manage'])assert.equal(hasPermission(['produccion'],permission),false);
- assert.deepEqual(getPanelContent(['produccion']).navigation.map(row=>row.href),['/admin/production','/admin/dispatches','/admin/account']);
+ assert.deepEqual(getPanelContent(['produccion']).navigation.map(row=>row.href),['/admin/production','/admin/dispatches']);
 });
 test('base permite crear/corregir y deniega eliminacion, entregas, finanzas y clientes',async()=>{
  const db=await database({through:'202612100001_production_role.sql'});

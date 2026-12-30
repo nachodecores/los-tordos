@@ -31,6 +31,6 @@ export async function recordCommissionPayment(form){
  const {data,error}=await supabase.rpc('record_seller_commission_payment',args);
  if(error)return {error:error.message==='Payment exceeds commission balance'?'El importe supera el saldo de comisiones pendiente. Revisá si otro administrador ya registró un pago.':error.message==='Request key already used'?'Este formulario ya se utilizó. Cerrá y volvé a abrir el detalle.':saveError(error)};
  revalidatePath('/admin/stock');revalidatePath('/admin/dashboard');revalidatePath(`/admin/stock/${args.p_seller}`);
- const {data:account}=await supabase.rpc('seller_account_detail',{p_seller:args.p_seller});
+ const {data:account}=await supabase.rpc('seller_account_summary',{p_seller:args.p_seller});
  return {paymentId:data,account:account??null};
 }

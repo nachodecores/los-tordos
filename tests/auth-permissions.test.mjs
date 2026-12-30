@@ -16,7 +16,8 @@ test("entradas no permiten roles desconocidos ni correos inválidos", () => {
   assert.throws(() => validateRoles([]));
   assert.throws(() => validateRoles(["admin", "owner"]));
   assert.throws(() => validateRoles(["toString"]));
-  for (const role of ["logistica","mayorista"]) assert.throws(()=>validateRoles([role]));
+  assert.deepEqual(validateRoles(["logistica","produccion"]),["logistica","produccion"]);
+  assert.throws(()=>validateRoles(["mayorista"]));
 });
 
 test("la contraseña respeta el límite UTF-8 del proveedor y exige confirmación", async () => {

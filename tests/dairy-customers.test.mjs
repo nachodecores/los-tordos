@@ -2,7 +2,7 @@ import test, { before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { database, actor, ids } from "./helpers/database.mjs";
 import { dairyCustomerData } from "../src/lib/production/customer-validation.mjs";
-import { getPanelContent } from "../src/lib/admin/panel.mjs";
+import { hasPermission } from "../src/lib/auth/permissions.mjs";
 
 let db;
 const sample={name:"Cliente de quesería",active:true,provolone_price_per_kg:"395.25",parmesan_price_per_kg:null,portion_price_per_package:"100.10"};
@@ -48,6 +48,6 @@ test("permisos se revocan por desactivacion, onboarding o sesion eliminada",asyn
 test("formulario normaliza coma decimal y mantiene precios opcionales",()=>{
  const data=dairyCustomerData(new Map([["name"," Cliente "],["provolone_price_per_kg","395,25"]]));assert.equal(data.name,"Cliente");assert.equal(data.provolone_price_per_kg,"395.25");assert.equal(data.parmesan_price_per_kg,null);assert.equal(Object.hasOwn(data,'active'),false);
  for(const value of ["0","-3","1.234","NaN"])assert.throws(()=>dairyCustomerData(new Map([["name","Cliente"],["provolone_price_per_kg",value]])));
- assert.ok(getPanelContent(["admin"]).navigation.some(item=>item.href==="/admin/dairy-customers"));
- for(const role of ["reparto","cobranzas"])assert.equal(getPanelContent([role]).navigation.some(item=>item.href==="/admin/dairy-customers"),false);
+ assert.ok(hasPermission(["admin"],"dairy_customers.manage"));
+ for(const role of ["reparto","cobranzas"])assert.equal(hasPermission([role],"dairy_customers.manage"),false);
 });

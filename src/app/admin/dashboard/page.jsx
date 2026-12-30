@@ -8,14 +8,14 @@ import DashboardSectionCards from '@/components/admin/DashboardSectionCards';
 import SellerDashboard from '@/components/commercial/SellerDashboard';
 import {sellerDashboardData} from '@/lib/commercial/seller-dashboard.mjs';
 import {LoadError} from '@/components/commercial/CommercePage';
-import {saleOptions} from '@/app/admin/commercial-actions';
+import {loadSaleOptions} from '@/lib/commercial/sale-options.mjs';
 import {getPanelView} from '@/lib/admin/view-mode';
 
 export default async function DashboardPage({searchParams}){
  const {profile,supabase}=await requireActor();
  const activeView=await getPanelView(profile);
  if(activeView==='reparto'){
-  const [data,initialSaleOptions,commissionResult]=await Promise.all([sellerDashboardData(supabase,profile.id),saleOptions(true),supabase.rpc('seller_commission_statement',{p_seller:profile.id,p_page:1})]);
+  const [data,initialSaleOptions,commissionResult]=await Promise.all([sellerDashboardData(supabase,profile.id),loadSaleOptions(supabase),supabase.rpc('seller_account_summary',{p_seller:profile.id})]);
   if(data.error)return <LoadError profile={profile} error={data.error}/>;
   return <AdminShell profile={profile}><SellerDashboard sellerId={profile.id} commissionStatement={commissionResult.error?null:commissionResult.data} initialSaleOptions={initialSaleOptions.error?null:initialSaleOptions} {...data}/></AdminShell>;
  }
