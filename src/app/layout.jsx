@@ -11,7 +11,7 @@ const knockout = localFont({
 
 export const metadata = {
   appleWebApp: { capable: true, title: "Los Tordos", statusBarStyle: "default" },
-  icons: { apple: "/pwa/apple-touch-icon.png?v=2" },
+  icons: { icon: "/favicon.ico?v=3", apple: "/pwa/apple-touch-icon.png?v=2" },
   title: "Los Tordos",
   description: "Los Tordos. Tenés queso.",
 };
