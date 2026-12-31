@@ -168,3 +168,18 @@
 .unit-cost-breakdown tfoot :is(th,td) {font-weight:800;border-top:2px solid #80657866;background:#b96f4f0d;}
 @media(max-width:550px){.unit-cost-breakdown table {font-size:11px;}.unit-cost-breakdown th,.unit-cost-breakdown td {padding:10px 4px;}.unit-cost-breakdown thead th {font-size:10px;}.unit-cost-breakdown th:first-child {width:37%;}}
 .unit-cost-production-basis {font-size:13px;margin:0 0 8px;color:#56354B;}
+
+.cost-structure {margin:24px 0;border-block:1px solid #80657833;color:#331b30;}
+.cost-structure summary {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;cursor:pointer;list-style:none;font-weight:700;font-size:15px;}
+.cost-structure summary::-webkit-details-marker {display:none;}
+.cost-structure summary svg {flex-shrink:0;transition:transform .2s;}
+.cost-structure[open] summary svg {transform:rotate(180deg);}
+.cost-structure dl {margin:0;}
+.cost-structure dl>div {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:14px 0;border-top:1px solid #80657822;}
+.cost-structure dt {font-weight:700;font-size:14px;}
+.cost-structure dt small {display:block;font-weight:400;line-height:1.5;font-size:11px;color:#806578;margin-top:5px;}
+.cost-structure dd {margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.cost-structure dd strong {font-size:18px;}
+.cost-structure dd small {display:block;margin-top:4px;font-size:12px;color:#806578;}
+.cost-structure p {font-size:11px;line-height:1.5;color:#806578;margin:10px 0 16px;}
+@media(prefers-reduced-motion:reduce){.cost-structure summary svg {transition:none;}}

@@ -45,3 +45,33 @@ export function groupedCostRows(rows){
  }
  return [...result.values()].map(({key,label,cents,known,items})=>({key,label,items,amount:known?`${cents/100n}.${String(cents%100n).padStart(2,'0')}`:null}));
 }
+
+// Clasificacion operativa: independiente de que el importe mensual sea editable.
+const costTypes=Object.freeze({
+ milk:'variable',assistant:'fixed',cheesemaker:'variable',supplies:'variable',packaging:'variable',
+ electricity:'variable',gas:'variable',freight:'fixed',maintenance:'fixed',rent:'fixed',
+ administration:'fixed',taxes:'fixed',other:'fixed',purchases:'variable',
+});
+export function costStructure(rows){
+ const cents=value=>{const normalized=normalizedCostAmount(value);if(normalized===null)return null;const [whole,fraction]=normalized.split('.');return BigInt(whole)*100n+BigInt(fraction);};
+ const money=value=>`${value/100n}.${String(value%100n).padStart(2,'0')}`;
+ const groups=new Map(['fixed','variable','unclassified'].map(key=>[key,{key,cents:0n,missing:false,items:[]}]));
+ function add(type,label,amount,missing=false){const group=groups.get(type);group.items.push(label);group.missing ||=missing||amount===null;group.cents+=amount??0n;}
+ for(const row of rows){
+  const type=costTypes[row.key]??'unclassified',amount=cents(row.amount);
+  if(row.key==='other'&&row.automatic_consumption!=null){
+   const consumption=cents(row.automatic_consumption);
+   if(consumption!==null&&amount!==null&&consumption<=amount){
+    add('fixed',row.label,amount-consumption);
+    if(consumption>0n||Number(row.consumption_pending)>0)add('variable','Consumos',consumption,Number(row.consumption_pending)>0);
+   }else add('unclassified',row.label,amount,true);
+  }else add(type,row.label,amount);
+ }
+ const total=[...groups.values()].reduce((sum,group)=>sum+group.cents,0n);
+ const partial=[...groups.values()].some(group=>group.missing);
+ return {partial,total:money(total),groups:[...groups.values()].filter(group=>group.key!=='unclassified'||group.items.length).map(group=>({
+  key:group.key,amount:money(group.cents),partial:group.missing,items:group.items,
+  // Porcentaje con un decimal, redondeado sin convertir los importes a flotantes.
+  percentage:total>0n?`${((group.cents*1000n+total/2n)/total)/10n}.${((group.cents*1000n+total/2n)/total)%10n}`:null,
+ }))};
+}
